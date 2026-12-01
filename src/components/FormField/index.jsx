@@ -23,9 +23,15 @@ const FormLabel = ({ label, labelFor, labelTooltip, isRequired }) => {
   );
 
   return labelTooltip ? (
-    <Popover theme="dark" popoverContent={labelTooltip} className="aui-form-label" placement="bottom">
+    <Popover
+      theme="dark"
+      popoverContent={labelTooltip}
+      className="aui-form-label"
+      placement="bottom"
+      triggers={['hover', 'focus']}
+    >
       {labelNode}
-      <div data-testid="help-icon" className="aui-help-icon" />
+      <div data-testid="help-icon" className="aui-help-icon" role="button" tabIndex={0} aria-label="Help" />
     </Popover>
   ) : (
     <span className="aui-form-label">{labelNode}</span>

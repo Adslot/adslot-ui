@@ -4,9 +4,13 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import Tab from '../Tab';
+import useArrowFocus from '../../hooks/useArrowFocus';
 
 const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
   const [currentActiveKey, setCurrentActiveKey] = React.useState(defaultActiveKey);
+  const tabListRef = React.useRef();
+
+  useArrowFocus({ ref: tabListRef, selector: '[role=tab]', orientation: 'horizontal' });
 
   const isControlled = !_.isNil(activeKey) && _.isFunction(onSelect);
   const actualActiveKey = isControlled ? activeKey : currentActiveKey;
@@ -23,6 +27,11 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     };
   };
 
+  const onTabKeyDown = (key, disabled) => (event) => {
+    if (disabled || !_.includes(['Enter', ' '], event.key)) return;
+    switchTab(key)(event);
+  };
+
   const tabs = React.Children.map(children, (child) => {
     if (!child) return;
     if (child.type !== Tab) {
@@ -33,12 +42,13 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     // child must be a Tab instance at this point
     return React.cloneElement(child, {
       show: actualActiveKey === child.props.eventKey,
+      id: `${id}-panel-${child.props.eventKey}`,
     });
   });
 
   return (
     <div data-testid="tablist-wrapper" id={id}>
-      <ul role="tablist" className="nav nav-tabs">
+      <ul role="tablist" className="nav nav-tabs" ref={tabListRef}>
         {React.Children.map(tabs, (tab) => (
           <li
             data-testid="tablist-item"
@@ -50,9 +60,12 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
               data-testid="tablist-a-tag"
               id={`${id}-tab-${tab.props.eventKey}`}
               role="tab"
-              tabIndex={-1}
+              tabIndex={tab.props.show ? 0 : -1}
               aria-selected={tab.props.show}
+              aria-controls={`${id}-panel-${tab.props.eventKey}`}
+              aria-disabled={tab.props.disabled || undefined}
               onClick={switchTab(tab.props.eventKey)}
+              onKeyDown={onTabKeyDown(tab.props.eventKey, tab.props.disabled)}
               style={tab.props.disabled ? { pointerEvents: 'none' } : {}}
             >
               {tab.props.title}

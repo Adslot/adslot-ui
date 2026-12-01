@@ -46,6 +46,25 @@ it('should render full label when given', async () => {
   expect(screen.getByText('tooltip')).toBeInTheDocument();
 });
 
+it('should show the label tooltip when the help icon receives focus', async () => {
+  render(
+    <FormField label="Name" labelFor="test" labelTooltip="tooltip">
+      <TextInput id="test" className="test-input" />
+    </FormField>
+  );
+
+  const icon = screen.getByTestId('help-icon');
+  expect(icon).toHaveAttribute('role', 'button');
+  expect(icon).toHaveAttribute('tabindex', '0');
+  expect(icon).toHaveAttribute('aria-label', 'Help');
+  expect(screen.queryByText('tooltip')).not.toBeInTheDocument();
+
+  await user.tab();
+
+  expect(icon).toHaveFocus();
+  expect(screen.getByText('tooltip')).toBeInTheDocument();
+});
+
 it('should throw if using labelFor without label', () => {
   render(
     <FormField labelFor="Name">

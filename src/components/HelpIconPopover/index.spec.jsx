@@ -13,6 +13,26 @@ it('should render with defaults', async () => {
   expect(screen.getByTestId('popover-content')).toHaveTextContent('Have some coffee.');
 });
 
+it('should render the trigger as a focusable button', () => {
+  render(<HelpIconPopover id="tired-help">Have some coffee.</HelpIconPopover>);
+
+  const trigger = screen.getByTestId('help-icon-popover-trigger');
+  expect(trigger).toHaveAttribute('role', 'button');
+  expect(trigger).toHaveAttribute('tabindex', '0');
+  expect(trigger).toHaveAttribute('aria-label', 'Help');
+});
+
+it('should show the popover when the trigger receives focus', async () => {
+  render(<HelpIconPopover id="tired-help">Have some coffee.</HelpIconPopover>);
+  expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+
+  await user.tab();
+
+  expect(screen.getByTestId('help-icon-popover-trigger')).toHaveFocus();
+  expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+  expect(screen.getByTestId('popover-content')).toHaveTextContent('Have some coffee.');
+});
+
 it('should allow custom placement positions', async () => {
   render(
     <HelpIconPopover id="tired-help" placement="bottom">

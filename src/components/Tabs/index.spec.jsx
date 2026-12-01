@@ -77,6 +77,110 @@ it('should switch tabs given a `defaultActiveKey`', async () => {
   expect(screen.getAllByTestId('tablist-item')[1]).toHaveClass('active');
 });
 
+it('should render the active tab as the only tab stop and link tabs to their panels', () => {
+  render(
+    <Tabs defaultActiveKey="first" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  const [firstTab, secondTab] = screen.getAllByTestId('tablist-a-tag');
+  expect(firstTab).toHaveAttribute('tabindex', '0');
+  expect(secondTab).toHaveAttribute('tabindex', '-1');
+  expect(firstTab).toHaveAttribute('aria-controls', 'test-panel-first');
+  expect(secondTab).toHaveAttribute('aria-controls', 'test-panel-last');
+
+  const [firstPanel, secondPanel] = screen.getAllByTestId('tab-wrapper');
+  expect(firstPanel).toHaveAttribute('id', 'test-panel-first');
+  expect(secondPanel).toHaveAttribute('id', 'test-panel-last');
+});
+
+it('should move focus with arrow keys without selecting, and select with Enter', async () => {
+  const onTabSelect = jest.fn();
+  render(
+    <Tabs activeKey="first" onSelect={onTabSelect} id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  const [firstTab, secondTab] = screen.getAllByTestId('tablist-a-tag');
+  await user.tab();
+  expect(firstTab).toHaveFocus();
+
+  await user.keyboard('[ArrowRight]');
+  expect(secondTab).toHaveFocus();
+  expect(onTabSelect).not.toHaveBeenCalled();
+
+  await user.keyboard('[ArrowLeft]');
+  expect(firstTab).toHaveFocus();
+  expect(onTabSelect).not.toHaveBeenCalled();
+
+  await user.keyboard('[ArrowRight][Enter]');
+  expect(onTabSelect).toHaveBeenCalledTimes(1);
+  expect(onTabSelect).toHaveBeenCalledWith('last');
+});
+
+it('should select a tab with Space after moving focus with arrow keys', async () => {
+  render(
+    <Tabs defaultActiveKey="first" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  await user.tab();
+  expect(screen.getAllByTestId('tablist-a-tag')[0]).toHaveFocus();
+
+  await user.keyboard('[ArrowRight][Space]');
+
+  expect(screen.getAllByTestId('tablist-a-tag')[1]).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getAllByTestId('tablist-item')[1]).toHaveClass('active');
+});
+
+it('should skip disabled tabs when moving focus with arrow keys', async () => {
+  render(
+    <Tabs defaultActiveKey="first" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="middle" title="Middle" disabled>
+        Tab2
+      </Tab>
+      <Tab eventKey="last" title="Last">
+        Tab3
+      </Tab>
+    </Tabs>
+  );
+
+  const tabs = screen.getAllByTestId('tablist-a-tag');
+  expect(tabs[1]).toHaveAttribute('aria-disabled', 'true');
+
+  await user.tab();
+  expect(tabs[0]).toHaveFocus();
+
+  await user.keyboard('[ArrowRight]');
+  expect(tabs[2]).toHaveFocus();
+
+  tabs[1].focus();
+  await user.keyboard('[Enter]');
+  expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
+  expect(screen.getAllByTestId('tablist-item')[1]).not.toHaveClass('active');
+});
+
 it('should not crash when child returns null', () => {
   render(
     <Tabs defaultActiveKey="first" id="test">

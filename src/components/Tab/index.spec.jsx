@@ -12,6 +12,16 @@ it('should render with props not show Tab', () => {
   expect(screen.getByTestId('tab-wrapper')).toHaveClass('tab-pane fade');
 });
 
+it('should render with an id when passed', () => {
+  render(
+    <Tab eventKey="first" id="test-panel-first" show title="First">
+      hi
+    </Tab>
+  );
+
+  expect(screen.getByTestId('tab-wrapper')).toHaveAttribute('id', 'test-panel-first');
+});
+
 it('should render with props and show Tab', () => {
   render(
     <Tab eventKey="first" show title="First">
