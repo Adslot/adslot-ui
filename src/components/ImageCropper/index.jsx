@@ -21,6 +21,7 @@ const ImageCropper = forwardRef(
   ({ title, src, alt, onCancel, onCrop, width, height, aspectRatio, isSaving, dts }, ref) => {
     const cropperRef = React.useRef();
     const imageRef = React.useRef();
+    const isFirstRenderRef = React.useRef(true);
 
     React.useEffect(() => {
       if (!cropperRef.current) return;
@@ -38,6 +39,15 @@ const ImageCropper = forwardRef(
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // the cropper is created with the initial image; only replace it when src changes afterwards
+    React.useEffect(() => {
+      if (isFirstRenderRef.current) {
+        isFirstRenderRef.current = false;
+        return;
+      }
+      cropperRef.current?.replace(src);
+    }, [src]);
 
     useImperativeHandle(ref, () => ({
       getCropper: () => cropperRef,

@@ -67,3 +67,77 @@ it('should disable momentjs format', async () => {
   await user.keyboard('12 Oct 2020');
   expect(datePickerInput).toHaveValue('12 Oct 2020');
 });
+
+it('should pass a moment to onChange when a date is entered', async () => {
+  const onChange = jest.fn();
+  render(<DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} />);
+
+  await user.click(screen.getByClass('test'));
+  await user.keyboard('11 Oct 2021');
+
+  const newDate = onChange.mock.lastCall[0];
+  expect(moment.isMoment(newDate)).toBe(true);
+  expect(newDate.isValid()).toBe(true);
+  expect(newDate.date()).toBe(11);
+  expect(newDate.month()).toBe(9);
+  expect(newDate.year()).toBe(2021);
+});
+
+it('should pass a Date to onChange when a date is entered and selected is a Date', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} selected={new Date(2020, 9, 11)} />
+  );
+
+  const datePickerInput = screen.getByClass('test');
+  await user.clear(datePickerInput);
+  await user.keyboard('15 Oct 2020');
+
+  const newDate = onChange.mock.lastCall[0];
+  expect(newDate).toBeInstanceOf(Date);
+  expect(newDate.getDate()).toBe(15);
+  expect(newDate.getMonth()).toBe(9);
+  expect(newDate.getFullYear()).toBe(2020);
+});
+
+it('should pass an array of moments to onChange when a range is entered', async () => {
+  const onChange = jest.fn();
+  const RangeDatePicker = () => {
+    const [range, setRange] = React.useState([null, null]);
+    return (
+      <DatePicker
+        className="test"
+        dateFormat="DD MMM YYYY"
+        selectsRange
+        startDate={range[0]}
+        endDate={range[1]}
+        onChange={(newRange) => {
+          onChange(newRange);
+          setRange(newRange);
+        }}
+      />
+    );
+  };
+  render(<RangeDatePicker />);
+
+  await user.click(screen.getByClass('test'));
+  await user.keyboard('15 Dec 2026');
+
+  const partialRange = onChange.mock.lastCall[0];
+  expect(partialRange).toHaveLength(2);
+  expect(moment.isMoment(partialRange[0])).toBe(true);
+  expect(partialRange[0].isValid()).toBe(true);
+  expect(partialRange[0].date()).toBe(15);
+  expect(partialRange[1]).toBeNull();
+
+  await user.keyboard(' - 20 Dec 2026');
+
+  const fullRange = onChange.mock.lastCall[0];
+  expect(fullRange).toHaveLength(2);
+  expect(moment.isMoment(fullRange[0])).toBe(true);
+  expect(moment.isMoment(fullRange[1])).toBe(true);
+  expect(fullRange[0].isValid()).toBe(true);
+  expect(fullRange[1].isValid()).toBe(true);
+  expect(fullRange[0].date()).toBe(15);
+  expect(fullRange[1].date()).toBe(20);
+});

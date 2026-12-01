@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
 import ReactDatePicker from 'react-datepicker';
@@ -39,6 +40,11 @@ const DatePicker = ({
   const isDate = selected instanceof Date;
   const handleChange = React.useCallback(
     (newDate) => {
+      // react-datepicker passes an array when selectsRange or selectsMultiple is set
+      if (_.isArray(newDate)) {
+        onChange?.(_.map(newDate, (date) => (isDate || !date ? date : moment(date))));
+        return;
+      }
       onChange?.(isDate || !newDate ? newDate : moment(newDate));
     },
     [isDate, onChange]

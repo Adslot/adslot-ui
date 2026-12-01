@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
+import Cropper from 'cropperjs';
 import { render, screen, user } from 'testing';
 import ImageCropper from '.';
 
@@ -58,4 +59,14 @@ it('should destroy cropperRef if component will unmount', () => {
   const view = render(<TestComponent />);
   view.unmount();
   expect(cropperDestroy).toHaveBeenCalledTimes(1);
+});
+
+it('should replace the cropper image when src changes', () => {
+  const replace = jest.spyOn(Cropper.prototype, 'replace').mockImplementation(_.noop);
+  const view = render(<ImageCropper src="./test.png" onCrop={_.noop} onCancel={_.noop} />);
+  expect(replace).not.toHaveBeenCalled();
+
+  view.rerender(<ImageCropper src="./test-2.png" onCrop={_.noop} onCancel={_.noop} />);
+  expect(replace).toHaveBeenCalledTimes(1);
+  expect(replace).toHaveBeenCalledWith('./test-2.png');
 });
