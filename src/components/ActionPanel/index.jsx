@@ -6,6 +6,9 @@ import { expandDts } from '../../utils';
 import Button from '../Button';
 import './styles.css';
 
+// Counts mounted modal panels so the body scroll lock is only released once the last one closes.
+let modalPanelCount = 0;
+
 const ActionPanel = React.forwardRef(
   (
     {
@@ -22,17 +25,17 @@ const ActionPanel = React.forwardRef(
     },
     ref
   ) => {
-    const addBodyClass = (classname) => document.body.classList.add(classname);
-    const removeBodyClass = (classname) => document.body.classList.remove(classname);
-
     React.useLayoutEffect(() => {
-      if (isModal) addBodyClass('modal-open');
+      if (!isModal) return undefined;
+
+      modalPanelCount += 1;
+      document.body.classList.add('modal-open');
 
       return () => {
-        if (visuallyHidden) return;
-        if (isModal) removeBodyClass('modal-open');
+        modalPanelCount -= 1;
+        if (modalPanelCount === 0) document.body.classList.remove('modal-open');
       };
-    }, [isModal, visuallyHidden]);
+    }, [isModal]);
 
     const defaultCancelButton = (
       <>
