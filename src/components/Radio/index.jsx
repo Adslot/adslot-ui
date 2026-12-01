@@ -38,6 +38,7 @@ const Radio = ({
   const iconClassName = classnames(['aui--radio-input-icon', { checked: isChecked, disabled }]);
 
   const handleChange = () => {
+    if (disabled) return;
     onGroupChange?.(value);
     onChange?.(value);
   };
@@ -64,7 +65,7 @@ const Radio = ({
         className
       )}
       data-aui-value={value}
-      tabIndex={!groupValue ? 0 : tabIndex}
+      tabIndex={disabled ? -1 : _.isNil(groupValue) ? 0 : tabIndex}
       onKeyDown={(event) => {
         if (SELECTION_KEYS.includes(event.key) && !isChecked) {
           event.preventDefault();

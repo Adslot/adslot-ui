@@ -172,3 +172,29 @@ describe('render()', () => {
     expect(screen.getByTestId('popover-wrapper')).toHaveAttribute('placement', 'left');
   });
 });
+
+describe('accessibility', () => {
+  it('should set aria-invalid and describe the input with the alert message when alertStatus is error', () => {
+    render(<AlertInput alertStatus="error" alertMessage="something is wrong" />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(document.getElementById(input.getAttribute('aria-describedby'))).toHaveTextContent('something is wrong');
+  });
+
+  it('should merge a consumer aria-describedby with the alert message id', () => {
+    render(<AlertInput alertStatus="error" alertMessage="something is wrong" aria-describedby="consumer-id" />);
+
+    const describedByIds = screen.getByClass('aui--alert-input__input').getAttribute('aria-describedby').split(' ');
+    expect(describedByIds).toContain('consumer-id');
+    expect(document.getElementById(describedByIds[1])).toHaveTextContent('something is wrong');
+  });
+
+  it('should not set aria-invalid or aria-describedby without an error status or alert message', () => {
+    render(<AlertInput />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).not.toHaveAttribute('aria-describedby');
+  });
+});

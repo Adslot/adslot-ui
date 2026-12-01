@@ -16,6 +16,8 @@ class AlertInput extends React.PureComponent {
 
   componentRef = React.createRef();
 
+  alertMessageId = _.uniqueId(`${baseClass}-message-`);
+
   handleMouseEnter = () => {
     if (this.props.alertMessage) {
       this.setState({ isPopoverVisible: true });
@@ -64,6 +66,10 @@ class AlertInput extends React.PureComponent {
     );
     const theme = alertStatus === 'warning' ? 'warn' : alertStatus;
     const shouldPopoverOpen = this.state.isPopoverVisible && !_.isEmpty(alertMessage);
+    const consumerAriaDescribedBy = this.props['aria-describedby'];
+    const ariaDescribedBy = alertMessage
+      ? _.join(_.compact([consumerAriaDescribedBy, this.alertMessageId]), ' ')
+      : consumerAriaDescribedBy;
 
     const inputProps = _.omit(this.props, [
       'dts',
@@ -94,8 +100,16 @@ class AlertInput extends React.PureComponent {
               onChange: onValueChange,
               onFocus: this.handleInputFocus,
               onBlur: this.handleInputBlur,
+              'aria-invalid': alertStatus === 'error' ? 'true' : undefined,
+              'aria-describedby': ariaDescribedBy,
             }}
           />
+
+          {alertMessage ? (
+            <span id={this.alertMessageId} className={`${baseClass}__message`}>
+              {alertMessage}
+            </span>
+          ) : null}
 
           {suffixAddon ? <span className={`${baseClass}__addon`}>{suffixAddon}</span> : null}
         </div>
@@ -117,6 +131,7 @@ class AlertInput extends React.PureComponent {
 
 AlertInput.propTypes = {
   className: PropTypes.string,
+  'aria-describedby': PropTypes.string,
   dts: PropTypes.string,
   disabled: PropTypes.bool,
   prefixAddon: PropTypes.node,
