@@ -6,11 +6,9 @@ import { expandDts } from '../../utils';
 import './styles.css';
 
 const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'bottom', children, dts }) => {
-  let navItems = [];
-
-  React.Children.forEach(children, (child) => {
-    navItems.push(React.cloneElement(child, { onSelect, activeKey: activeKey }));
-  });
+  const navItems = _.map(_.filter(React.Children.toArray(children), React.isValidElement), (child) =>
+    React.cloneElement(child, { onSelect, activeKey })
+  );
 
   return (
     <nav data-testid="nav-component-wrapper" {...expandDts(dts)}>
@@ -26,7 +24,7 @@ const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'b
 
 export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSelect, children }) => {
   const onItemClick = () => {
-    onSelect(eventKey);
+    onSelect?.(eventKey);
   };
 
   return (

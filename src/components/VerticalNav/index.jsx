@@ -25,14 +25,17 @@ class VerticalNav extends React.Component {
     return true;
   }
 
-  getActiveTabIndex = (children) => {
-    const activeIndex = _.findIndex(children, 'props.isActive');
+  getItems = (children) => _.filter(React.Children.toArray(children), React.isValidElement);
+
+  getActiveTabIndex = (items) => {
+    const activeIndex = _.findIndex(items, 'props.isActive');
     return activeIndex === -1 ? 0 : activeIndex;
   };
 
   renderContent = ({ children }) => {
-    const activeTabIndex = this.getActiveTabIndex(children);
-    const contentList = React.Children.map(children, (child, index) => {
+    const items = this.getItems(children);
+    const activeTabIndex = this.getActiveTabIndex(items);
+    const contentList = _.map(items, (child, index) => {
       if (!child.props.content) {
         console.warn('Navigation does not render MenuItem that have no content prop.');
         return null;
@@ -44,7 +47,12 @@ class VerticalNav extends React.Component {
       ]);
 
       return (
-        <div aria-label="render-content" className={contentClassnames} data-test-selector={child.props.dts}>
+        <div
+          key={child.key}
+          aria-label="render-content"
+          className={contentClassnames}
+          data-test-selector={child.props.dts}
+        >
           {child}
         </div>
       );
@@ -55,9 +63,10 @@ class VerticalNav extends React.Component {
 
   renderMenu = ({ children, isCollapsed }) => {
     const menuList = [];
-    const activeTabIndex = this.getActiveTabIndex(children);
+    const items = this.getItems(children);
+    const activeTabIndex = this.getActiveTabIndex(items);
 
-    React.Children.forEach(children, (child, index) => {
+    _.forEach(items, (child, index) => {
       if (!child.props.content) {
         console.warn('Navigation does not render MenuItem that have no content prop.');
         return;
@@ -71,7 +80,7 @@ class VerticalNav extends React.Component {
         <div
           aria-label="render-menu"
           data-testid="vertical-nav-menu-item"
-          key={`menu-item-${_.uniqueId()}`}
+          key={child.key}
           className={classNames}
           onClick={child.props.onClick}
         >

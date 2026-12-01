@@ -141,4 +141,28 @@ describe('<Nav />', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(1);
   });
+
+  it('should render only valid children', () => {
+    render(
+      <Nav>
+        {false}
+        {null}
+        <NavItem eventKey={1}>Reports</NavItem>
+      </Nav>
+    );
+
+    expect(screen.getAllByTestId('nav-item-component')).toHaveLength(1);
+  });
+
+  it('should not throw when a NavItem is clicked without onSelect', async () => {
+    render(
+      <Nav>
+        <NavItem eventKey={1}>Reports</NavItem>
+      </Nav>
+    );
+
+    await user.click(screen.getByText('Reports'));
+
+    expect(screen.getByText('Reports')).toBeInTheDocument();
+  });
 });

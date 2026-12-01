@@ -152,3 +152,52 @@ it('should render both menu and content if active tab changes', () => {
     'aui--vertical-navigation-component__content-item-is-active'
   );
 });
+
+it('should render when a child is null', () => {
+  render(
+    <VerticalNav {...makeProps()}>
+      {null}
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: () => <div>Tab 1</div> })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(screen.getAllByLabelText('render-menu')).toHaveLength(1);
+  expect(screen.getAllByLabelText('render-content')).toHaveLength(1);
+});
+
+it('should mark the active item inside nested array children', () => {
+  const content = () => <div>Tab</div>;
+  render(
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content })}>A</VerticalNav.MenuItem>
+      {[
+        <VerticalNav.MenuItem key="b" {...makeMenuItemProps({ content })}>
+          B
+        </VerticalNav.MenuItem>,
+        <VerticalNav.MenuItem key="c" {...makeMenuItemProps({ content, isActive: true })}>
+          C
+        </VerticalNav.MenuItem>,
+      ]}
+    </VerticalNav>
+  );
+
+  const menu = screen.getAllByLabelText('render-menu');
+  expect(menu[0]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+  expect(menu[1]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+  expect(menu[2]).toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+});
+
+it('should keep the same menu item DOM node across re-renders', () => {
+  const content = () => <div>Tab</div>;
+  const getTree = () => (
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content })}>A</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  const view = render(getTree());
+  const node = screen.getByLabelText('render-menu');
+
+  view.rerender(getTree());
+
+  expect(screen.getByLabelText('render-menu')).toBe(node);
+});
