@@ -41,9 +41,10 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
       isLoading={isLoading}
       showSearchButton={false}
       onSearch={async (searchText) => {
+        // set before the early return so clearing the search invalidates in-flight results
+        textRef.current = searchText;
         if (!searchText) return searchTo();
 
-        textRef.current = searchText;
         setIsLoading(true);
         try {
           const paths = getTreeState().paths;

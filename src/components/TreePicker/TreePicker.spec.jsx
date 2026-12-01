@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, user, within, waitFor } from 'testing';
+import { render, screen, user, within, waitFor, act } from 'testing';
 
 import TreePicker from '.';
 
@@ -366,6 +366,48 @@ it('should trigger resolveNodes when searching and be able to clear search nodes
   await user.click(screen.getByTestId('close-icon')); // clear search, clear search nodes
   nodes = screen.getAllByClass('aui--tree-picker-row-content');
   expect(nodes).toHaveLength(3);
+});
+
+it('should ignore search results that resolve after the search text is cleared', async () => {
+  let resolveSearch;
+  const searchPromise = new Promise((resolve) => {
+    resolveSearch = resolve;
+  });
+  const resolveSearchNodes = jest.fn().mockReturnValue(searchPromise);
+
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveSearchNodes} />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f');
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+  expect(resolveSearchNodes).toHaveBeenCalledWith('f', null);
+
+  await user.clear(searchInput); // clear while the search is still resolving
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1); // no resolveNodes call for empty search text
+
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0)); // flush the debounced empty search
+    resolveSearch([{ id: 1, label: 'search node' }]);
+  });
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3); // still root nodes
 });
 
 it('should be able to reset to root nodes when no search results', async () => {
