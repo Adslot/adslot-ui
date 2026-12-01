@@ -457,3 +457,19 @@ describe('<Popover />', () => {
     });
   });
 });
+
+describe('defaults', () => {
+  it('should open on hover with the light theme and auto placement', async () => {
+    render(<Popover popoverContent={<div />}>Test message</Popover>);
+
+    expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+    await user.hover(screen.getByTestId('popover-element'));
+    expect(screen.getByTestId('popover-wrapper')).toHaveClass('popover-light');
+    expect(screen.getByTestId('popover-wrapper')).toHaveAttribute('placement', 'auto');
+  });
+
+  it('should be closed unless isOpen is set', () => {
+    render(<Popover popoverContent={<div />}>Test message</Popover>);
+    expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+  });
+});

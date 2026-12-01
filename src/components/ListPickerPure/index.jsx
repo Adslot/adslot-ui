@@ -11,17 +11,17 @@ import useArrowFocus from '../../hooks/useArrowFocus';
 import './styles.css';
 
 const ListPickerPure = ({
-  allowMultiSelection,
-  emptyMessage,
+  allowMultiSelection = true,
+  emptyMessage = 'No items to select.',
   emptySvgSymbol,
-  items,
-  labelFormatter,
+  items = [],
+  labelFormatter = (item) => item.label,
   addonFormatter,
   itemHeaders,
-  itemType,
+  itemType = 'item',
   deselectItem,
   selectItem,
-  selectedItems: selectedItemsProp,
+  selectedItems: selectedItemsProp = [],
 }) => {
   const ref = React.useRef();
 
@@ -128,15 +128,6 @@ ListPickerPure.propTypes = {
   itemType: PropTypes.string,
   selectItem: PropTypes.func.isRequired,
   selectedItems: PropTypes.arrayOf(itemProps),
-};
-
-ListPickerPure.defaultProps = {
-  allowMultiSelection: true,
-  emptyMessage: 'No items to select.',
-  labelFormatter: (item) => item.label,
-  items: [],
-  itemType: 'item',
-  selectedItems: [],
 };
 
 export default ListPickerPure;

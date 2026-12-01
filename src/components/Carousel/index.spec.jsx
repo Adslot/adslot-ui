@@ -116,3 +116,27 @@ it('should not fire click events when swiping with usePreventSwipeClicks', async
 
   expect(onClick).toHaveBeenCalledTimes(1);
 });
+
+it('should apply default slider settings', () => {
+  render(
+    <Carousel>
+      {_.map(new Array(5), (_value, index) => (
+        <img src={`path/to/image-${index}.jpg`} alt={index} key={index} />
+      ))}
+    </Carousel>
+  );
+  expect(screen.queryAllByClass('slick-dots')).toHaveLength(1);
+  expect(screen.queryAllByClass('slick-slide slick-active')).toHaveLength(2);
+});
+
+it('should allow overriding default slider settings', () => {
+  render(
+    <Carousel dots={false} slidesToShow={1}>
+      {_.map(new Array(5), (_value, index) => (
+        <img src={`path/to/image-${index}.jpg`} alt={index} key={index} />
+      ))}
+    </Carousel>
+  );
+  expect(screen.queryAllByClass('slick-dots')).toHaveLength(0);
+  expect(screen.queryAllByClass('slick-slide slick-active')).toHaveLength(1);
+});
