@@ -660,7 +660,7 @@ describe('<RichTextEditor />', () => {
       let rejectUpload;
       const onFileSelect = jest.fn(
         () =>
-          new Promise((resolve, reject) => {
+          new Promise((_resolve, reject) => {
             rejectUpload = reject;
           })
       );
