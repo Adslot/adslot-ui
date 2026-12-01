@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import VerticalNav from '.';
 
 const makeProps = (override) => ({
@@ -78,6 +78,69 @@ it('should not render the collapse icon if props.collapsable is false', () => {
 
   expect(screen.queryByTestId('vertical-nav-menu-item-collapse')).not.toBeInTheDocument();
   expect(screen.queryByTestId('vertical-nav-menu-item-collapse-icon')).not.toBeInTheDocument();
+});
+
+it('should render menu items as keyboard-operable buttons when onClick is given', async () => {
+  const onMenuItemClick = jest.fn();
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1, onClick: onMenuItemClick })}>
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const menuItem = screen.getByTestId('vertical-nav-menu-item');
+  expect(menuItem).toHaveAttribute('role', 'button');
+  expect(menuItem).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(menuItem).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onMenuItemClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onMenuItemClick).toHaveBeenCalledTimes(2);
+});
+
+it('should not make menu items focusable when onClick is not given', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1, onClick: undefined })}>
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const menuItem = screen.getByTestId('vertical-nav-menu-item');
+  expect(menuItem).not.toHaveAttribute('role');
+  expect(menuItem).not.toHaveAttribute('tabindex');
+});
+
+it('should make the collapse item keyboard-operable when onClick is given', async () => {
+  const onCollapseClick = jest.fn();
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ onClick: onCollapseClick })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const collapseItem = screen.getAllByTestId('vertical-nav-menu-item')[0];
+  expect(collapseItem).toHaveAttribute('role', 'button');
+  expect(collapseItem).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(collapseItem).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onCollapseClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onCollapseClick).toHaveBeenCalledTimes(2);
 });
 
 it('should only update menu if props.isCollapsed is changed', () => {

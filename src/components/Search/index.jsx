@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import Button from '../Button';
 import Spinner from '../Spinner';
+import useButtonProps from '../../hooks/useButtonProps';
 import './styles.css';
 
 const Search = React.forwardRef(
@@ -82,6 +83,7 @@ const Search = React.forwardRef(
     const loaderIcon = icons.loader ? icons.loader : <Spinner size="small" />;
     const isValueEmpty = _.isEmpty(value) && _.isEmpty(inputValue);
     const searchIconValue = isValueEmpty ? {} : { onClick: onInputClear };
+    const clearButtonProps = useButtonProps(isValueEmpty ? undefined : onInputClear);
 
     return (
       <div
@@ -108,7 +110,7 @@ const Search = React.forwardRef(
         {searchOnEnter && showSearchButton ? (
           <>
             {!isValueEmpty && (
-              <span className="aui--search-component-icon with-button" onClick={onInputClear}>
+              <span className="aui--search-component-icon with-button" onClick={onInputClear} {...clearButtonProps}>
                 {closeIcon}
               </span>
             )}
@@ -121,7 +123,12 @@ const Search = React.forwardRef(
             />
           </>
         ) : (
-          <span data-testid="search-icon-wrapper" className="aui--search-component-icon" {...searchIconValue}>
+          <span
+            data-testid="search-icon-wrapper"
+            className="aui--search-component-icon"
+            {...searchIconValue}
+            {...clearButtonProps}
+          >
             {isValueEmpty ? searchIcon : closeIcon}
           </span>
         )}

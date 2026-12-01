@@ -29,6 +29,31 @@ it('is clickable if onClick is given', async () => {
   expect(onClick).toHaveBeenCalledTimes(1);
 });
 
+it('renders as a button and triggers onClick with Enter or Space when onClick is given', async () => {
+  const onClick = jest.fn();
+  render(<Pill onClick={onClick}>Test</Pill>);
+
+  const pill = screen.getByClass('aui--pill');
+  expect(pill).toHaveAttribute('role', 'button');
+  expect(pill).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(pill).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+it('is not focusable when onClick is not given', () => {
+  render(<Pill>Test</Pill>);
+  const pill = screen.getByClass('aui--pill');
+  expect(pill).not.toHaveAttribute('role');
+  expect(pill).not.toHaveAttribute('tabindex');
+});
+
 it('supports dts', () => {
   render(<Pill dts="test-dts">Test</Pill>);
   expect(screen.getByClass('aui--pill')).toHaveAttribute('data-test-selector', 'test-dts');

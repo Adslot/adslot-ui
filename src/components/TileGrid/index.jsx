@@ -3,11 +3,26 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import useButtonProps from '../../hooks/useButtonProps';
 import './styles.css';
 
 const defaultWidth = 204; // 204px
 const defaultMaxWidth = 295; // 295px
 const baseClass = 'tile-grid-component';
+
+const TileGridItemLink = ({ item, onItemClick }) => {
+  const buttonProps = useButtonProps(() => onItemClick(item.id));
+  return (
+    <a
+      data-testid="tile-grid-list-item-link"
+      className={`${baseClass}-item-link`}
+      onClick={() => onItemClick(item.id)}
+      {...buttonProps}
+    >
+      {item.title}
+    </a>
+  );
+};
 
 const TileGrid = ({ title, items, onItemClick, distributed = false }) => {
   const cardList = _.map(items, (item) => {
@@ -42,13 +57,7 @@ const TileGrid = ({ title, items, onItemClick, distributed = false }) => {
             <img src={item.imgLink} alt="item-link" />
           </div>
         ) : null}
-        <a
-          data-testid="tile-grid-list-item-link"
-          className={`${baseClass}-item-link`}
-          onClick={() => onItemClick(item.id)}
-        >
-          {item.title}
-        </a>
+        <TileGridItemLink item={item} onItemClick={onItemClick} />
       </li>
     );
   });

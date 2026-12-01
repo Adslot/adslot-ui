@@ -136,6 +136,60 @@ describe('Clear Button', () => {
     expect(callbacks.onClear).toHaveBeenCalledWith('');
   });
 
+  it('should render the clear icon as a button and clear with Enter or Space', async () => {
+    const callbacks = {
+      onChange: jest.fn(),
+      onClear: jest.fn(),
+    };
+    render(<Search {...props} {...callbacks} />);
+
+    const clearIconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(clearIconWrapper).toHaveAttribute('role', 'button');
+    expect(clearIconWrapper).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+    await user.tab();
+    expect(clearIconWrapper).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(callbacks.onChange).toHaveBeenCalledTimes(1);
+    expect(callbacks.onChange).toHaveBeenCalledWith('');
+    expect(callbacks.onClear).toHaveBeenCalledTimes(1);
+    expect(callbacks.onClear).toHaveBeenCalledWith('');
+
+    await user.keyboard('[Space]');
+    expect(callbacks.onClear).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not make the icon focusable when the value is empty', () => {
+    render(<Search onSearch={props.onSearch} />);
+
+    const iconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(iconWrapper).not.toHaveAttribute('role');
+    expect(iconWrapper).not.toHaveAttribute('tabindex');
+  });
+
+  it('should make the clear icon keyboard-operable when searchOnEnter is true', async () => {
+    const onClear = jest.fn();
+    render(<Search {...props} searchOnEnter onClear={onClear} />);
+
+    const clearIcon = screen.getByClass('aui--search-component-icon with-button');
+    expect(clearIcon).toHaveAttribute('role', 'button');
+    expect(clearIcon).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    await user.tab();
+    expect(clearIcon).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onClear).toHaveBeenCalledWith('');
+
+    await user.keyboard('[Space]');
+    expect(onClear).toHaveBeenCalledTimes(2);
+  });
+
   it('should not fire onSearch if searchOnEnter is true', async () => {
     const callbacks = {
       onSearch: jest.fn(),

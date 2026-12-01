@@ -2,9 +2,19 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
+import useButtonProps from '../../hooks/useButtonProps';
 import './styles.css';
 
 const MenuItem = ({ children }) => children;
+
+const MenuItemWrapper = ({ onClick, children, ...rest }) => {
+  const buttonProps = useButtonProps(onClick);
+  return (
+    <div data-testid="vertical-nav-menu-item" onClick={onClick} {...rest} {...buttonProps}>
+      {children}
+    </div>
+  );
+};
 
 class VerticalNav extends React.Component {
   constructor(props) {
@@ -68,15 +78,14 @@ class VerticalNav extends React.Component {
         { 'aui--vertical-navigation-component__menu-item-is-active': index === activeTabIndex },
       ]);
       menuList.push(
-        <div
+        <MenuItemWrapper
           aria-label="render-menu"
-          data-testid="vertical-nav-menu-item"
           key={`menu-item-${_.uniqueId()}`}
           className={classNames}
           onClick={child.props.onClick}
         >
           {child.props.content({ isCollapsed })}
-        </div>
+        </MenuItemWrapper>
       );
     });
 
@@ -99,11 +108,7 @@ class VerticalNav extends React.Component {
       <div data-testid="vertical-nav-wrapper" className={componentClasses} data-test-selector={dts}>
         <div data-testid="vertical-nav-menu" className={menuClasses}>
           {collapsable ? (
-            <div
-              data-testid="vertical-nav-menu-item"
-              className="aui--vertical-navigation-component__menu-item"
-              onClick={this.props.onClick}
-            >
+            <MenuItemWrapper className="aui--vertical-navigation-component__menu-item" onClick={this.props.onClick}>
               <div
                 data-testid="vertical-nav-menu-item-collapse"
                 className="aui--vertical-navigation-component__menu-item-collapse"
@@ -113,7 +118,7 @@ class VerticalNav extends React.Component {
                   className="aui--vertical-navigation-component__menu-item-collapse-icon"
                 />
               </div>
-            </div>
+            </MenuItemWrapper>
           ) : null}
           {this.menuList}
         </div>

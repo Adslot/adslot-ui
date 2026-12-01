@@ -2,28 +2,33 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { colors } from '../Button';
+import useButtonProps from '../../hooks/useButtonProps';
 import { expandDts } from '../../utils';
 import './styles.css';
 
 const sizes = ['large', 'medium', 'small'];
 
-const Pill = ({ children, color = colors[0], size = sizes[1], inverse = false, onClick, dts, className, ...rest }) => (
-  <div
-    {...rest}
-    className={cx(
-      'aui--pill',
-      size !== sizes[1] && `aui-${size}`,
-      color !== colors[0] && `aui-${color}`,
-      inverse && 'aui-inverse',
-      onClick && 'aui-clickable',
-      className
-    )}
-    onClick={onClick}
-    {...expandDts(dts)}
-  >
-    {children}
-  </div>
-);
+const Pill = ({ children, color = colors[0], size = sizes[1], inverse = false, onClick, dts, className, ...rest }) => {
+  const buttonProps = useButtonProps(onClick);
+  return (
+    <div
+      {...rest}
+      className={cx(
+        'aui--pill',
+        size !== sizes[1] && `aui-${size}`,
+        color !== colors[0] && `aui-${color}`,
+        inverse && 'aui-inverse',
+        onClick && 'aui-clickable',
+        className
+      )}
+      onClick={onClick}
+      {...buttonProps}
+      {...expandDts(dts)}
+    >
+      {children}
+    </div>
+  );
+};
 
 Pill.propTypes = {
   /**

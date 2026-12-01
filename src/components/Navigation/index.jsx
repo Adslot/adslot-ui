@@ -2,6 +2,7 @@ import _ from 'lodash';
 import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
+import useButtonProps from '../../hooks/useButtonProps';
 import { expandDts } from '../../utils';
 import './styles.css';
 
@@ -29,12 +30,15 @@ export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSele
     onSelect(eventKey);
   };
 
+  const itemButtonProps = useButtonProps(!href && !disabled && _.isFunction(onSelect) ? onItemClick : undefined);
+
   return (
     <li
       data-testid="nav-item-component"
       role="presentation"
       className={classnames('aui--nav-item', { active: activeKey === eventKey, disabled }, className)}
       onClick={disabled ? _.noop : onItemClick}
+      {...itemButtonProps}
     >
       {href ? (
         <a data-testid="nav-item-anchor" role="button" href={href}>

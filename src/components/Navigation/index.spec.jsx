@@ -40,6 +40,37 @@ describe('<NavItem />', () => {
     expect(onSelect).toHaveBeenCalledWith('event-key');
   });
 
+  it('should render a keyboard-operable button when `onSelect` is given without `href`', async () => {
+    const onSelect = jest.fn();
+    render(<NavItem activeKey={0} eventKey={'event-key'} onSelect={onSelect} />);
+
+    const item = screen.getByTestId('nav-item-component');
+    expect(item).toHaveAttribute('role', 'button');
+    expect(item).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    expect(item).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith('event-key');
+
+    await user.keyboard('[Space]');
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not be focusable when disabled or when `href` is given', () => {
+    const onSelect = jest.fn();
+    const view = render(<NavItem activeKey={0} eventKey={0} disabled onSelect={onSelect} />);
+
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
+
+    view.rerender(<NavItem activeKey={0} eventKey={0} href="#" onSelect={onSelect} />);
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
+  });
+
   it('should render disabled nav item', async () => {
     const onSelect = jest.fn();
     const setActiveKey = jest.fn();
