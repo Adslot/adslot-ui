@@ -209,3 +209,31 @@ it('should be usable without ReadMore', () => {
   expect(screen.getByTestId('paragraph-html-content')).toHaveTextContent(`Lorem ipsum dolor si...`);
   expect(screen.queryByTestId('paragraph-read-more-button')).not.toBeInTheDocument();
 });
+
+describe('Paragraph.HTML link hardening', () => {
+  const renderAnchor = (content) => {
+    render(<Paragraph.HTML content={content} />);
+    return screen.getByTestId('paragraph-html-content').querySelector('a');
+  };
+
+  it('forces rel="noopener noreferrer" when target="_blank" is set', () => {
+    const anchor = renderAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
+    expect(anchor).toHaveAttribute('target', '_blank');
+    expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('drops target="_top"', () => {
+    const anchor = renderAnchor('<p><a href="https://example.com" target="_top">x</a></p>');
+    expect(anchor).not.toHaveAttribute('target');
+  });
+
+  it.each(['//evil.example', 'tel:1'])('rewrites %s to about:blank', (href) => {
+    const anchor = renderAnchor(`<p><a href="${href}">x</a></p>`);
+    expect(anchor).toHaveAttribute('href', 'about:blank');
+  });
+
+  it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
+    const anchor = renderAnchor(`<p><a href="${href}">x</a></p>`);
+    expect(anchor).toHaveAttribute('href', href);
+  });
+});

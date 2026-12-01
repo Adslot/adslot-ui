@@ -3,12 +3,13 @@ import { useMemo } from 'react';
 import { $createTextNode, $getRoot, createEditor } from 'lexical';
 import { ListNode, ListItemNode } from '@lexical/list';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import { LinkNode, AutoLinkNode } from '@lexical/link';
+import { AutoLinkNode } from '@lexical/link';
 import { TableNode, TableCellNode, TableRowNode } from '@lexical/table';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
 import { appendImportedNodes, onError } from './helpers';
 import { MentionNode, $isMentionNode } from './MentionNode';
+import { SafeLinkNode, linkNodeReplacement } from './SafeLinkNode';
 
 const DISCRETE = { discrete: true };
 
@@ -23,7 +24,8 @@ const createRichTextEditor = () =>
       MentionNode,
       HeadingNode,
       QuoteNode,
-      LinkNode,
+      SafeLinkNode,
+      linkNodeReplacement,
       AutoLinkNode,
       TableNode,
       TableCellNode,

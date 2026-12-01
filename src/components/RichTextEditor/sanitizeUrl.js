@@ -22,4 +22,8 @@ const sanitizeUrl = (input) => {
   }
 };
 
+// LinkPlugin's validateUrl gate — rejects anything sanitizeUrl strips
+// (i.e. only http/https/mailto survive).
+export const isValidLinkUrl = (url) => !_.isEqual(sanitizeUrl(url), '');
+
 export default sanitizeUrl;

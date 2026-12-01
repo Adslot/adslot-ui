@@ -2,6 +2,7 @@ import React from 'react';
 import _ from 'lodash';
 import { screen, render, user, waitFor, renderHook, act, fireEvent } from 'testing';
 import { $createParagraphNode, $createTextNode, $getRoot, $setSelection } from 'lexical';
+import { $createAutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import invariant from '../../invariant';
 import RichTextEditor from '.';
 import { MentionNode, $isMentionNode } from './MentionNode';
@@ -728,6 +729,125 @@ describe('<RichTextEditor />', () => {
       expect(html).toContain('<table');
       expect(html).toContain('a');
       expect(html).toContain('b');
+    });
+  });
+
+  describe('link hardening', () => {
+    const roundTrip = (html) => RichTextEditor.stateToHTML(RichTextEditor.stateFromHTML(html));
+    const roundTripAnchor = (html) =>
+      new DOMParser().parseFromString(roundTrip(html), 'text/html').querySelector('a');
+
+    it('forces rel="noopener noreferrer" when target="_blank" is set', () => {
+      const anchor = roundTripAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('keeps target="_self" and forces the safe rel', () => {
+      const anchor = roundTripAnchor('<p><a href="https://example.com" target="_self" rel="opener">x</a></p>');
+      expect(anchor).toHaveAttribute('target', '_self');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it.each(['_top', '_parent', 'frame-name'])('drops target="%s"', (target) => {
+      const anchor = roundTripAnchor(`<p><a href="https://example.com" target="${target}">x</a></p>`);
+      expect(anchor).not.toHaveAttribute('target');
+    });
+
+    it.each(['//evil.example', 'tel:1', 'sms:+123'])('rewrites %s to about:blank', (href) => {
+      const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
+      expect(anchor).toHaveAttribute('href', 'about:blank');
+    });
+
+    it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
+      const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
+      expect(anchor).toHaveAttribute('href', href);
+    });
+
+    it('keeps ordinary link markup byte-identical', () => {
+      expect(roundTrip('<p><a href="https://example.com" title="Example">link</a></p>')).toContain(
+        '<a href="https://example.com" title="Example">link</a>'
+      );
+    });
+
+    it('hardens links in the HTML emitted through onChange', async () => {
+      const onChange = jest.fn();
+      await renderEditor(
+        <RichTextEditor
+          value={
+            '<p><a href="https://example.com" target="_blank" rel="opener">a</a>' +
+            '<a href="https://example.com" target="_top">b</a>' +
+            '<a href="//evil.example">c</a>' +
+            '<a href="tel:1">d</a>' +
+            '<a href="https://a.com">e</a>' +
+            '<a href="mailto:a@b.c">f</a>' +
+            '<a href="/relative">g</a>' +
+            '<a href="#frag">h</a></p>'
+          }
+          onChange={onChange}
+        />
+      );
+      updateEditor(() => {
+        $getRoot().append($createParagraphNode());
+      });
+      const html = onChange.mock.calls.at(-1)[0];
+      const anchors = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a');
+      expect(anchors[0]).toHaveAttribute('target', '_blank');
+      expect(anchors[0]).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(anchors[1]).not.toHaveAttribute('target');
+      expect(anchors[2]).toHaveAttribute('href', 'about:blank');
+      expect(anchors[3]).toHaveAttribute('href', 'about:blank');
+      expect(anchors[4]).toHaveAttribute('href', 'https://a.com');
+      expect(anchors[5]).toHaveAttribute('href', 'mailto:a@b.c');
+      expect(anchors[6]).toHaveAttribute('href', '/relative');
+      expect(anchors[7]).toHaveAttribute('href', '#frag');
+    });
+
+    it('hardens links created through TOGGLE_LINK_COMMAND', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor initialValue="link me" onChange={onChange} />);
+      updateEditor(() => {
+        const textNode = $getRoot().getFirstChild().getFirstChild();
+        textNode.select(0, textNode.getTextContentSize());
+      });
+      act(() => {
+        getEditorInstance().dispatchCommand(TOGGLE_LINK_COMMAND, {
+          url: 'https://example.com',
+          target: '_blank',
+          rel: 'opener',
+        });
+      });
+      const html = onChange.mock.calls.at(-1)[0];
+      const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a');
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('preserves link hardening through truncation', () => {
+      const editorState = RichTextEditor.stateFromHTML(
+        '<p><a href="https://example.com" target="_blank" rel="opener">abcdefghij</a>klmnop</p>'
+      );
+      const { result } = renderHook(() =>
+        RichTextEditor.useTruncateState({ editorState, briefCharCount: 10, truncateString: '...' })
+      );
+      const html = RichTextEditor.stateToHTML(result.current.truncatedState);
+      const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a');
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('should still render auto-links', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      updateEditor(() => {
+        const paragraph = $createParagraphNode();
+        const autoLink = $createAutoLinkNode('https://auto.example.com');
+        autoLink.append($createTextNode('https://auto.example.com'));
+        paragraph.append(autoLink);
+        $getRoot().append(paragraph);
+      });
+      const anchor = getEditor().querySelector('a');
+      expect(anchor).toHaveAttribute('href', 'https://auto.example.com');
+      expect(anchor).toHaveTextContent('https://auto.example.com');
     });
   });
 
