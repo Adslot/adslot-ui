@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import useButtonProps from '../../../hooks/useButtonProps';
 import { expandDts, classSuffixHelper } from '../../../utils';
 import './styles.css';
 
@@ -15,10 +16,11 @@ const GridCell = ({ children, classSuffixes = [], onClick, stretch = false, dts,
     componentClass,
   });
   const className = classnames(`${componentClass}${classesList}`, ...addonClassNames);
+  const buttonProps = useButtonProps(onClick);
   const extraProps = onClick ? { onClick } : {};
 
   return (
-    <div data-testid="grid-cell-wrapper" className={className} {...extraProps} {...expandDts(dts)}>
+    <div data-testid="grid-cell-wrapper" className={className} {...extraProps} {...buttonProps} {...expandDts(dts)}>
       {children}
     </div>
   );

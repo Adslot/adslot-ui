@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import useButtonProps from '../../../hooks/useButtonProps';
 import './styles.css';
 
 const BreadcrumbNode = ({ isLast, node, onClick }) => {
@@ -10,8 +11,16 @@ const BreadcrumbNode = ({ isLast, node, onClick }) => {
     if (!isLast) onClick(node.id);
   };
 
+  const buttonProps = useButtonProps(isLast ? undefined : onClickNode);
+
   return (
-    <div data-testid="breadcrumb-node-wrapper" className={className} onClick={onClickNode}>
+    <div
+      data-testid="breadcrumb-node-wrapper"
+      className={className}
+      onClick={onClickNode}
+      aria-current={isLast ? 'page' : undefined}
+      {...buttonProps}
+    >
       {node.label}
     </div>
   );
