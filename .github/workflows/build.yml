@@ -5,6 +5,13 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +33,8 @@ jobs:
       - name: Deploy docs to Netlify
         env:
           GITHUB_HEAD_REF: ${{github.head_ref}}
+          NETLIFY_AUTH_TOKEN: ${{secrets.NETLIFY_AUTH_TOKEN}}
+          NETLIFY_SITE_ID: ${{secrets.NETLIFY_SITE_ID}}
         run: |
           BRANCH_NAME=""
           if [[ ${{github.ref}} == "refs/heads/master" ]]; then
@@ -36,8 +45,7 @@ jobs:
             BRANCH_NAME=${BRANCH_NAME:0:37}
           fi
 
-          NETLIFY_AUTH_TOKEN=${{secrets.NETLIFY_AUTH_TOKEN}} NETLIFY_SITE_ID=${{secrets.NETLIFY_SITE_ID}} \
-            npx netlify-cli deploy --dir=docs --message="${BRANCH_NAME}" --alias="${BRANCH_NAME}" --no-build
+          npx --yes netlify-cli@27.22.0 deploy --dir=docs --message="${BRANCH_NAME}" --alias="${BRANCH_NAME}" --no-build
       - name: Notify Slack channel
         if: always() && job.status != 'success' && github.ref == 'refs/heads/master'
         env:
@@ -46,6 +54,7 @@ jobs:
           GITHUB_SHA: ${{env.GITHUB_SHA}}
           GITHUB_REPOSITORY: ${{env.GITHUB_REPOSITORY}}
           GITHUB_REF: ${{env.GITHUB_REF}}
+          SLACK_WEBHOOK: ${{secrets.SLACK_WEBHOOK}}
         run: |
           GIT_SHA_SHORT=$(git rev-parse --short ${GITHUB_SHA})
           NOTIFICATION_TEXT="${GITHUB_WORKFLOW} [${{matrix.node}}] #${GITHUB_RUN_NUMBER} (${GIT_SHA_SHORT}) of ${GITHUB_REPOSITORY}@${GITHUB_REF}"
@@ -69,7 +78,7 @@ jobs:
 
           curl -X POST \
             -H "Content-Type: application/json" \
-            --url ${{secrets.SLACK_WEBHOOK}} \
+            --url "${SLACK_WEBHOOK}" \
             -d @- << EOF
             {
               "attachments": [
