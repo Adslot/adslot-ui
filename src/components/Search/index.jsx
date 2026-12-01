@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import Button from '../Button';
 import Spinner from '../Spinner';
+import useCallbackRef from '../../hooks/useCallbackRef';
 import './styles.css';
 
 const Search = React.forwardRef(
@@ -59,10 +60,16 @@ const Search = React.forwardRef(
       }
     };
 
+    const onSearchRef = useCallbackRef(onSearch);
+
     const onInputSearch = React.useMemo(
-      () => _.debounce((searchValue) => onSearch(searchValue), debounceInterval),
-      [debounceInterval, onSearch]
+      () => _.debounce((searchValue) => onSearchRef.current(searchValue), debounceInterval),
+      [debounceInterval, onSearchRef]
     );
+
+    React.useEffect(() => {
+      return () => onInputSearch.cancel();
+    }, [onInputSearch]);
 
     const onSearchButtonClick = (event) => {
       event.preventDefault();

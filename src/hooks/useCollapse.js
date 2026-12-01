@@ -33,6 +33,9 @@ export const useCollapse = ({ collapsedHeight = 0, collapsed = false, transition
       }
       if (transitionMs) {
         setAnimationState(1);
+        if (transitionTimerRef.current) {
+          window.clearTimeout(transitionTimerRef.current);
+        }
         transitionTimerRef.current = setTimeout(() => {
           setAnimationState(0);
         }, transitionMs);
@@ -66,6 +69,9 @@ export const useCollapse = ({ collapsedHeight = 0, collapsed = false, transition
       // size of the container changes
       resizeObserverRef.current = new ResizeObserver((entries) => {
         // see https://github.com/WICG/resize-observer/issues/38
+        if (animationFrameRef.current) {
+          window.cancelAnimationFrame(animationFrameRef.current);
+        }
         animationFrameRef.current = window.requestAnimationFrame(() => {
           for (const entry of entries) {
             // borderBoxSize is not an array in old versions of Firefox
