@@ -2,6 +2,16 @@ import React from 'react';
 import { render, screen, user } from 'testing';
 import Textarea from '.';
 
+const Resettable = ({ value: valueProp = '', ...rest }) => {
+  const [value, setValue] = React.useState(() => valueProp);
+  return (
+    <>
+      <button type="button" onClick={() => setValue('')}>Reset</button>
+      <Textarea {...rest} value={value} onChange={(e) => setValue(e.target.value)} />
+    </>
+  );
+};
+
 it('should render a textarea element', () => {
   render(<Textarea />);
   expect(screen.getByTestId('textarea-area')).toBeInTheDocument();
@@ -37,6 +47,18 @@ it('should update the remaining character count on textarea change', async () =>
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('120 characters remaining');
   await user.type(screen.getByTestId('textarea-area'), 'abcde');
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('115 characters remaining');
+});
+
+it('should update the remaining character count when a controlled value is reset to empty', async () => {
+  render(<Resettable value="abcde" maxLength={120} />);
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('115 characters remaining');
+
+  await user.click(screen.getByText('Reset'));
+  expect(screen.getByTestId('textarea-area')).toHaveValue('');
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('120 characters remaining');
+
+  await user.type(screen.getByTestId('textarea-area'), 'ab');
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('118 characters remaining');
 });
 
 it('should not update the remaining character count when maxLength is not specified', async () => {

@@ -10,6 +10,16 @@ const Controlled = ({ value: valueProp = '', ...rest }) => {
   return <TextInput {...rest} value={value} onChange={(e) => setValue(e.target.value)} />;
 };
 
+const Resettable = (props) => {
+  const [value, setValue] = React.useState('');
+  return (
+    <>
+      <button type="button" onClick={() => setValue('')}>Reset</button>
+      <TextInput {...props} value={value} onChange={(e) => setValue(e.target.value)} />
+    </>
+  );
+};
+
 it('should render a input', () => {
   render(<Controlled />);
   expect(screen.getByClass('aui--text-input')).toBeInTheDocument();
@@ -78,4 +88,31 @@ it('should show length count down when given for controlled input', async () => 
   expect(screen.getByClass('aui-count')).toHaveTextContent(30);
   await user.type(screen.getByClass('aui-input'), 'some');
   expect(screen.getByClass('aui-count')).toHaveTextContent(26);
+});
+
+it('should update the character count when a controlled value is reset to empty', async () => {
+  render(<Resettable maxLength={30} />);
+  await user.type(screen.getByClass('aui-input'), 'some');
+  expect(screen.getByClass('aui-count')).toHaveTextContent(26);
+
+  await user.click(screen.getByText('Reset'));
+  expect(screen.getByClass('aui-input')).toHaveValue('');
+  expect(screen.getByClass('aui-count')).toHaveTextContent(30);
+});
+
+it('should show the character count for a controlled numeric value of 0', () => {
+  render(<TextInput value={0} onChange={jest.fn()} maxLength={30} />);
+  expect(screen.getByClass('aui-count')).toHaveTextContent(29);
+});
+
+it('should insert the placeholder on focus when a controlled value is reset to empty', async () => {
+  render(<Resettable placeholder="data" clickToInsert />);
+  await user.type(screen.getByClass('aui-input'), 'some');
+  expect(screen.getByClass('aui-input')).toHaveValue('some');
+
+  await user.click(screen.getByText('Reset'));
+  expect(screen.getByClass('aui-input')).toHaveValue('');
+
+  await user.click(screen.getByClass('aui-input'));
+  expect(screen.getByClass('aui-input')).toHaveValue('data');
 });

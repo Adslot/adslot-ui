@@ -12,9 +12,19 @@ class Textarea extends React.PureComponent {
     const charCountRemaining = this.props.maxLength - valueString.length;
     this.state = {
       charCountRemaining,
+      prevValue: this.props.value,
     };
 
     this.handleChange = this.handleChange.bind(this);
+  }
+
+  static getDerivedStateFromProps(props, state) {
+    if (_.isNil(props.value) || _.isEqual(props.value, state.prevValue)) return null;
+
+    return {
+      charCountRemaining: props.maxLength - _.toString(props.value).length,
+      prevValue: props.value,
+    };
   }
 
   handleChange(event) {
