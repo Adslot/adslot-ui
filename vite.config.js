@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import svgr from 'vite-plugin-svgr';
 import removeTestIdAttribute from 'rollup-plugin-jsx-remove-attributes';
-import pkg from './package.json';
+import { isExternalDependency } from './config/dist-externals.js';
 
 export default defineConfig({
   plugins: [
@@ -32,7 +32,7 @@ export default defineConfig({
       cssFileName: 'adslot-ui',
     },
     rollupOptions: {
-      external: Object.keys(pkg.peerDependencies),
+      external: isExternalDependency,
     },
   },
 });
