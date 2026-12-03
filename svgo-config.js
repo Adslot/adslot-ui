@@ -1,5 +1,5 @@
 // https://github.com/svg/svgo#configuration
-module.exports = {
+export default {
   plugins: [
     {
       name: 'preset-default',
@@ -10,6 +10,8 @@ module.exports = {
           },
 
           removeDoctype: false,
+
+          removeViewBox: false,
         },
       },
     },
@@ -22,5 +24,6 @@ module.exports = {
         attrs: ['id'],
       },
     },
+    { name: 'removeDimensions' },
   ],
 };

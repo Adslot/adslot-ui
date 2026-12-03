@@ -1,8 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
-import { useArrowFocus } from '../../hooks';
-import { expandDts, invariant } from '../../lib/utils';
+import useArrowFocus from '../../hooks/useArrowFocus';
+import { expandDts } from '../../utils';
+import invariant from '../../invariant';
 import '../RadioGroup/style.css';
 
 const itemClass = 'aui--radio';
@@ -69,7 +70,7 @@ const RadioGroup = ({
 };
 
 RadioGroup.propTypes = {
-  value: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   name: PropTypes.string.isRequired,
   onChange: PropTypes.func.isRequired,
   orientation: PropTypes.oneOf(['vertical', 'horizontal']),

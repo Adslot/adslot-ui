@@ -1,13 +1,14 @@
 import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import { expandDts, invariant } from '../../lib/utils';
+import { expandDts } from '../../utils';
+import invariant from '../../invariant';
 import './styles.css';
 
 const SELECTION_KEYS = ['Enter', ' '];
 
 const getNextState = (checked) => {
-  if (checked === 'partial') return false;
+  if (checked === 'partial') return true;
   return !checked;
 };
 
@@ -74,8 +75,9 @@ const Checkbox = ({
       onKeyDown={onCheckboxKeyDown}
       {...expandDts(dts)}
     >
-      <label htmlFor={id}>
+      <label className="aui--checkbox-label-container" htmlFor={id}>
         <input
+          className="aui--checkbox-input"
           data-testid="checkbox-input"
           type="checkbox"
           name={name}

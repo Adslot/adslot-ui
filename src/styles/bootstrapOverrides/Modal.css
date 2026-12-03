@@ -1,14 +1,14 @@
 .modal {
-  font-weight: 400;
+  font-weight: $font-weight-normal;
 }
 
 .modal-title {
-  font-weight: 700;
+  font-weight: $font-weight-bold;
 }
 
 .modal-content {
   border-radius: 0;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 3px 0 rgb(0, 0, 0, 0.25);
 }
 
 .modal-body {
@@ -21,7 +21,7 @@
 }
 
 .modal-header {
-  background-color: #f3f3f3;
+  background-color: $color-grey-200;
   padding: 10px 15px;
 }
 
@@ -48,8 +48,8 @@
 }
 
 .modal-footer > label {
-  font-weight: 400;
-  color: #838383;
+  font-weight: $font-weight-normal;
+  color: $color-grey-600;
   margin-bottom: 0;
   line-height: 28px;
 }

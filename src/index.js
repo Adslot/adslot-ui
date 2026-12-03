@@ -1,4 +1,5 @@
 import './styles/bootstrap-custom.css';
+import './polyfills';
 
 import { registerLocale } from 'react-datepicker';
 
@@ -15,20 +16,20 @@ import ButtonGroup from './components/ButtonGroup';
 import Card from './components/Card';
 import Carousel from './components/Carousel';
 import Checkbox from './components/Checkbox';
-import CheckboxGroup, { useCheckboxGroup } from './components/CheckboxGroup';
+import CheckboxGroup from './components/CheckboxGroup';
+import { useCheckboxGroup } from './components/CheckboxGroup/CheckboxGroupContext';
 import ConfirmModal from './components/ConfirmModal';
 import CountBadge from './components/CountBadge';
 import DatePicker from './components/DatePicker';
 import Empty from './components/Empty';
-import fastStatelessWrapper from './components/fastStatelessWrapper';
 import FilePicker from './components/FilePicker';
 import FlexibleSpacer from './components/FlexibleSpacer';
+import FormField from './components/FormField';
 import FormGroup from './components/FormGroup';
 import Grid from './components/Grid';
 import GridCell from './components/Grid/Cell';
 import GridRow from './components/Grid/Row';
 import HelpIconPopover from './components/HelpIconPopover';
-import HoverDropdownMenu from './components/HoverDropdownMenu';
 import ImageCropper from './components/ImageCropper';
 import InformationBox from './components/InformationBox';
 import ListPicker from './components/ListPicker';
@@ -47,14 +48,11 @@ import Radio from './components/Radio';
 import RadioGroup from './components/RadioGroup';
 import RichTextEditor from './components/RichTextEditor';
 import Search from './components/Search';
-import SearchableCheckList from './components/SearchableCheckList';
 import Select from './components/Select';
 import Skeleton from './components/Skeleton';
-import Slicey from './components/Slicey';
 import Spinner from './components/Spinner';
 import SplitPane from './components/SplitPane';
 import Statistic from './components/Statistic';
-import StatusPill from './components/StatusPill';
 import SvgSymbol from './components/SvgSymbol';
 import Switch from './components/Switch';
 import Tab from './components/Tab';
@@ -62,16 +60,27 @@ import Tabs from './components/Tabs';
 import Tag from './components/Tag';
 import Textarea from './components/Textarea';
 import TextEllipsis from './components/TextEllipsis';
+import TextInput from './components/TextInput';
 import Tile from './components/Tile';
 import TileGrid from './components/TileGrid';
 import Toast from './components/Toast';
 import Totals from './components/Totals';
-import TreePickerSimplePure from './components/TreePicker';
-import TreePickerGrid from './components/TreePicker/Grid';
-import TreePickerNav from './components/TreePicker/Nav';
-import TreePickerNode from './components/TreePicker/Node';
-import UserListPicker from './components/UserListPicker';
-import VerticalNav from './components/VerticalNavigation';
+import TreePicker, {
+  useTreePickerActions,
+  useTreePickerPaths,
+  useTreePickerNodes,
+  useTreePickerSearch,
+  useTreePickerCurrentNode,
+  useTreePickerGetState,
+  useTreePickerSlice,
+  useTreePickerNode,
+} from './components/TreePicker';
+// legacy TreePickerSimplePure will be deprecated once all usage replaced with TreePicker
+import TreePickerSimplePure from './components/TreePickerSimplePure';
+import TreePickerGrid from './components/TreePickerSimplePure/Grid';
+import TreePickerNav from './components/TreePickerSimplePure/Nav';
+import TreePickerNode from './components/TreePickerSimplePure/Node';
+import VerticalNav from './components/VerticalNav';
 
 export {
   Accordion,
@@ -94,9 +103,9 @@ export {
   DatePicker,
   registerLocale,
   Empty,
-  fastStatelessWrapper,
   FilePicker,
   FlexibleSpacer,
+  FormField,
   FormGroup,
   Grid,
   GridCell,
@@ -116,12 +125,9 @@ export {
   RadioGroup,
   Search,
   Select,
-  SearchableCheckList,
-  Slicey,
   Spinner,
   SplitPane,
   Statistic,
-  StatusPill,
   SvgSymbol,
   Switch,
   Tab,
@@ -129,16 +135,24 @@ export {
   Tag,
   Textarea,
   TextEllipsis,
+  TextInput,
   TileGrid,
   Totals,
+  TreePicker,
+  useTreePickerActions,
+  useTreePickerPaths,
+  useTreePickerNodes,
+  useTreePickerSearch,
+  useTreePickerCurrentNode,
+  useTreePickerGetState,
+  useTreePickerSlice,
+  useTreePickerNode,
   TreePickerGrid,
   TreePickerNav,
   TreePickerNode,
   TreePickerSimplePure,
-  UserListPicker,
   InformationBox,
   ImageCropper,
-  HoverDropdownMenu,
   OverlayLoader,
   VerticalNav,
   RichTextEditor,

@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-indent */
 import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
@@ -17,11 +16,11 @@ const Popover = (props) => {
     setIsPopoverOpen(isOpen);
   }, [setIsPopoverOpen, isOpen]);
 
-  const closePopover = React.useCallback(() => setIsPopoverOpen(false), [setIsPopoverOpen]);
+  const closePopover = () => setIsPopoverOpen(false);
 
-  const openPopover = React.useCallback(() => setIsPopoverOpen(true), [setIsPopoverOpen]);
+  const openPopover = () => setIsPopoverOpen(true);
 
-  const togglePopover = React.useCallback(() => setIsPopoverOpen(!isPopoverOpen), [setIsPopoverOpen, isPopoverOpen]);
+  const togglePopover = () => setIsPopoverOpen(!isPopoverOpen);
 
   const onClick = () => togglePopover();
 
@@ -50,7 +49,7 @@ const Popover = (props) => {
           : {
               ...(triggers.includes('click') ? { onClick } : {}),
               ...(triggers.includes('hover') ? { onMouseOver, onMouseOut } : {}),
-              ...(triggers.includes('focus') ? { onFocus, onBlur } : {}),
+              ...(triggers.includes('focus') ? { onFocus, onBlur, tabIndex: -1 } : {}),
             })}
       >
         {children}
@@ -83,9 +82,9 @@ Popover.propTypes = {
   /**
    *  arrow css styles, mainly for positioning the arrow
    */
-  arrowStyles: PropTypes.object, // eslint-disable-line react/forbid-prop-types
-  wrapperStyles: PropTypes.object, // eslint-disable-line react/forbid-prop-types
-  modifiers: PropTypes.oneOfType([PropTypes.object, PropTypes.arrayOf(PropTypes.object)]), // eslint-disable-line react/forbid-prop-types
+  arrowStyles: PropTypes.object,
+  wrapperStyles: PropTypes.object,
+  modifiers: PropTypes.oneOfType([PropTypes.object, PropTypes.arrayOf(PropTypes.object)]),
   placement: PropTypes.oneOf(popoverPlacements),
   strategy: PropTypes.oneOf(popoverStrategies),
   popoverContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,

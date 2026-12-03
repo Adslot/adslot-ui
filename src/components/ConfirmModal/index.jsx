@@ -4,13 +4,14 @@ import ActionPanel from '../ActionPanel';
 import Button from '../Button';
 
 const ConfirmModal = ({
-  buttonCancelLabel,
-  buttonConfirmLabel,
+  buttonCancelLabel = 'Cancel',
+  buttonConfirmLabel = 'Confirm',
   modalApply,
   modalClose,
-  modalDescription,
-  modalTitle,
-  show,
+  modalDescription = 'Are you sure?',
+  modalTitle = '',
+  show = false,
+  dts,
 }) => {
   const cancelAction = () => {
     modalClose();
@@ -26,11 +27,16 @@ const ConfirmModal = ({
       <ActionPanel
         isModal
         data-testid="confirm-modal-wrapper"
+        dts={dts}
         className="confirm-modal-component"
         size="small"
         title={modalTitle}
         onClose={cancelAction}
-        closeIcon={buttonCancelLabel}
+        cancelButton={
+          <Button onClick={cancelAction} className="close-button" dts="header-close-button">
+            {buttonCancelLabel}
+          </Button>
+        }
         actionButton={
           <Button
             data-testid="confirm-modal-confirm"
@@ -60,7 +66,7 @@ ConfirmModal.propTypes = {
   /**
    * function called when modalApply event is fired
    */
-  modalApply: PropTypes.func,
+  modalApply: PropTypes.func.isRequired,
   /**
    * function called when modalClose event is fired
    */
@@ -77,17 +83,7 @@ ConfirmModal.propTypes = {
    * determines if the modal needs to be shown or not
    */
   show: PropTypes.bool,
-};
-
-ConfirmModal.defaultProps = {
-  buttonCancelLabel: 'Cancel',
-  buttonConfirmLabel: 'Confirm',
-  modalApply: () => {
-    throw new Error('AdslotUi ConfirmModal needs a modalApply handler');
-  },
-  modalTitle: '',
-  modalDescription: 'Are you sure?',
-  show: false,
+  dts: PropTypes.string,
 };
 
 export default ConfirmModal;

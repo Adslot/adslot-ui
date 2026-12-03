@@ -3,8 +3,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import Card from '../Card';
 import Panel from '../Panel';
+import invariant from '../../invariant';
 
-const Accordion = ({ dts, children, maxExpand, defaultActivePanelIds, onPanelClick }) => {
+const Accordion = ({ dts, children, maxExpand = 'max', defaultActivePanelIds = [], onPanelClick }) => {
   const [activePanelIds, setActivePanelIds] = React.useState(() => {
     return maxExpand === 'max' ? defaultActivePanelIds : _.slice(defaultActivePanelIds, 0, maxExpand);
   });
@@ -42,8 +43,10 @@ const Accordion = ({ dts, children, maxExpand, defaultActivePanelIds, onPanelCli
     });
   };
 
-  if ((_.isNumber(maxExpand) && maxExpand <= 0) || (_.isString(maxExpand) && maxExpand !== 'max'))
-    throw new Error("maxExpand must be a positive number or 'max'");
+  invariant(
+    (_.isNumber(maxExpand) && maxExpand > 0) || (_.isString(maxExpand) && maxExpand === 'max'),
+    "maxExpand must be a positive number or 'max'"
+  );
 
   return (
     <Card.Container dts={dts}>
@@ -73,11 +76,6 @@ Accordion.propTypes = {
    * Determine how many Panels can be expanded, accepted value is a positive number, or <code>max</code> to have no restriction
    */
   maxExpand: PropTypes.oneOfType([PropTypes.number, PropTypes.oneOf(['max'])]),
-};
-
-Accordion.defaultProps = {
-  maxExpand: 'max',
-  defaultActivePanelIds: [],
 };
 
 Accordion.Panel = Panel;

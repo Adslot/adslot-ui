@@ -3,10 +3,34 @@ import classnames from 'classnames';
 import { toast, ToastContainer as ReactToastContainer } from 'react-toastify';
 import PropTypes from 'prop-types';
 import { toastPlacements } from './constants';
+import { expandDts } from '../../utils';
 import 'react-toastify/dist/ReactToastify.css';
 import './styles.css';
 
-const ToastContainer = (props) => <ReactToastContainer className="aui--toast-container" {...props} />;
+const ToastContainer = ({
+  position = 'bottom-left',
+  autoClose = 5000,
+  hideProgressBar = true,
+  newestOnTop = false,
+  closeOnClick = true,
+  rtl = false,
+  draggable = true,
+  pauseOnHover = true,
+  ...rest
+}) => (
+  <ReactToastContainer
+    className="aui--toast-container"
+    position={position}
+    autoClose={autoClose}
+    hideProgressBar={hideProgressBar}
+    newestOnTop={newestOnTop}
+    closeOnClick={closeOnClick}
+    rtl={rtl}
+    draggable={draggable}
+    pauseOnHover={pauseOnHover}
+    {...rest}
+  />
+);
 
 ToastContainer.propTypes = {
   /**
@@ -29,22 +53,11 @@ ToastContainer.propTypes = {
   pauseOnHover: PropTypes.bool,
 };
 
-ToastContainer.defaultProps = {
-  position: 'bottom-left',
-  autoClose: 5000,
-  hideProgressBar: true,
-  newestOnTop: false,
-  closeOnClick: true,
-  rtl: false,
-  draggable: true,
-  pauseOnHover: true,
-};
-
 const getToastClass = (theme) => classnames('aui--toast-title', { [`aui--toast-title-${theme}`]: theme });
 
-export const ToastMessage = ({ toastClass, title = '', message }) => (
+export const ToastMessage = ({ toastClass, title = '', message, dts }) => (
   <React.Fragment>
-    <span className="aui--toast-body-message">
+    <span className="aui--toast-body-message" {...expandDts(dts)}>
       <span className={toastClass}>{title}</span>
       <span>{message}</span>
     </span>
@@ -59,17 +72,9 @@ const withDefaultOptions = (options) => ({
   ...options,
 });
 
-const ToastNotification = ({ theme = 'info', title = '', message, ...options }) => {
-  const toastClass = getToastClass(theme);
-  const toastMessage = <ToastMessage toastClass={toastClass} title={title} message={message} />;
-
-  toast.info(toastMessage, withDefaultOptions({ theme, ...options }));
-  return null;
-};
-
-const notify = ({ theme = 'info', title, message, ...options }) => {
+const notify = ({ theme = 'info', title, message, dts, ...options }) => {
   toast.info(
-    <ToastMessage toastClass={getToastClass(theme)} title={title} message={message} />,
+    <ToastMessage toastClass={getToastClass(theme)} title={title} message={message} dts={dts} />,
     withDefaultOptions({ theme, ...options })
   );
   return;
@@ -80,18 +85,7 @@ notify.propTypes = {
   title: PropTypes.string,
   theme: PropTypes.oneOf(['success', 'info', 'alert', 'attention']),
   message: PropTypes.node.isRequired,
-};
-
-ToastNotification.propTypes = {
-  /**
-   * PropTypes.oneOf(['top-right', 'top-center', 'top-left', 'bottom-right', 'bottom-center', 'bottom-left'])
-   */
-  position: PropTypes.oneOf(toastPlacements),
-  // Delay in ms to close the toast. If set to false, the notification needs to be closed manually
-  autoClose: PropTypes.oneOfType([PropTypes.number, PropTypes.bool]),
-  title: PropTypes.string,
-  theme: PropTypes.oneOf(['success', 'info', 'alert', 'attention']),
-  message: PropTypes.node.isRequired,
+  dts: PropTypes.string,
 };
 
 const dismiss = toast.dismiss;
@@ -99,7 +93,6 @@ dismiss.propTypes = {};
 
 const Toast = {
   Container: ToastContainer,
-  Notification: ToastNotification,
   notify: notify,
   dismiss,
 };

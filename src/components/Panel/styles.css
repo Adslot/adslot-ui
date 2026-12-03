@@ -1,16 +1,23 @@
+@import url('../../styles/variable.css');
+
 .panel-component {
-  background-color: #fff;
-  transition: background-color 250ms ease-out;
+  background-color: $color-white;
+  transition: background-color 250ms 75ms ease-out;
+
+  &.is-expanding,
+  &.is-collapsing {
+    overflow: hidden;
+  }
 }
 
 .panel-component ~ .panel-component {
-  border-top: 1px solid #e8e8e8;
+  border-top: 1px solid $color-border-base;
 }
 
 .panel-component-header {
   cursor: pointer;
-  font-weight: 700;
-  border-bottom: 1px solid #e8e8e8;
+  font-weight: $font-weight-bold;
+  border-bottom: 1px solid $color-border-base;
   line-height: 22px;
 }
 
@@ -22,7 +29,7 @@
   height: 16px;
   transition: transform 250ms ease-out;
   width: 16px;
-  fill: #333;
+  fill: $color-grey-800;
   margin-top: 3px;
 }
 
@@ -32,7 +39,13 @@
   margin-right: 10px;
   position: relative;
   width: 22px;
-  fill: #333;
+  fill: $color-grey-800;
+}
+
+.panel-component-content-wrapper {
+  &.animate {
+    transition: all 250ms ease;
+  }
 }
 
 .panel-component-header,
@@ -41,19 +54,21 @@
 }
 
 .panel-component.collapsed {
-  background-color: #f9f9f9;
-}
-
-.panel-component.collapsed .panel-component-header {
-  border-bottom: 0;
+  background-color: $color-grey-100;
 }
 
 .panel-component.collapsed .panel-component-header::before {
   transform: rotate(0);
 }
 
-.panel-component.collapsed .panel-component-content {
-  display: none;
+.panel-component.collapsed:not(.is-expanding, .is-collapsing) {
+  & .panel-component-header {
+    border-bottom: 0;
+  }
+
+  & .panel-component-content {
+    display: none;
+  }
 }
 
 .panel-component hr {
