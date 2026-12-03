@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import Stepper from './index';
 
@@ -12,17 +12,17 @@ const meta = {
 } satisfies Meta<typeof Stepper>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
 const steps = [
   { id: 1, label: 'Overview' },
   { id: 2, label: 'Targeting' },
   { id: 3, label: 'Measure' },
+  { id: 4, label: 'Review' },
 ];
 
-const DefaultStepper = () => {
-  const [activeStep, setActiveStep] = React.useState(1);
+const InteractiveStepper = () => {
+  const [activeStep, setActiveStep] = React.useState(2);
   return (
     <Stepper>
       {steps.map((step, index) => (
@@ -31,8 +31,9 @@ const DefaultStepper = () => {
           id={step.id}
           label={step.label}
           isActive={step.id === activeStep}
-          stepIndex={index}
-          onClick={() => setActiveStep(step.id)}
+          isCompleted={step.id < activeStep}
+          disabled={index === steps.length - 1}
+          onClick={setActiveStep}
         />
       ))}
     </Stepper>
@@ -40,13 +41,5 @@ const DefaultStepper = () => {
 };
 
 export const Default: Story = {
-  args: {
-    children: (
-      <>
-        <Stepper.Step id={1} />
-      </>
-    ),
-  },
-
-  render: () => <DefaultStepper />,
+  render: () => <InteractiveStepper />,
 };
