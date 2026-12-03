@@ -12,7 +12,6 @@ const StepperStep = ({
   disabled = false,
   stepIndex,
   onClick,
-
   isActive,
   isCompleted,
   className,
@@ -22,16 +21,22 @@ const StepperStep = ({
     {
       active: isActive,
       completed: isCompleted,
-      disabled: disabled,
+      disabled,
     },
     className
   );
 
   return (
-    <div className={classNames} onClick={() => (disabled ? _.noop : onClick(id))}>
-      <div className="aui--step-item">{children ? children : stepIndex + 1}</div>
+    <li className={classNames} aria-current={isActive ? 'step' : undefined}>
+      {onClick ? (
+        <button type="button" className="aui--step-item" disabled={disabled} onClick={() => onClick(id)}>
+          {children ? children : stepIndex + 1}
+        </button>
+      ) : (
+        <div className="aui--step-item">{children ? children : stepIndex + 1}</div>
+      )}
       {!!label && <p className="aui--step-label">{label}</p>}
-    </div>
+    </li>
   );
 };
 
@@ -47,32 +52,20 @@ StepperStep.propTypes = {
   stepIndex: PropTypes.number,
 };
 
-StepperStep.defaultProps = {
-  disabled: false,
-};
+const Stepper = ({ children, dts, className }) => {
+  const steps = _.filter(React.Children.toArray(children), React.isValidElement);
 
-const Stepper = ({ children, dts, size = 'medium' }) => {
   return (
-    <div className={`aui--stepper aui-${size}`} data-testid="stepper-component" {...expandDts(dts)}>
-      {React.Children.map(children, (child, index) => {
-        return React.cloneElement(child, {
-          key: index,
-          stepIndex: index,
-          ...child.props,
-        });
-      })}
-    </div>
+    <ol className={classnames('aui--stepper', className)} data-testid="stepper-component" {...expandDts(dts)}>
+      {_.map(steps, (child, index) => React.cloneElement(child, { key: child.key, ...child.props, stepIndex: index }))}
+    </ol>
   );
 };
-export const sizes = ['small', 'medium', 'large'];
 
 Stepper.propTypes = {
   children: PropTypes.node.isRequired,
   dts: PropTypes.string,
-  /**
-   * Controls the width for the stepper.
-   */
-  size: PropTypes.oneOf(sizes),
+  className: PropTypes.string,
 };
 
 Stepper.Step = StepperStep;
