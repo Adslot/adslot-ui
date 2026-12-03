@@ -31,10 +31,6 @@
 .nav-tabs > li > a:hover,
 .nav-tabs > li > a:focus {
   border: 0;
-}
-
-/* keyboard focus keeps the default outline; mouse focus does not */
-.nav-tabs > li > a:focus:not(:focus-visible) {
   outline: 0;
 }
 
