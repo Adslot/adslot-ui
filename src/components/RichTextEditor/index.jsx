@@ -60,7 +60,9 @@ const RichTextEditor = ({
       const path = await onFileSelect(file, id);
 
       if (path) {
-        setFiles((prevState) => ({ ...prevState, [id]: { id, name: file.name, path, isUploading: false } }));
+        setFiles((prevState) =>
+          _.has(prevState, id) ? { ...prevState, [id]: { id, name: file.name, path, isUploading: false } } : prevState
+        );
       }
     } catch (error) {
       setFiles((prevState) => {
