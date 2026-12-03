@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, within, user } from 'testing';
+import { act, render, screen, within, user } from 'testing';
 import Carousel from '.';
 
 const CarouselHookTest = React.forwardRef(({ onClick }, ref) => {
@@ -139,4 +139,50 @@ it('should allow overriding default slider settings', () => {
   );
   expect(screen.queryAllByClass('slick-dots')).toHaveLength(0);
   expect(screen.queryAllByClass('slick-slide slick-active')).toHaveLength(1);
+});
+
+describe('default settings', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should not set a fixed width on slides by default', () => {
+    render(
+      <Carousel slidesToShow={1}>
+        {_.map(new Array(3), (_value, index) => (
+          <img src={`path/to/image-${index}.jpg`} alt={index} key={index} />
+        ))}
+      </Carousel>
+    );
+
+    expect(screen.getAllByClass('slick-slide')[0]).not.toHaveStyle({ width: '0px' });
+  });
+
+  it('should advance the active slide after the default autoplay speed', () => {
+    render(
+      <Carousel slidesToShow={1}>
+        {_.map(new Array(5), (_value, index) => (
+          <img src={`path/to/image-${index}.jpg`} alt={index} data-testid={`img-${index}`} key={index} />
+        ))}
+      </Carousel>
+    );
+    expect(within(screen.getByClass('slick-slide slick-active')).getByTestId('img-0')).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(9999);
+    });
+    expect(within(screen.getByClass('slick-slide slick-active')).getByTestId('img-0')).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(within(screen.getByClass('slick-slide slick-active')).getByTestId('img-1')).toBeInTheDocument();
+  });
 });

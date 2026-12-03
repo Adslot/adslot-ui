@@ -45,3 +45,16 @@ it('should open the popover on click when popoverProps sets triggers to click', 
 
   expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
 });
+
+it('should report a prop type error when popoverProps has an invalid triggers value', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+
+  render(<TextEllipsis popoverProps={{ triggers: 'invalid' }}>this is a test</TextEllipsis>);
+
+  expect(console.error).toHaveBeenCalledWith(
+    expect.stringContaining('Failed %s type'),
+    'prop',
+    expect.stringContaining('Invalid prop `popoverProps.triggers` supplied to `TextEllipsis`'),
+    expect.any(String)
+  );
+});

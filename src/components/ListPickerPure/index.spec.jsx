@@ -253,3 +253,17 @@ it('should default to multi selection with item labels', () => {
   expect(screen.queryByTestId('radio-input')).not.toBeInTheDocument();
   expect(screen.getByText('Alpha')).toBeInTheDocument();
 });
+
+it('should select an item when no selectedItems are provided', async () => {
+  const selectItem = jest.fn();
+  const items = [
+    { id: 1, label: 'Alpha' },
+    { id: 2, label: 'Beta' },
+  ];
+  render(<ListPickerPure items={items} deselectItem={jest.fn()} selectItem={selectItem} />);
+
+  await user.click(screen.getAllByTestId('checkbox-input')[0]);
+
+  expect(selectItem).toHaveBeenCalledWith(items[0], true);
+  expect(screen.getAllByTestId('checkbox-input')[0]).toBeChecked();
+});
