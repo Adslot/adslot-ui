@@ -378,3 +378,12 @@ describe('Value Changed', () => {
     expect(callbacks.onSearch).toHaveBeenCalledTimes(0);
   });
 });
+
+it('should attach a forwarded callback ref once across re-renders', () => {
+  const ref = jest.fn();
+  const { rerender } = render(<Search ref={ref} onSearch={jest.fn()} />);
+  rerender(<Search ref={ref} onSearch={jest.fn()} placeholder="Search again" />);
+
+  expect(ref).toHaveBeenCalledTimes(1);
+  expect(ref).toHaveBeenCalledWith(screen.getByTestId('search-input'));
+});

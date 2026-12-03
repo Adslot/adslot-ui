@@ -30,7 +30,7 @@ const Search = React.forwardRef(
     const [inputValue, setInputValue] = React.useState('');
     const inputRef = React.useRef();
 
-    React.useImperativeHandle(ref, () => inputRef.current);
+    React.useImperativeHandle(ref, () => inputRef.current, []);
 
     const onInputChange = (event) => {
       const eventValue = _.get(event, 'target.value');
