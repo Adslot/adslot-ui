@@ -44,10 +44,7 @@ const FilePicker = ({
   };
 
   return (
-    <div
-      data-testid="file-picker-wrapper"
-      className={classNames(baseClass, isHighlighted && `${baseClass}-highlight`)}
-    >
+    <div data-testid="file-picker-wrapper" className={classNames(baseClass, isHighlighted && `${baseClass}-highlight`)}>
       <input
         data-testid="file-picker-form-control"
         className="aui-file-input"
