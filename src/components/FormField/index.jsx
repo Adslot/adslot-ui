@@ -11,6 +11,8 @@ const colors = ['primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 const variants = ['default', 'inline'];
 
 const FormLabel = ({ label, labelFor, labelTooltip, isRequired }) => {
+  const tooltipId = React.useId();
+
   if (!label) return null;
 
   const labelNode = (
@@ -25,13 +27,24 @@ const FormLabel = ({ label, labelFor, labelTooltip, isRequired }) => {
   return labelTooltip ? (
     <Popover
       theme="dark"
-      popoverContent={labelTooltip}
+      popoverContent={
+        <div id={tooltipId} role="tooltip">
+          {labelTooltip}
+        </div>
+      }
       className="aui-form-label"
       placement="bottom"
       triggers={['hover', 'focus']}
     >
       {labelNode}
-      <div data-testid="help-icon" className="aui-help-icon" role="button" tabIndex={0} aria-label="Help" />
+      <div
+        data-testid="help-icon"
+        className="aui-help-icon"
+        role="button"
+        tabIndex={0}
+        aria-label="Help"
+        aria-describedby={tooltipId}
+      />
     </Popover>
   ) : (
     <span className="aui-form-label">{labelNode}</span>
