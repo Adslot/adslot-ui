@@ -19,7 +19,7 @@ const Paragraph = ({ briefMaxHeight = 200, hideReadMore, defaultCollapsed = true
   });
 
   return (
-    <ReadMoreProdiver value={{ collapsed, height, collapsedHeightExceeded, hideReadMoreRef }}>
+    <ReadMoreProvider value={{ collapsed, height, collapsedHeightExceeded, hideReadMoreRef }}>
       <div data-testid="paragraph-wrapper" className={classnames(baseClass, className)} {...expandDts(dts)}>
         <div
           style={{ height }}
@@ -44,18 +44,14 @@ const Paragraph = ({ briefMaxHeight = 200, hideReadMore, defaultCollapsed = true
             </Button>
           ))}
       </div>
-    </ReadMoreProdiver>
+    </ReadMoreProvider>
   );
 };
 
 Paragraph.propTypes = {
   /**
-   * 	The maximum character count for brief content
-   */
-  briefCharCount: PropTypes.number,
-  /**
    * 	A fallback maximum height for the brief content.
-   *  This height won't be exceeded, even if props.briefCharCount isn't reached
+   *  This height won't be exceeded, even if the brief character count isn't reached
    *  (e.g due to new lines in HTML)
    *  @default 200
    */
@@ -86,7 +82,7 @@ const ReadMoreContext = React.createContext({});
 
 Paragraph.ReadMore = Paragraph;
 
-const ReadMoreProdiver = ({ children, value }) => {
+const ReadMoreProvider = ({ children, value }) => {
   return <ReadMoreContext.Provider value={value}>{children}</ReadMoreContext.Provider>;
 };
 
