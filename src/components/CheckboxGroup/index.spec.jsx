@@ -527,7 +527,7 @@ it('should work when children is updated', async () => {
   expect(updatedCheckboxItem1).toBeDisabled(); // terminator is disabled
   expect(updatedCheckboxItem2).toBeDisabled(); // predator is disabled
   expect(updatedCheckboxItem3).toBeDisabled(); // soundofmusic is disabled
-  expect(updatedCheckboxItem4).toBeEnabled(); // soundofmusic is disabled
+  expect(updatedCheckboxItem4).toBeEnabled(); // batman is enabled
 
   await user.click(checkboxAll); // click checkbox all
   expect(updatedItems[0]).toBeChecked(); // checkbox all is checked, since there is one enabled child
@@ -535,4 +535,146 @@ it('should work when children is updated', async () => {
   expect(updatedItems[2]).not.toBeChecked(); // predator is disabled
   expect(updatedItems[3]).not.toBeChecked(); // soundofmusic is disabled
   expect(updatedItems[4]).toBeChecked(); // batman is checked
+});
+
+it('should disable checkbox group all when disabled items are rendered in a different order to its values', () => {
+  render(
+    <CheckboxGroup name="movies" value={[]} onChange={jest.fn()}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator', 'soundofmusic']} />
+      <CheckboxGroup.Item label="Predator" value="predator" disabled />
+      <CheckboxGroup.Item label="The Sound of Music" value="soundofmusic" disabled />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" disabled />
+    </CheckboxGroup>
+  );
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  expect(checkbox).toBeDisabled();
+});
+
+it('should disable checkbox group all when all of its values are disabled even with extra disabled items', () => {
+  render(
+    <CheckboxGroup name="movies" value={[]} onChange={jest.fn()}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" disabled />
+      <CheckboxGroup.Item label="Predator" value="predator" disabled />
+      <CheckboxGroup.Item label="The Sound of Music" value="soundofmusic" disabled />
+    </CheckboxGroup>
+  );
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  expect(checkbox).toBeDisabled();
+});
+
+it('should update checkbox group all state when items are disabled and re-enabled', async () => {
+  const Component = () => {
+    const [value, setValue] = React.useState([]);
+    const [disabled, setDisabled] = React.useState(true);
+    const allValues = ['terminator', 'predator', 'soundofmusic'];
+
+    return (
+      <div>
+        <button data-testid="toggle-disabled" onClick={() => setDisabled((prev) => !prev)}>
+          Toggle disabled
+        </button>
+        <CheckboxGroup name="movies" value={value} onChange={setValue}>
+          <CheckboxGroup.All label="All" dts="target" values={allValues} />
+          {allValues.map((item) => (
+            <CheckboxGroup.Item key={item} label={item} value={item} disabled={disabled} />
+          ))}
+        </CheckboxGroup>
+      </div>
+    );
+  };
+
+  render(<Component />);
+  const allCheckbox = screen.getByDts('target');
+  const checkbox = within(allCheckbox).getByTestId('checkbox-input');
+  const items = screen.queryAllByTestId('checkbox');
+
+  expect(checkbox).toBeDisabled();
+  expect(allCheckbox).not.toBePartiallyChecked();
+
+  await user.click(screen.getByTestId('toggle-disabled'));
+  expect(checkbox).toBeEnabled();
+
+  await user.click(checkbox);
+  expect(checkbox).toBeChecked();
+  expect(items[1]).toBeChecked();
+  expect(items[2]).toBeChecked();
+  expect(items[3]).toBeChecked();
+
+  await user.click(screen.getByTestId('toggle-disabled'));
+  expect(checkbox).toBeDisabled();
+  expect(checkbox).not.toBeChecked();
+
+  await user.click(screen.getByTestId('toggle-disabled'));
+  expect(checkbox).toBeEnabled();
+  expect(checkbox).toBeChecked();
+});
+
+it('should skip disabled items in a nested checkbox group when checking and unchecking all', async () => {
+  const onChange = jest.fn();
+  const { rerender } = render(
+    <CheckboxGroup name="movies" value={[]} onChange={onChange}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator', 'soundofmusic']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup>
+        <CheckboxGroup.Item label="Predator" value="predator" disabled />
+        <CheckboxGroup.Item label="The Sound of Music" value="soundofmusic" />
+      </CheckboxGroup>
+    </CheckboxGroup>
+  );
+
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  await user.click(checkbox);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith(['terminator', 'soundofmusic'], 'movies');
+
+  rerender(
+    <CheckboxGroup name="movies" value={['predator', 'terminator', 'soundofmusic']} onChange={onChange}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator', 'soundofmusic']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup>
+        <CheckboxGroup.Item label="Predator" value="predator" disabled />
+        <CheckboxGroup.Item label="The Sound of Music" value="soundofmusic" />
+      </CheckboxGroup>
+    </CheckboxGroup>
+  );
+
+  await user.click(checkbox);
+  expect(onChange).toHaveBeenCalledTimes(2);
+  expect(onChange).toHaveBeenLastCalledWith(['predator'], 'movies');
+});
+
+it('should check and uncheck all items when none are disabled', async () => {
+  const Component = () => {
+    const [value, setValue] = React.useState([]);
+    const allValues = ['terminator', 'predator', 'soundofmusic'];
+
+    return (
+      <CheckboxGroup name="movies" value={value} onChange={setValue}>
+        <CheckboxGroup.All label="All" dts="target" values={allValues} />
+        {allValues.map((item) => (
+          <CheckboxGroup.Item key={item} label={item} value={item} />
+        ))}
+      </CheckboxGroup>
+    );
+  };
+
+  render(<Component />);
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  const items = screen.queryAllByTestId('checkbox');
+
+  expect(checkbox).toBeEnabled();
+  expect(checkbox).not.toBeChecked();
+
+  await user.click(checkbox);
+  expect(checkbox).toBeChecked();
+  expect(items[1]).toBeChecked();
+  expect(items[2]).toBeChecked();
+  expect(items[3]).toBeChecked();
+
+  await user.click(checkbox);
+  expect(checkbox).not.toBeChecked();
+  expect(items[1]).not.toBeChecked();
+  expect(items[2]).not.toBeChecked();
+  expect(items[3]).not.toBeChecked();
 });
