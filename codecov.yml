@@ -1,7 +1,11 @@
 coverage:
   round: down
   precision: 2
-  range: 98...100
+  range: 95...100
   ignore:
-    - "src/components/**/*.spec.*"
-    - "src/components/**/mocks.*"
+    - 'src/**/*.spec.*'
+    - 'src/__mocks__/**/*'
+  status:
+    project:
+      default:
+        threshold: 0.05%

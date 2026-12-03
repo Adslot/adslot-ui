@@ -1,0 +1,431 @@
+@import url('../../styles/variable');
+
+$font-size-button-default: $font-size-base;
+$font-size-button-large: $font-size-medium;
+$border-radius-button-default: $border-radius-base;
+$line-height-button: 1.5;
+$line-height-button-large: 1.467;
+$gap-button-default: 6px;
+$gap-button-large: 9px;
+$size-button-default: 30px;
+$size-button-large: 42px;
+
+/* calc(($size-button-default - 2px - $font-size-button-default * $line-height-button) / 2) */
+$padding-y-button-default: 5px;
+$padding-x-button-default: 12px;
+$padding-icon-button-default: 6px;
+$padding-icon-button-large: 10px;
+
+/* calc(($size-button-large - 2px - $font-size-button-large * $line-height-button-large) / 2) */
+$padding-y-button-large: 9px;
+$padding-x-button-large: 24px;
+$focus-ring-color: $color-grey-700;
+
+$color-default-active: $color-grey-200;
+$color-primary-active: $color-blue-700;
+$color-success-active: $color-green-700;
+$color-danger-active: $color-red-700;
+$color-warning-active: $color-orange-700;
+$color-info-active: $color-cyan-700;
+$color-secondary-active: $color-teal-700;
+
+.aui--button,
+.aui--anchor,
+.btn {
+  display: inline-flex;
+  gap: $gap-button-default;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  font-weight: $font-weight-bold;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+  min-height: $size-button-default;
+  height: 0%;
+  position: relative;
+  vertical-align: middle;
+  background-image: none;
+  border: 1px solid transparent;
+  padding: $padding-y-button-default $padding-x-button-default;
+  font-size: $font-size-button-default;
+  line-height: $line-height-button;
+  border-radius: $border-radius-button-default;
+  transition-timing-function: ease;
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: 0.1s;
+  margin-right: 5px;
+  background-color: $color-white;
+  border-color: $color-grey-400;
+
+  &:last-child {
+    margin-right: 0;
+  }
+
+  &:focus,
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: $color-white;
+    box-shadow: 0 0 0 2px $focus-ring-color;
+  }
+
+  &[class*='aui-'] {
+    &:focus-visible {
+      border-color: $color-white;
+    }
+  }
+
+  &:hover {
+    background-color: $color-grey-200;
+    border-color: $color-grey-500;
+  }
+
+  &.aui-primary {
+    color: $color-text-inverse;
+    background-color: $color-primary-base;
+    border-color: $color-primary-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-primary-strong;
+      border-color: $color-primary-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-primary-active;
+      border-color: $color-primary-active;
+    }
+  }
+
+  &.aui-secondary {
+    color: $color-text-inverse;
+    background-color: $color-secondary-base;
+    border-color: $color-secondary-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-secondary-strong;
+      border-color: $color-secondary-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-secondary-active;
+      border-color: $color-secondary-active;
+    }
+  }
+
+  &.aui-success {
+    color: $color-text-inverse;
+    background-color: $color-success-base;
+    border-color: $color-success-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-success-strong;
+      border-color: $color-success-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-success-active;
+      border-color: $color-success-active;
+    }
+  }
+
+  &.aui-info {
+    color: $color-text-inverse;
+    background-color: $color-info-base;
+    border-color: $color-info-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-info-strong;
+      border-color: $color-info-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-info-active;
+      border-color: $color-info-active;
+    }
+  }
+
+  &.aui-warning {
+    color: $color-text-inverse;
+    background-color: $color-warning-base;
+    border-color: $color-warning-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-warning-strong;
+      border-color: $color-warning-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-warning-active;
+      border-color: $color-warning-active;
+    }
+  }
+
+  &.aui-danger {
+    color: $color-text-inverse;
+    background-color: $color-danger-base;
+    border-color: $color-danger-base;
+
+    &:hover {
+      color: $color-text-inverse;
+      background-color: $color-danger-strong;
+      border-color: $color-danger-strong;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-danger-active;
+      border-color: $color-danger-active;
+    }
+  }
+
+  &.aui-inverse {
+    background-color: $color-white;
+    border-color: $color-grey-400;
+
+    &:focus-visible {
+      border-color: $color-white;
+      box-shadow: 0 0 0 2px $focus-ring-color;
+    }
+
+    &:hover {
+      background-color: $color-grey-200;
+      border-color: $color-grey-500;
+    }
+
+    &:active {
+      color: $color-text-inverse;
+      background-color: $color-grey-400;
+      border-color: $color-grey-500;
+    }
+  }
+
+  &.aui-borderless {
+    background-color: transparent;
+    border-color: transparent;
+
+    &:focus-visible {
+      border-color: $color-white;
+      box-shadow: 0 0 0 2px $focus-ring-color;
+    }
+
+    &:hover {
+      background-color: $color-white;
+      border-color: $color-grey-500;
+    }
+
+    &:active {
+      background-color: $color-default-active;
+      border-color: $color-grey-500;
+    }
+  }
+
+  &.aui-borderless,
+  &.aui-inverse {
+    &.aui-primary {
+      color: $color-primary-base;
+
+      &:hover {
+        color: $color-primary-base;
+      }
+    }
+
+    &.aui-default {
+      color: $color-default-strong;
+    }
+
+    &.aui-secondary {
+      color: $color-secondary-strong;
+
+      &:hover {
+        color: $color-secondary-strong;
+      }
+    }
+
+    &.aui-success {
+      color: $color-success-strong;
+
+      &:hover {
+        color: $color-success-strong;
+      }
+    }
+
+    &.aui-info {
+      color: $color-info-strong;
+
+      &:hover {
+        color: $color-info-strong;
+      }
+    }
+
+    &.aui-warning {
+      color: $color-warning-strong;
+
+      &:hover {
+        color: $color-warning-strong;
+      }
+    }
+
+    &.aui-danger {
+      color: $color-danger-strong;
+
+      &:hover {
+        color: $color-danger-strong;
+      }
+    }
+  }
+
+  /* Link */
+  &.aui-link {
+    all: unset;
+    border-radius: $border-radius-button-default;
+    color: $color-primary-base;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-primary-strong;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px $focus-ring-color;
+    }
+  }
+
+  /* Large */
+  &.aui-large {
+    line-height: $line-height-button-large;
+    min-height: $size-button-large;
+    padding: $padding-y-button-large $padding-x-button-large;
+    font-size: $font-size-button-large;
+    gap: $gap-button-large;
+
+    &.aui-icon {
+      padding: $padding-icon-button-large;
+      height: $size-button-large;
+      width: $size-button-large;
+    }
+  }
+
+  /* Round */
+  &.aui-round {
+    border-radius: $border-radius-round;
+  }
+
+  /* Full Width */
+  &.aui-full-width {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  & .spinner-container {
+    position: absolute;
+
+    & .spinner-component {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  /* Icon (no label/children) */
+  &.aui-icon {
+    padding: $padding-icon-button-default;
+    height: $size-button-default;
+    width: $size-button-default;
+
+    &.aui-round {
+      & .spinner-component {
+        & .spinner {
+          &.spinner-small {
+            height: $size-button-default;
+            width: $size-button-default;
+          }
+
+          &.spinner-medium {
+            border-width: 3px;
+            height: $size-button-large;
+            width: $size-button-large;
+          }
+        }
+      }
+    }
+  }
+
+  /* Icon container */
+  & .aui-icon-container {
+    display: inline-flex;
+
+    & svg {
+      fill: currentcolor;
+    }
+  }
+
+  /* Disabled */
+  &[class*='aui-'].disabled,
+  &[class*='aui-'][disabled] {
+    background-color: $color-grey-300;
+    border-color: $color-grey-300;
+    color: $color-grey-600;
+    opacity: 0.65;
+    box-shadow: none;
+    cursor: not-allowed;
+
+    &.aui-link {
+      background-color: transparent;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: $color-grey-300;
+      border-color: $color-grey-300;
+      color: $color-grey-600;
+      opacity: 0.65;
+      box-shadow: none;
+      cursor: not-allowed;
+
+      &.aui-link {
+        background-color: transparent;
+      }
+    }
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  /* Loading */
+  &:not(.aui-round) {
+    & .aui-children-container,
+    & .aui-icon-container {
+      /* preserves width and height of button */
+      &.is-loading {
+        visibility: hidden;
+      }
+
+      & > .aui--svg-symbol-component {
+        display: block;
+        margin: auto;
+      }
+    }
+  }
+
+  & > .flexible-wrapper-inline {
+    & > .flexible-spacer-component {
+      min-width: $padding-base-horizontal;
+    }
+  }
+}

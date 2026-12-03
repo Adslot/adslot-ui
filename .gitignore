@@ -17,3 +17,11 @@ build/
 
 # Editor related
 .idea/
+
+docs/
+
+dist
+
+lib
+
+es

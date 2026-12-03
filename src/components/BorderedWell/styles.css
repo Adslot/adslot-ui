@@ -1,0 +1,6 @@
+@import url('../../styles/variable');
+
+.borderedwell-component {
+  background-color: $color-white;
+  border: 1px solid $color-border-base;
+}
