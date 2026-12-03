@@ -82,11 +82,11 @@ it('should call onClick with the step id when a step is clicked', async () => {
   render(
     <Stepper>
       <Stepper.Step id="overview" onClick={onClick} />
-      <Stepper.Step id="targeting" onClick={onClick} />
+      <Stepper.Step id="targeting" label="Targeting" onClick={onClick} />
     </Stepper>
   );
 
-  await user.click(screen.getByRole('button', { name: '2' }));
+  await user.click(screen.getByRole('button', { name: '2 Targeting' }));
   expect(onClick).toHaveBeenCalledTimes(1);
   expect(onClick).toHaveBeenCalledWith('targeting');
 });
@@ -95,11 +95,11 @@ it('should render a disabled step as a disabled button that does not call onClic
   const onClick = jest.fn();
   render(
     <Stepper>
-      <Stepper.Step id="overview" disabled onClick={onClick} />
+      <Stepper.Step id="overview" label="Overview" disabled onClick={onClick} />
     </Stepper>
   );
 
-  const stepButton = screen.getByRole('button', { name: '1' });
+  const stepButton = screen.getByRole('button', { name: '1 Overview' });
   expect(stepButton).toBeDisabled();
   await user.click(stepButton);
   expect(onClick).not.toHaveBeenCalled();
@@ -153,6 +153,69 @@ it('should number steps by position even when a step is given a stepIndex prop',
   );
 
   expect(_.map(screen.getAllByClass('aui--step-item'), 'textContent')).toEqual(['1', '2']);
+});
+
+it('should name a completed interactive step with its number, label and completion', () => {
+  render(
+    <Stepper>
+      <Stepper.Step id="overview" label="Overview" isCompleted onClick={jest.fn()} />
+      <Stepper.Step id="targeting" label="Targeting" onClick={jest.fn()} />
+    </Stepper>
+  );
+
+  expect(screen.getByRole('button', { name: '1 Overview completed' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '2 Targeting' })).toBeInTheDocument();
+});
+
+it('should put aria-current on the active button and not on its list item', () => {
+  render(
+    <Stepper>
+      <Stepper.Step id="overview" label="Overview" onClick={jest.fn()} />
+      <Stepper.Step id="targeting" label="Targeting" isActive onClick={jest.fn()} />
+    </Stepper>
+  );
+
+  expect(screen.getByRole('button', { name: '2 Targeting' })).toHaveAttribute('aria-current', 'step');
+  expect(screen.getByRole('button', { name: '1 Overview' })).not.toHaveAttribute('aria-current');
+  expect(screen.getAllByRole('listitem')[1]).not.toHaveAttribute('aria-current');
+});
+
+it('should put aria-current on the list item of a non-interactive active step', () => {
+  render(
+    <Stepper>
+      <Stepper.Step id="overview" isActive />
+    </Stepper>
+  );
+
+  expect(screen.getByRole('listitem')).toHaveAttribute('aria-current', 'step');
+});
+
+it('should render a block label without a nesting error', () => {
+  render(
+    <Stepper>
+      <Stepper.Step id="overview" label={<div>Block label</div>} />
+    </Stepper>
+  );
+
+  expect(screen.getByText('Block label')).toBeInTheDocument();
+});
+
+it('should render only Step children, ignoring fragments and DOM elements', () => {
+  const { container } = render(
+    <Stepper>
+      <Stepper.Step id="overview" />
+      <>
+        <Stepper.Step id="hidden" />
+      </>
+      <div data-testid="not-a-step" />
+      <Stepper.Step id="measure" />
+    </Stepper>
+  );
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(_.map(screen.getAllByClass('aui--step-item'), 'textContent')).toEqual(['1', '2']);
+  expect(screen.queryByTestId('not-a-step')).not.toBeInTheDocument();
+  expect(container).not.toHaveTextContent('NaN');
 });
 
 it('should support data-test-selectors', () => {

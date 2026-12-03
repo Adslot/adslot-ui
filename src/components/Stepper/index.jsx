@@ -16,6 +16,10 @@ const StepperStep = ({
   isCompleted,
   className,
 }) => {
+  const baseId = React.useId();
+  const itemId = `${baseId}-item`;
+  const labelId = `${baseId}-label`;
+  const statusId = `${baseId}-status`;
   const classNames = classnames(
     'aui--step',
     {
@@ -25,46 +29,102 @@ const StepperStep = ({
     },
     className
   );
+  const current = isActive ? 'step' : undefined;
 
   return (
-    <li className={classNames} aria-current={isActive ? 'step' : undefined}>
+    <li className={classNames} aria-current={onClick ? undefined : current}>
       {onClick ? (
-        <button type="button" className="aui--step-item" disabled={disabled} onClick={() => onClick(id)}>
+        <button
+          type="button"
+          id={itemId}
+          className="aui--step-item"
+          disabled={disabled}
+          onClick={() => onClick(id)}
+          aria-current={current}
+          aria-labelledby={_.join(_.compact([itemId, label && labelId, isCompleted && statusId]), ' ')}
+        >
           {children ? children : stepIndex + 1}
         </button>
       ) : (
-        <div className="aui--step-item">{children ? children : stepIndex + 1}</div>
+        <div id={itemId} className="aui--step-item">
+          {children ? children : stepIndex + 1}
+        </div>
       )}
-      {!!label && <p className="aui--step-label">{label}</p>}
+      {!!label && (
+        <div id={labelId} className="aui--step-label">
+          {label}
+        </div>
+      )}
+      {isCompleted && (
+        <span className="sr-only" id={statusId}>
+          completed
+        </span>
+      )}
     </li>
   );
 };
 
 StepperStep.propTypes = {
+  /**
+   * The unique identifier of the step, passed to `onClick`
+   */
   id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+  /**
+   * The label displayed below the step, which also names the step for assistive technology
+   */
+  label: PropTypes.node,
+  /**
+   * Callback fired with the step `id` when the step is clicked, which renders the step as a button
+   */
   onClick: PropTypes.func,
+  /**
+   * Disables the step button
+   */
   disabled: PropTypes.bool,
+  /**
+   * Marks the step as the current step
+   */
   isActive: PropTypes.bool,
+  /**
+   * Marks the step as completed
+   */
   isCompleted: PropTypes.bool,
+  /**
+   * Custom content rendered in place of the step number
+   */
   children: PropTypes.node,
+  /**
+   * Additional class name for the step
+   */
   className: PropTypes.string,
+  /**
+   * Internal, set by the Stepper from the position of the step
+   */
   stepIndex: PropTypes.number,
 };
 
 const Stepper = ({ children, dts, className }) => {
-  const steps = _.filter(React.Children.toArray(children), React.isValidElement);
+  const steps = _.filter(React.Children.toArray(children), (child) => child.type === StepperStep);
 
   return (
     <ol className={classnames('aui--stepper', className)} data-testid="stepper-component" {...expandDts(dts)}>
-      {_.map(steps, (child, index) => React.cloneElement(child, { key: child.key, ...child.props, stepIndex: index }))}
+      {_.map(steps, (child, index) => React.cloneElement(child, { stepIndex: index }))}
     </ol>
   );
 };
 
 Stepper.propTypes = {
+  /**
+   * The `Stepper.Step` elements to render
+   */
   children: PropTypes.node.isRequired,
+  /**
+   * The data-test-selector attribute value
+   */
   dts: PropTypes.string,
+  /**
+   * Additional class name for the stepper
+   */
   className: PropTypes.string,
 };
 
