@@ -25,21 +25,17 @@ const ImageCropper = forwardRef(
     const prevSrcRef = React.useRef(src);
 
     React.useEffect(() => {
-      if (!cropperRef.current) return;
-      cropperRef.current.setAspectRatio(aspectRatio);
-    }, [cropperRef, aspectRatio]);
-
-    React.useEffect(() => {
-      cropperRef.current = new Cropper(imageRef.current, {
-        aspectRatio,
-        ...defaultOptions,
-      });
+      cropperRef.current = new Cropper(imageRef.current, defaultOptions);
 
       return () => {
         cropperRef.current.destroy();
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    React.useEffect(() => {
+      if (!cropperRef.current) return;
+      cropperRef.current.setAspectRatio(aspectRatio);
+    }, [cropperRef, aspectRatio]);
 
     React.useEffect(() => {
       if (_.isEqual(prevSrcRef.current, src)) return;
