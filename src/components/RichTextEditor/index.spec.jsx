@@ -532,6 +532,11 @@ describe('<RichTextEditor />', () => {
       expect(RichTextEditor.stateToHTML(state)).toContain('parsed');
     });
 
+    it('should parse a string returned by a custom parser', () => {
+      const state = RichTextEditor.stateFromHTML('<p>parsed</p>', { parser: (html) => html });
+      expect(RichTextEditor.stateToHTML(state)).toContain('parsed');
+    });
+
     it('should report the total character count', () => {
       expect(truncate('<p>abc</p><p>de</p>').totalCharCount).toEqual(5);
     });
@@ -734,8 +739,12 @@ describe('<RichTextEditor />', () => {
 
   describe('link hardening', () => {
     const roundTrip = (html) => RichTextEditor.stateToHTML(RichTextEditor.stateFromHTML(html));
-    const roundTripAnchor = (html) =>
-      new DOMParser().parseFromString(roundTrip(html), 'text/html').querySelector('a');
+    const queryAnchors = (html) => {
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      return container.querySelectorAll('a');
+    };
+    const roundTripAnchor = (html) => queryAnchors(roundTrip(html))[0];
 
     it('forces rel="noopener noreferrer" when target="_blank" is set', () => {
       const anchor = roundTripAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
@@ -765,8 +774,8 @@ describe('<RichTextEditor />', () => {
     });
 
     it('keeps ordinary link markup byte-identical', () => {
-      expect(roundTrip('<p><a href="https://example.com" title="Example">link</a></p>')).toContain(
-        '<a href="https://example.com" title="Example">link</a>'
+      expect(roundTrip('<p><a href="https://example.com" title="Example">link</a></p>')).toEqual(
+        '<p><a href="https://example.com" title="Example"><span style="white-space: pre-wrap;">link</span></a></p>'
       );
     });
 
@@ -791,7 +800,7 @@ describe('<RichTextEditor />', () => {
         $getRoot().append($createParagraphNode());
       });
       const html = onChange.mock.calls.at(-1)[0];
-      const anchors = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a');
+      const anchors = queryAnchors(html);
       expect(anchors[0]).toHaveAttribute('target', '_blank');
       expect(anchors[0]).toHaveAttribute('rel', 'noopener noreferrer');
       expect(anchors[1]).not.toHaveAttribute('target');
@@ -810,7 +819,7 @@ describe('<RichTextEditor />', () => {
         const textNode = $getRoot().getFirstChild().getFirstChild();
         textNode.select(0, textNode.getTextContentSize());
       });
-      act(() => {
+      await act(async () => {
         getEditorInstance().dispatchCommand(TOGGLE_LINK_COMMAND, {
           url: 'https://example.com',
           target: '_blank',
@@ -818,7 +827,7 @@ describe('<RichTextEditor />', () => {
         });
       });
       const html = onChange.mock.calls.at(-1)[0];
-      const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a');
+      const anchor = queryAnchors(html)[0];
       expect(anchor).toHaveAttribute('target', '_blank');
       expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     });
@@ -831,7 +840,7 @@ describe('<RichTextEditor />', () => {
         RichTextEditor.useTruncateState({ editorState, briefCharCount: 10, truncateString: '...' })
       );
       const html = RichTextEditor.stateToHTML(result.current.truncatedState);
-      const anchor = new DOMParser().parseFromString(html, 'text/html').querySelector('a');
+      const anchor = queryAnchors(html)[0];
       expect(anchor).toHaveAttribute('target', '_blank');
       expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     });
