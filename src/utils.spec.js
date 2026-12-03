@@ -1,16 +1,13 @@
 import React from 'react';
 import { render, screen, user } from 'testing';
-import useButtonProps from './useButtonProps';
+import { getButtonProps } from './utils';
 
-describe('useButtonProps()', () => {
-  const Component = ({ onClick, children }) => {
-    const buttonProps = useButtonProps(onClick);
-    return (
-      <div data-testid="target" {...buttonProps}>
-        {children}
-      </div>
-    );
-  };
+describe('getButtonProps()', () => {
+  const Component = ({ onClick, children }) => (
+    <div data-testid="target" {...getButtonProps(onClick)}>
+      {children}
+    </div>
+  );
 
   it('should return no button props when onClick is not a function', () => {
     render(<Component />);

@@ -1,7 +1,7 @@
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
-import useButtonProps from '../../../hooks/useButtonProps';
+import { getButtonProps } from '../../../utils';
 import './styles.css';
 
 const BreadcrumbNode = ({ isLast, node, onClick }) => {
@@ -11,7 +11,7 @@ const BreadcrumbNode = ({ isLast, node, onClick }) => {
     if (!isLast) onClick(node.id);
   };
 
-  const buttonProps = useButtonProps(isLast ? undefined : onClickNode);
+  const buttonProps = getButtonProps(isLast ? undefined : onClickNode);
 
   return (
     <div

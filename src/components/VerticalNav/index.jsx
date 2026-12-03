@@ -2,19 +2,10 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
-import useButtonProps from '../../hooks/useButtonProps';
+import { getButtonProps } from '../../utils';
 import './styles.css';
 
 const MenuItem = ({ children }) => children;
-
-const MenuItemWrapper = ({ onClick, children, ...rest }) => {
-  const buttonProps = useButtonProps(onClick);
-  return (
-    <div data-testid="vertical-nav-menu-item" onClick={onClick} {...rest} {...buttonProps}>
-      {children}
-    </div>
-  );
-};
 
 class VerticalNav extends React.Component {
   constructor(props) {
@@ -78,14 +69,16 @@ class VerticalNav extends React.Component {
         { 'aui--vertical-navigation-component__menu-item-is-active': index === activeTabIndex },
       ]);
       menuList.push(
-        <MenuItemWrapper
+        <div
           aria-label="render-menu"
+          data-testid="vertical-nav-menu-item"
           key={`menu-item-${_.uniqueId()}`}
           className={classNames}
           onClick={child.props.onClick}
+          {...getButtonProps(child.props.onClick)}
         >
           {child.props.content({ isCollapsed })}
-        </MenuItemWrapper>
+        </div>
       );
     });
 
@@ -108,7 +101,12 @@ class VerticalNav extends React.Component {
       <div data-testid="vertical-nav-wrapper" className={componentClasses} data-test-selector={dts}>
         <div data-testid="vertical-nav-menu" className={menuClasses}>
           {collapsable ? (
-            <MenuItemWrapper className="aui--vertical-navigation-component__menu-item" onClick={this.props.onClick}>
+            <div
+              data-testid="vertical-nav-menu-item"
+              className="aui--vertical-navigation-component__menu-item"
+              onClick={this.props.onClick}
+              {...getButtonProps(this.props.onClick)}
+            >
               <div
                 data-testid="vertical-nav-menu-item-collapse"
                 className="aui--vertical-navigation-component__menu-item-collapse"
@@ -118,7 +116,7 @@ class VerticalNav extends React.Component {
                   className="aui--vertical-navigation-component__menu-item-collapse-icon"
                 />
               </div>
-            </MenuItemWrapper>
+            </div>
           ) : null}
           {this.menuList}
         </div>

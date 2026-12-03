@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import Tab from '../Tab';
 import useArrowFocus from '../../hooks/useArrowFocus';
+import { getButtonProps } from '../../utils';
 
 const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
   const [currentActiveKey, setCurrentActiveKey] = React.useState(defaultActiveKey);
@@ -27,10 +28,7 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     };
   };
 
-  const onTabKeyDown = (key, disabled) => (event) => {
-    if (disabled || !_.includes(['Enter', ' '], event.key)) return;
-    switchTab(key)(event);
-  };
+  const getTabKeyDown = (key, disabled) => getButtonProps(disabled ? undefined : switchTab(key)).onKeyDown;
 
   const tabs = React.Children.map(children, (child) => {
     if (!child) return;
@@ -65,7 +63,7 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
               aria-controls={`${id}-panel-${tab.props.eventKey}`}
               aria-disabled={tab.props.disabled || undefined}
               onClick={switchTab(tab.props.eventKey)}
-              onKeyDown={onTabKeyDown(tab.props.eventKey, tab.props.disabled)}
+              onKeyDown={getTabKeyDown(tab.props.eventKey, tab.props.disabled)}
               style={tab.props.disabled ? { pointerEvents: 'none' } : {}}
             >
               {tab.props.title}

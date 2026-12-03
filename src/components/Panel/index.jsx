@@ -2,8 +2,8 @@ import classnames from 'classnames';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React from 'react';
-import useButtonProps from '../../hooks/useButtonProps';
 import { useCollapse } from '../../hooks/useCollapse';
+import { getButtonProps } from '../../utils';
 import './styles.css';
 
 const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title, animate = true }) => {
@@ -11,7 +11,7 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
     onClick(id);
   };
 
-  const headerButtonProps = useButtonProps(_.isFunction(onClick) ? onHeaderClick : undefined);
+  const headerButtonProps = getButtonProps(_.isFunction(onClick) ? onHeaderClick : undefined);
 
   const { height, containerRef, transitionState } = useCollapse({
     collapsed: isCollapsed,

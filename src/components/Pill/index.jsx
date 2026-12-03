@@ -2,14 +2,13 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { colors } from '../Button';
-import useButtonProps from '../../hooks/useButtonProps';
-import { expandDts } from '../../utils';
+import { expandDts, getButtonProps } from '../../utils';
 import './styles.css';
 
 const sizes = ['large', 'medium', 'small'];
 
 const Pill = ({ children, color = colors[0], size = sizes[1], inverse = false, onClick, dts, className, ...rest }) => {
-  const buttonProps = useButtonProps(onClick);
+  const buttonProps = getButtonProps(onClick);
   return (
     <div
       {...rest}
