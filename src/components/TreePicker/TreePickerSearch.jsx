@@ -28,6 +28,7 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
   // TODO fix Search
   React.useLayoutEffect(() => {
     inputRef.current.value = search;
+    if (!search) textRef.current = '';
   }, [search]);
 
   const isDisabled = disabled ?? internalDisable;
