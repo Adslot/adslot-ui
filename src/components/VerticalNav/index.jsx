@@ -2,38 +2,19 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
+import getValidChildren from '../../getValidChildren';
 import './styles.css';
 
 const MenuItem = ({ children }) => children;
 
 class VerticalNav extends React.Component {
-  constructor(props) {
-    super(props);
-    this.menuList = this.renderMenu(props);
-    this.contentList = this.renderContent(props);
-  }
-
-  shouldComponentUpdate(nextProps) {
-    this.menuList = this.renderMenu(nextProps);
-
-    // only render collapse/expand
-    if (nextProps.isCollapsed !== this.props.isCollapsed) {
-      return true;
-    }
-
-    this.contentList = this.renderContent(nextProps);
-    return true;
-  }
-
-  getItems = (children) => _.filter(React.Children.toArray(children), React.isValidElement);
-
   getActiveTabIndex = (items) => {
     const activeIndex = _.findIndex(items, 'props.isActive');
     return activeIndex === -1 ? 0 : activeIndex;
   };
 
   renderContent = ({ children }) => {
-    const items = this.getItems(children);
+    const items = getValidChildren(children);
     const activeTabIndex = this.getActiveTabIndex(items);
     const contentList = _.map(items, (child, index) => {
       if (!child.props.content) {
@@ -63,7 +44,7 @@ class VerticalNav extends React.Component {
 
   renderMenu = ({ children, isCollapsed }) => {
     const menuList = [];
-    const items = this.getItems(children);
+    const items = getValidChildren(children);
     const activeTabIndex = this.getActiveTabIndex(items);
 
     _.forEach(items, (child, index) => {
@@ -95,6 +76,8 @@ class VerticalNav extends React.Component {
   render() {
     const { className, dts, collapsable, isCollapsed } = this.props;
     const componentClasses = classnames('aui--vertical-navigation-component', className);
+    const menuList = this.renderMenu(this.props);
+    const contentList = this.renderContent(this.props);
 
     const menuClasses = classnames([
       'aui--vertical-navigation-component__menu',
@@ -124,9 +107,9 @@ class VerticalNav extends React.Component {
               </div>
             </div>
           ) : null}
-          {this.menuList}
+          {menuList}
         </div>
-        <div className="aui--vertical-navigation-component__content">{this.contentList}</div>
+        <div className="aui--vertical-navigation-component__content">{contentList}</div>
       </div>
     );
   }

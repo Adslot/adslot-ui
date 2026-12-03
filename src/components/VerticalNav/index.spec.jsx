@@ -5,6 +5,8 @@ import VerticalNav from '.';
 
 const getMenuItems = () => _.tail(screen.getAllByTestId('vertical-nav-menu-item'));
 
+const getContentItems = () => document.querySelectorAll('.aui--vertical-navigation-component__content-item');
+
 const makeProps = (override) => ({
   collapsable: true,
   isCollapsed: false,
@@ -83,7 +85,7 @@ it('should not render the collapse icon if props.collapsable is false', () => {
   expect(screen.queryByTestId('vertical-nav-menu-item-collapse-icon')).not.toBeInTheDocument();
 });
 
-it('should only update menu if props.isCollapsed is changed', () => {
+it('should update the menu and content when isCollapsed changes', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   const menuLabel2 = () => <div>Tab 2</div>;
   const view = render(
@@ -108,6 +110,23 @@ it('should only update menu if props.isCollapsed is changed', () => {
     </VerticalNav>
   );
   expect(screen.getByTestId('vertical-nav-menu')).toHaveClass('aui--vertical-navigation-component__menu-is-collapsed');
+  expect(getContentItems()[1]).toHaveTextContent('Content 1');
+});
+
+it('should show the new active content when collapsing and changing the active item together', () => {
+  const content = () => <div>Tab</div>;
+  const getTree = (isCollapsed, activeIndex) => (
+    <VerticalNav {...makeProps({ isCollapsed })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content, isActive: activeIndex === 0 })}>One</VerticalNav.MenuItem>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content, isActive: activeIndex === 1 })}>Two</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  const view = render(getTree(false, 0));
+
+  view.rerender(getTree(true, 1));
+
+  expect(getContentItems()[0]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(getContentItems()[1]).toHaveClass('aui--vertical-navigation-component__content-item-is-active');
 });
 
 it('should render both menu and content if active tab changes', () => {
