@@ -752,6 +752,13 @@ describe('<RichTextEditor />', () => {
       expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
+    it('keeps existing rel tokens other than opener when target="_blank" is set', () => {
+      const anchor = roundTripAnchor(
+        '<p><a href="https://example.com" target="_blank" rel="nofollow opener UGC">x</a></p>'
+      );
+      expect(anchor).toHaveAttribute('rel', 'nofollow ugc noopener noreferrer');
+    });
+
     it('keeps target="_self" and forces the safe rel', () => {
       const anchor = roundTripAnchor('<p><a href="https://example.com" target="_self" rel="opener">x</a></p>');
       expect(anchor).toHaveAttribute('target', '_self');
@@ -763,10 +770,13 @@ describe('<RichTextEditor />', () => {
       expect(anchor).not.toHaveAttribute('target');
     });
 
-    it.each(['//evil.example', 'tel:1', 'sms:+123'])('rewrites %s to about:blank', (href) => {
-      const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
-      expect(anchor).toHaveAttribute('href', 'about:blank');
-    });
+    it.each(['//evil.example', '/\\evil.example', '/&#9;/evil.example', 'tel:1', 'sms:+123'])(
+      'rewrites %s to about:blank',
+      (href) => {
+        const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
+        expect(anchor).toHaveAttribute('href', 'about:blank');
+      }
+    );
 
     it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
       const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);

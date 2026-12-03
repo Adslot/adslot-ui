@@ -1,9 +1,10 @@
 import _ from 'lodash';
 import { LinkNode } from '@lexical/link';
 import { isHTMLAnchorElement } from 'lexical';
-import { hasUrlScheme, isValidLinkUrl } from './sanitizeUrl';
+import { hasUrlScheme, isSameOriginRelativeUrl, isValidLinkUrl } from './sanitizeUrl';
 
 const ALLOWED_TARGETS = ['_blank', '_self'];
+const SAFE_REL_TOKENS = ['noopener', 'noreferrer'];
 
 class SafeLinkNode extends LinkNode {
   $config() {
@@ -18,7 +19,8 @@ class SafeLinkNode extends LinkNode {
     const target = _.toLower(this.__target);
     if (_.includes(ALLOWED_TARGETS, target)) {
       anchor.setAttribute('target', target);
-      anchor.setAttribute('rel', 'noopener noreferrer');
+      const relTokens = _.without(_.compact(_.split(_.toLower(this.__rel), /\s+/)), 'opener');
+      anchor.setAttribute('rel', _.join(_.union(relTokens, SAFE_REL_TOKENS), ' '));
     } else {
       anchor.removeAttribute('target');
     }
@@ -26,13 +28,8 @@ class SafeLinkNode extends LinkNode {
 
   sanitizeUrl(url) {
     const sanitized = super.sanitizeUrl(url);
-    if (_.startsWith(sanitized, '//')) {
-      return 'about:blank';
-    }
-    if (!hasUrlScheme(sanitized)) {
-      return sanitized;
-    }
-    return isValidLinkUrl(sanitized) ? sanitized : 'about:blank';
+    const isSafe = hasUrlScheme(sanitized) ? isValidLinkUrl(sanitized) : isSameOriginRelativeUrl(sanitized);
+    return isSafe ? sanitized : 'about:blank';
   }
 }
 

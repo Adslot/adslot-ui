@@ -3,7 +3,17 @@ import _ from 'lodash';
 // http: is intentionally allowed — users link to non-HTTPS intranet/legacy hosts.
 const ALLOWED_PROTOCOLS = ['http:', 'https:', 'mailto:'];
 
+const RELATIVE_URL_BASE = 'https://relative.invalid';
+
 export const hasUrlScheme = (url) => /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url);
+
+export const isSameOriginRelativeUrl = (url) => {
+  try {
+    return _.isEqual(new URL(url, RELATIVE_URL_BASE).origin, RELATIVE_URL_BASE);
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Returns a safe href, or '' if the input cannot be made safe. Bare domains

@@ -237,15 +237,25 @@ describe('Paragraph.HTML link hardening', () => {
     expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  it('keeps existing rel tokens other than opener when target="_blank" is set', () => {
+    const anchor = getParagraphAnchor(
+      '<p><a href="https://example.com" target="_blank" rel="nofollow opener">x</a></p>'
+    );
+    expect(anchor).toHaveAttribute('rel', 'nofollow noopener noreferrer');
+  });
+
   it('drops target="_top"', () => {
     const anchor = getParagraphAnchor('<p><a href="https://example.com" target="_top">x</a></p>');
     expect(anchor).not.toHaveAttribute('target');
   });
 
-  it.each(['//evil.example', 'tel:1'])('rewrites %s to about:blank', (href) => {
-    const anchor = getParagraphAnchor(`<p><a href="${href}">x</a></p>`);
-    expect(anchor).toHaveAttribute('href', 'about:blank');
-  });
+  it.each(['//evil.example', '/\\evil.example', '/&#9;/evil.example', 'tel:1'])(
+    'rewrites %s to about:blank',
+    (href) => {
+      const anchor = getParagraphAnchor(`<p><a href="${href}">x</a></p>`);
+      expect(anchor).toHaveAttribute('href', 'about:blank');
+    }
+  );
 
   it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
     const anchor = getParagraphAnchor(`<p><a href="${href}">x</a></p>`);
