@@ -42,13 +42,39 @@ const Tag = ({ children, inverse, id, onAction, accent, className, actionIcon, d
 };
 
 Tag.propTypes = {
+  /**
+   * The content of the tag.
+   */
   children: PropTypes.node.isRequired,
+  /**
+   * Identifies the tag. It is passed to `onAction` and used in the default `dts`.
+   */
   id: PropTypes.string,
+  /**
+   * Adds the `tag-component-accent` and `accent-<accent>` classes, for custom styling.
+   * A `label` inside an accented tag is shown in bold.
+   */
   accent: PropTypes.string,
+  /**
+   * Adds additional class names to the tag.
+   */
   className: PropTypes.string,
+  /**
+   * Uses the light style: a light grey background with a left border.
+   */
   inverse: PropTypes.bool,
+  /**
+   * Shows an action button on the tag, and is called when it is clicked.
+   * @param {string} id - the tag id
+   */
   onAction: PropTypes.func,
+  /**
+   * Replaces the default ✕ icon of the action button.
+   */
   actionIcon: PropTypes.node,
+  /**
+   * Adds `data-test-selector` to the tag. Defaults to `tag-<id>`.
+   */
   dts: PropTypes.string,
 };
 

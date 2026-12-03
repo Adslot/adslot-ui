@@ -94,13 +94,37 @@ const ActionPanel = React.forwardRef(
 );
 
 ActionPanel.propTypes = {
+  /**
+   * The heading shown in the panel's header.
+   */
   title: PropTypes.node.isRequired,
-  // large is intended to be used in a modal
+  /**
+   * Controls the panel width: `small` (500px), `medium` (700px) or `large` (1000px).
+   * `large` is intended to be used in a modal.
+   */
   size: PropTypes.oneOf(['small', 'medium', 'large']),
+  /**
+   * Called when the built-in close button is clicked.
+   * A custom `cancelButton` must handle its own click.
+   */
   onClose: PropTypes.func.isRequired,
+  /**
+   * Renders the panel over a backdrop in a portal on `document.body`,
+   * and stops the page from scrolling while it is open.
+   */
   isModal: PropTypes.bool,
+  /**
+   * The content of the panel body.
+   */
   children: PropTypes.node.isRequired,
+  /**
+   * A button shown at the right of the header, such as a Save button.
+   * When given, the built-in close button becomes a "Cancel" text button.
+   */
   actionButton: PropTypes.node,
+  /**
+   * Replaces the built-in close or "Cancel" button.
+   */
   cancelButton: PropTypes.node,
   /**
    * Hides the modal with css, but keeps it mounted.
@@ -108,7 +132,13 @@ ActionPanel.propTypes = {
    * from within another ActionPanel.
    */
   visuallyHidden: PropTypes.bool,
+  /**
+   * Adds additional class names to the panel.
+   */
   className: PropTypes.string,
+  /**
+   * Adds `data-test-selector` to the panel.
+   */
   dts: PropTypes.string,
 };
 
