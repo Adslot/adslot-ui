@@ -883,6 +883,46 @@ describe('<RichTextEditor />', () => {
       expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
+    it('hardens auto-links pasted as Lexical clipboard data', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        $getRoot().selectStart();
+      });
+      const url = 'https://example.com';
+      const payload = {
+        namespace: 'AdslotRichTextEditor',
+        nodes: [
+          {
+            type: 'autolink',
+            version: 1,
+            url,
+            target: '_blank',
+            rel: 'opener',
+            title: null,
+            isUnlinked: false,
+            direction: null,
+            format: '',
+            indent: 0,
+            children: [{ type: 'text', version: 1, text: url, detail: 0, format: 0, mode: 'normal', style: '' }],
+          },
+        ],
+      };
+      fireEvent.paste(getEditor(), {
+        clipboardData: {
+          getData: (type) => (type === 'application/x-lexical-editor' ? JSON.stringify(payload) : ''),
+          types: ['application/x-lexical-editor'],
+          files: [],
+        },
+      });
+      await waitFor(() => {
+        expect(getEditor().querySelector('a')).toBeInTheDocument();
+      });
+      const anchor = queryAnchors(onChange.mock.calls.at(-1)[0])[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
     it('drops disallowed auto-link targets', async () => {
       const onChange = jest.fn();
       await renderEditor(<RichTextEditor onChange={onChange} />);
@@ -892,6 +932,22 @@ describe('<RichTextEditor />', () => {
         $getRoot().append($createParagraphNode().append(autoLink));
       });
       expect(queryAnchors(onChange.mock.calls.at(-1)[0])[0]).not.toHaveAttribute('target');
+    });
+
+    it('keeps an unlinked auto-link as plain text when it updates', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      let autoLink;
+      updateEditor(() => {
+        autoLink = $createAutoLinkNode('https://auto.example.com', { isUnlinked: true });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      updateEditor(() => {
+        autoLink.setTarget('_blank');
+      });
+      expect(getEditor()).toHaveTextContent('https://auto.example.com');
+      expect(getEditor().querySelector('a')).not.toBeInTheDocument();
+      expect(getEditor().querySelector('[target]')).not.toBeInTheDocument();
     });
 
     it('creates auto-links as SafeAutoLinkNode', async () => {

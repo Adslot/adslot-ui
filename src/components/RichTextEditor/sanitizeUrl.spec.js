@@ -59,3 +59,7 @@ it.each(['//evil.example', '/\\evil.example', '/\t/evil.example', ' //evil.examp
     expect(isSameOriginRelativeUrl(url)).toBe(false);
   }
 );
+
+it('isSameOriginRelativeUrl rejects a url it cannot parse', () => {
+  expect(isSameOriginRelativeUrl('//[')).toBe(false);
+});

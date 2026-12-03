@@ -27,6 +27,14 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
   value: jest.fn(),
 });
 
+// for RichTextEditor paste handling, which probes both with instanceof
+if (typeof window.DragEvent === 'undefined') {
+  window.DragEvent = class DragEvent extends Event {};
+}
+if (typeof window.ClipboardEvent === 'undefined') {
+  window.ClipboardEvent = class ClipboardEvent extends Event {};
+}
+
 // for Paragraph
 Object.defineProperty(window, 'ResizeObserver', {
   writable: true,
