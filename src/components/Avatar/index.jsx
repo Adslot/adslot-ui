@@ -15,7 +15,7 @@ const Avatar = ({ color, givenName, tooltip, image, surname }) => (
     ])}
     title={tooltip !== undefined ? tooltip : `${givenName || ''} ${surname || ''}`}
   >
-    {image ? <img data-testid="avatar-image" className={`${baseClass}-image`} src={image} alt="presentation" /> : null}
+    {image ? <img data-testid="avatar-image" className={`${baseClass}-image`} src={image} alt="" /> : null}
 
     <div data-testid="avatar-initials" className="avatar-component-initials">{`${_.head(givenName) || ''}${
       _.head(surname) || ''

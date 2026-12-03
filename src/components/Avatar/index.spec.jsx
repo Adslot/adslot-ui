@@ -39,6 +39,11 @@ it('should render with avatar', () => {
   expect(screen.getByTestId('avatar-initials')).toHaveTextContent('JD');
 });
 
+it('should render the avatar image as decorative', () => {
+  render(<Avatar givenName="John" surname="Doe" image="//avatar.com" />);
+  expect(screen.getByTestId('avatar-image')).toHaveAttribute('alt', '');
+});
+
 it('should render with default title of givenName surname', () => {
   render(<Avatar color="blue" givenName="Firstname" surname="Surname" />);
   expect(screen.getByTestId('avatar-wrapper')).toHaveAttribute('title', 'Firstname Surname');
