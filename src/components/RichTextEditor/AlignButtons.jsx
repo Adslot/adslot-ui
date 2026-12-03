@@ -19,7 +19,7 @@ const AlignButtons = ({ alignment, disabled, onSelect }) => {
     <ToolbarButton
       key={value}
       active={_.isEqual(alignment, value)}
-      label={<div className={iconClass} data-testid={testId} alt="icon" />}
+      label={<div className={iconClass} data-testid={testId} />}
       onToggle={() => {
         editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, value);
         if (onSelect) onSelect(value);

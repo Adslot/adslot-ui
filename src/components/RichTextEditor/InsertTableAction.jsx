@@ -42,7 +42,7 @@ const InsertTableAction = ({ disabled }) => {
     <>
       <span ref={buttonRef} className="aui--toolbar-button-anchor">
         <ToolbarButton
-          label={<div className="table-icon" data-testid="insert-table" alt="icon" />}
+          label={<div className="table-icon" data-testid="insert-table" />}
           onToggle={handleTrigger}
           aria-label="Insert table"
           active={isOpen}

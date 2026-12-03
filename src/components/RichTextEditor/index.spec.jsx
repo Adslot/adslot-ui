@@ -125,6 +125,30 @@ describe('<RichTextEditor />', () => {
       });
       expect(screen.getByTestId('rich-text-editor-block-type')).toHaveAttribute('title', 'Text style');
     });
+
+    it('should name toolbar buttons on the button, not on the icon', async () => {
+      await renderEditor(<RichTextEditor />);
+      const iconTestIds = [
+        'bold',
+        'italics',
+        'underline',
+        'strikethrough',
+        'undo',
+        'redo',
+        'align',
+        'indent',
+        'outdent',
+        'link',
+        'insert-table',
+      ];
+      _.forEach(iconTestIds, (testId) => {
+        const icon = screen.getByTestId(testId);
+        const button = icon.closest('button');
+        expect(icon).not.toHaveAttribute('alt');
+        expect(icon).not.toHaveAttribute('aria-label');
+        expect(button).toHaveAccessibleName(button.dataset.tooltip);
+      });
+    });
   });
 
   describe('invariant warning', () => {
