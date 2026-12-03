@@ -4,8 +4,6 @@ import Search from '.';
 import SvgSymbol from '../SvgSymbol';
 import Spinner from '../Spinner';
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const props = {
   className: 'additional-class',
   dts: 'test-dts',
@@ -201,25 +199,6 @@ describe('Value Changed', () => {
     expect(callbacks.onSearch).toHaveBeenCalledWith('new-value');
   });
 
-  it('should debounce onSearch calls when debounceInterval is set', async () => {
-    const callbacks = {
-      onSearch: jest.fn(),
-    };
-    render(<Search {...callbacks} debounceInterval={200} />);
-
-    await user.type(screen.getByTestId('search-input'), 'n');
-    await user.type(screen.getByTestId('search-input'), 'e');
-    await user.type(screen.getByTestId('search-input'), 'w');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('n');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('ne');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('new');
-
-    await sleep(200);
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('n');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('ne');
-    expect(callbacks.onSearch).toHaveBeenCalledWith('new');
-  });
-
   it('should not fire onSearch when value changed if searchOnEnter is true', async () => {
     const callbacks = {
       onSearch: jest.fn(),
@@ -304,6 +283,27 @@ describe('Debounce', () => {
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     expect(onSearch).toHaveBeenCalledWith('abc');
+  });
+
+  it('should debounce onSearch calls when debounceInterval is set', () => {
+    const onSearch = jest.fn();
+    render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'n' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'ne' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'new' } });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(199);
+    });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('new');
   });
 
   it('should not fire onSearch after unmount', () => {
