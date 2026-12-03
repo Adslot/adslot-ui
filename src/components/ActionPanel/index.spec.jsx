@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import Button from '../Button';
 import ActionPanel from '.';
 
@@ -68,4 +68,28 @@ it('should render a user specified text on the cancel button', () => {
     />
   );
   expect(screen.getAllByTestId('button-wrapper')[0]).toHaveTextContent('This is a cancel text');
+});
+
+it('should render a close icon button that calls onClose when there is no action button', async () => {
+  const onClose = jest.fn();
+  render(<ActionPanel {...makeProps({ onClose })} />);
+
+  const closeButton = screen.getByRole('button', { name: 'Close' });
+  expect(closeButton).toHaveClass('close-svg-icon');
+  expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+
+  await user.click(closeButton);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it('should render the action button with a cancel button that calls onClose', async () => {
+  const onClose = jest.fn();
+  render(<ActionPanel {...makeProps({ onClose, actionButton: <Button>Action</Button> })} />);
+
+  expect(screen.getByRole('button', { name: 'Action' })).toBeInTheDocument();
+  const cancelButton = screen.getByRole('button', { name: 'Cancel' });
+  expect(cancelButton).not.toHaveClass('close-svg-icon');
+
+  await user.click(cancelButton);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
