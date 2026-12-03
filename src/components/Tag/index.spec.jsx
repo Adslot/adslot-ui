@@ -59,6 +59,11 @@ it('should render action buttons', async () => {
   expect(screen.getByTestId('svg-symbol-use')).toHaveAttribute('href', 'foo');
 });
 
+it('should label the action button', () => {
+  render(<Tag onAction={jest.fn()}>You are it!</Tag>);
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+});
+
 it('should render children nodes', () => {
   const onTagAction = jest.fn();
   render(

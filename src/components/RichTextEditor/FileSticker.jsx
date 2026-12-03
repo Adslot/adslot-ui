@@ -1,23 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import Spinner from '../Spinner';
 
 const FileSticker = ({ onFileRemove, file, disabled }) => {
-  const [showClose, setShowClose] = useState(false);
   const { name, path, isUploading } = file;
-  const isImage = /\.(jpe?g|png)$/i.test(name);
+  const isImage = /\.(jpe?g|png|gif)$/i.test(name);
 
   const onStickerRemove = () => {
     onFileRemove(file);
   };
 
   return (
-    <div
-      data-testid="file-sticker"
-      className="aui--file-sticker"
-      onMouseEnter={() => setShowClose(true)}
-      onMouseLeave={() => setShowClose(false)}
-    >
+    <div data-testid="file-sticker" className="aui--file-sticker">
       {isImage && !isUploading ? (
         <img data-testid="file-sticker-image" className="aui--file-sticker-image" src={path} alt="" />
       ) : (
@@ -26,15 +20,14 @@ const FileSticker = ({ onFileRemove, file, disabled }) => {
           <div className="aui--file-sticker-file-name">{name}</div>
         </div>
       )}
-      {showClose && (
-        <input
-          className="aui--file-sticker-close-button"
-          data-testid="file-sticker-close-button"
-          onClick={onStickerRemove}
-          role="button"
-          disabled={disabled}
-        />
-      )}
+      <button
+        type="button"
+        className="aui--file-sticker-close-button"
+        data-testid="file-sticker-close-button"
+        aria-label="Remove file"
+        onClick={onStickerRemove}
+        disabled={disabled}
+      />
       {isUploading && <Spinner className="aui--file-sticker-spinner" size="small" />}
     </div>
   );

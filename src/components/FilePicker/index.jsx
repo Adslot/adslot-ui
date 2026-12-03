@@ -57,7 +57,12 @@ class FilePicker extends React.PureComponent {
         />
         <div className="input-group-btn">
           {isFileSelected ? (
-            <Button data-testid="file-picker-remove-button" className="remove-file" onClick={this.removeFile}>
+            <Button
+              data-testid="file-picker-remove-button"
+              className="remove-file"
+              aria-label="Remove file"
+              onClick={this.removeFile}
+            >
               ×
             </Button>
           ) : null}

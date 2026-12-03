@@ -615,7 +615,7 @@ describe('<RichTextEditor />', () => {
       expect(onFileSelect).toHaveBeenCalledTimes(1);
     });
 
-    it('should render the file preview and a close button on hover after upload', async () => {
+    it('should render a labelled close button with the file preview after upload', async () => {
       await renderEditor(
         <RichTextEditor onFileSelect={jest.fn(() => 'fake-path')} onFileRemove={jest.fn()} onChange={jest.fn()} />
       );
@@ -624,11 +624,11 @@ describe('<RichTextEditor />', () => {
       const preview = await screen.findByTestId('file-preview-list');
       expect(preview).toBeInTheDocument();
 
-      await user.hover(screen.getByTestId('file-sticker'));
-      expect(screen.getByTestId('file-sticker-close-button')).toBeInTheDocument();
+      const closeButton = screen.getByRole('button', { name: 'Remove file' });
+      expect(closeButton).toHaveAttribute('type', 'button');
 
-      await user.unhover(screen.getByTestId('file-sticker'));
-      expect(screen.queryByTestId('file-sticker-close-button')).not.toBeInTheDocument();
+      closeButton.focus();
+      expect(closeButton).toHaveFocus();
     });
 
     it('should remove the file sticker when the close button is clicked', async () => {
@@ -666,6 +666,19 @@ describe('<RichTextEditor />', () => {
       await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'test.png'));
       const image = await screen.findByTestId('file-sticker-image');
       expect(image).toHaveAttribute('src', 'fake-image-upload.png');
+    });
+
+    it('should render an image preview for gif files', async () => {
+      await renderEditor(
+        <RichTextEditor
+          onFileSelect={jest.fn(() => 'fake-image-upload.gif')}
+          onFileRemove={jest.fn()}
+          onChange={jest.fn()}
+        />
+      );
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'test.gif'));
+      const image = await screen.findByTestId('file-sticker-image');
+      expect(image).toHaveAttribute('src', 'fake-image-upload.gif');
     });
 
     it('should disable the file upload input when disabled', async () => {
