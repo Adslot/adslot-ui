@@ -64,7 +64,10 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
           setIsLoading(false);
         }
       }}
-      onClear={() => searchTo()}
+      onClear={() => {
+        textRef.current = '';
+        searchTo();
+      }}
     />
   );
 };
