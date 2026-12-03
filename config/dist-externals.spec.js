@@ -12,7 +12,6 @@ describe('isExternalDependency', () => {
     'react-select',
     'react-datepicker',
     'react-popper',
-    'react-slick',
     'react-toastify',
     'cropperjs',
     'diff-match-patch',
@@ -42,6 +41,10 @@ describe('isExternalDependency', () => {
     'cropperjs/dist/cropper.css',
   ])('bundles dependency css %s', (id) => {
     expect(isExternalDependency(id)).toBe(false);
+  });
+
+  it('inlines react-slick so Node-native ESM reads its default export', () => {
+    expect(isExternalDependency('react-slick')).toBe(false);
   });
 
   it.each(['date-fns', '@jest/globals', 'react-router-dom', 'lodash-es', './utils'])(

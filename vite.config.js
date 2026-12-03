@@ -33,6 +33,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: isExternalDependency,
+      output: { interop: 'auto' },
     },
   },
 });
