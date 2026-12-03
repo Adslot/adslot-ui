@@ -124,6 +124,19 @@ describe('built entries', () => {
     });
   });
 
+  it('binds every default-imported external to its real default export under native ESM', async () => {
+    const source = readFileSync(esmPath, 'utf8');
+    const specifiers = _.uniq(
+      _.map([...source.matchAll(/^import\s+[\w$]+\s*(?:,\s*\{[^}]*\})?\s+from\s*["']([^"']+)["']/gm)], 1)
+    );
+    assert.ok(_.size(specifiers) > 0);
+    const modules = await Promise.all(_.map(specifiers, (specifier) => import(specifier)));
+    const namespaceDefaults = _.filter(specifiers, (specifier, index) =>
+      _.get(modules[index], ['default', '__esModule'])
+    );
+    assert.deepEqual(namespaceDefaults, []);
+  });
+
   it('keeps React internals and the JSX runtime external in the ESM entry', () => {
     const source = readFileSync(esmPath, 'utf8');
     assert.ok(!_.includes(source, '__SECRET_INTERNALS'));
