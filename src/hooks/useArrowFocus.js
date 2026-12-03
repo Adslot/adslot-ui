@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import invariant from '../invariant';
 
@@ -46,7 +47,7 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
     onFocusRef.current = onFocus;
   });
 
-  const getDOMList = React.useCallback(() => Array.from(ref.current?.querySelectorAll(selector) ?? 0), [ref, selector]);
+  const getDOMList = React.useCallback(() => _.toArray(ref.current?.querySelectorAll(selector)), [ref, selector]);
 
   const getIsDisabled = ({ disabled, ariaDisabled } = {}) => {
     if (disabled || ariaDisabled === 'true') return true;
