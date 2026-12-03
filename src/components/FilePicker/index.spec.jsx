@@ -120,17 +120,40 @@ it('should allow selecting a new file after removing one', async () => {
   expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('title', 'second.png');
 });
 
-it('should disable both buttons when `disabled`', async () => {
-  render(<FilePicker onSelect={jest.fn()} disabled />);
+it('should disable selecting a file when `disabled`', async () => {
+  const onSelect = jest.fn();
+  render(<FilePicker onSelect={onSelect} disabled />);
 
   expect(screen.getByTestId('file-picker-input-button')).toBeDisabled();
-  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByTestId('file-picker-input-button-input')).toBeDisabled();
 
   const file = new File(['test'], 'test.png', { type: 'image/png' });
   await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
 
-  expect(screen.getByTestId('file-picker-remove-button')).toBeDisabled();
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+});
+
+it('should keep the selected file removable after the picker is disabled', async () => {
+  const onRemove = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={jest.fn()} onRemove={onRemove} />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  rerender(<FilePicker onSelect={jest.fn()} onRemove={onRemove} disabled />);
+
   expect(screen.getByTestId('file-picker-input-button')).toBeDisabled();
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(onRemove).toHaveBeenCalledTimes(1);
+});
+
+it('should open the file dialog when the select button is clicked', async () => {
+  render(<FilePicker onSelect={jest.fn()} />);
+  const clickSpy = jest.spyOn(screen.getByTestId('file-picker-input-button-input'), 'click');
+
+  await user.click(screen.getByTestId('file-picker-input-button'));
+
+  expect(clickSpy).toHaveBeenCalledTimes(1);
 });
 
 it('should map `filter` to the accept attribute of the file input', () => {

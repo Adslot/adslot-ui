@@ -62,7 +62,6 @@ const FilePicker = ({
             className="remove-file"
             aria-label="Remove file"
             onClick={removeFile}
-            disabled={disabled}
           >
             ×
           </Button>
@@ -82,6 +81,7 @@ const FilePicker = ({
           type="file"
           onChange={onChange}
           accept={filter}
+          disabled={disabled}
           data-test-selector={dts}
         />
       </div>
