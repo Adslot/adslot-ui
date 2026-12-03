@@ -22,7 +22,10 @@ const SAMPLE_MENTIONS = [
 ];
 
 export const Default: Story = {
-  args: { placeholder: 'Tell a story… the toolbar covers history, block types, inline formats, alignment, indent, links, and tables.' },
+  args: {
+    placeholder:
+      'Tell a story… the toolbar covers history, block types, inline formats, alignment, indent, links, and tables.',
+  },
 };
 
 export const WithInitialValue: Story = {
@@ -101,8 +104,7 @@ export const WithAlignment: Story = {
 
 export const MarkdownShortcuts: Story = {
   args: {
-    placeholder:
-      'Try: # heading, > quote, - bullet, 1. numbered, **bold**, *italic*, [link](https://example.com)',
+    placeholder: 'Try: # heading, > quote, - bullet, 1. numbered, **bold**, *italic*, [link](https://example.com)',
   },
 };
 
@@ -229,14 +231,21 @@ const FullFeaturedStory = (args: RichTextEditorProps) => {
 };
 
 const PROGRAMMATIC_SNIPPETS = [
-  { id: 'heading', label: 'Load heading + paragraph', html: '<h1>Loaded heading</h1><p>Programmatically inserted content.</p>' },
-  { id: 'paragraph', label: 'Load formatted paragraph', html: '<p>Plain paragraph with <strong>bold</strong> and <em>italic</em>.</p>' },
+  {
+    id: 'heading',
+    label: 'Load heading + paragraph',
+    html: '<h1>Loaded heading</h1><p>Programmatically inserted content.</p>',
+  },
+  {
+    id: 'paragraph',
+    label: 'Load formatted paragraph',
+    html: '<p>Plain paragraph with <strong>bold</strong> and <em>italic</em>.</p>',
+  },
   { id: 'list', label: 'Load bullet list', html: '<ul><li>One</li><li>Two</li><li>Three</li></ul>' },
   {
     id: 'rich',
     label: 'Load bold + strike + centered',
-    html:
-      '<p style="text-align: center"><strong>Centered bold</strong> next to <s>struck-through text</s> and inline <code>code()</code>.</p>',
+    html: '<p style="text-align: center"><strong>Centered bold</strong> next to <s>struck-through text</s> and inline <code>code()</code>.</p>',
   },
   { id: 'clear', label: 'Clear', html: '' },
 ];
@@ -245,8 +254,7 @@ const ProgrammaticContentStory = (args: RichTextEditorProps) => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const load = (html: string) => {
     const node = wrapperRef.current?.querySelector('.aui--editor-content') as
-      | (HTMLElement & { __lexicalEditor?: unknown })
-      | null;
+      (HTMLElement & { __lexicalEditor?: unknown }) | null;
     const editor = node?.__lexicalEditor;
     if (editor) RichTextEditor.loadHTMLInto(editor, html);
   };
