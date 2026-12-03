@@ -63,6 +63,26 @@ it('should update the remaining character count when a controlled value is reset
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('118 characters remaining');
 });
 
+it('should keep the remaining character count in line with a controlled value when the parent rejects input', async () => {
+  render(<Textarea maxLength={120} value="abc" onChange={() => {}} />);
+  await user.type(screen.getByTestId('textarea-area'), 'x');
+  expect(screen.getByTestId('textarea-area')).toHaveValue('abc');
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('117 characters remaining');
+});
+
+it('should update the remaining character count when maxLength changes for the same value', () => {
+  const { rerender } = render(<Textarea maxLength={120} value="abc" onChange={() => {}} />);
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('117 characters remaining');
+  rerender(<Textarea maxLength={100} value="abc" onChange={() => {}} />);
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('97 characters remaining');
+});
+
+it('should count down while typing in a controlled textarea that accepts input', async () => {
+  render(<Resettable maxLength={120} />);
+  await user.type(screen.getByTestId('textarea-area'), 'abcd');
+  expect(screen.getByTestId('textarea-span')).toHaveTextContent('116 characters remaining');
+});
+
 it('should not update the remaining character count when maxLength is not specified', async () => {
   render(<Textarea />);
   expect(screen.queryByTestId('textarea-span')).not.toBeInTheDocument();
