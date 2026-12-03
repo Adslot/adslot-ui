@@ -1,25 +1,58 @@
-/* eslint-disable react/prop-types */
-// disable proptypes check because it doesn't take into consideration extended types
 import _ from 'lodash';
 import classNames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
 import Spinner from '../Spinner';
-import { expandDts } from '../../lib/utils';
-import './styles.scss';
+import { expandDts } from '../../utils';
+import invariant from '../../invariant';
+import './styles.css';
 
-const Button = (props) => {
-  const { theme, children, className, disabled, dts, href, inverse, isLoading, size, target, type } = props;
-  const baseClass = 'aui--button';
-  const classes = classNames(
-    baseClass,
-    {
-      'btn-inverse': inverse,
-      'btn-large': size === 'large',
-      [`btn-${theme}`]: !_.isEmpty(theme),
-      'has-anchor': href,
-    },
-    className
+export const buttonSharedClasses = ({ size, inverse, variant, fullWidth, round, icon, children, disabled, color }) => ({
+  [`aui-${size}`]: sizes.includes(size) && variant !== 'link',
+  [`aui-${color}`]: colors.includes(color) && variant !== 'link',
+  'aui-inverse': inverse || (color === 'default' && _.isEmpty(variant)),
+  [`aui-${variant}`]: variants.includes(variant),
+  'aui-full-width': fullWidth,
+  'aui-round': round && icon && _.isEmpty(children),
+  'aui-icon': !_.isEmpty(icon) && _.isEmpty(children),
+  disabled: disabled,
+});
+
+/**
+ * Use buttons to trigger actions, drive direction, accomplish tasks or to link. Buttons assist the user to complete tasks confidently and to feel secure about the next action they are taking.
+ */
+const Button = ({
+  color = 'default',
+  size,
+  variant,
+  round,
+  fullWidth,
+  icon,
+  children,
+  className,
+  disabled,
+  dts,
+  isLoading,
+  inverse, // deprecated
+  theme, // deprecated
+  ...rest
+}) => {
+  const isLink = variant === 'link' || className?.match(/\b(aui-link)\b/)?.[0];
+
+  invariant(!rest.href, 'Button: should not be used for href links. Use an <Anchor/> instead.');
+  invariant(!theme, 'Button: The theme prop has been deprecated. Please use color instead.');
+  invariant(!inverse, 'Button: The inverse prop has been deprecated. Please use variant="inverse" instead.');
+  invariant(
+    !(round && (!icon || !_.isEmpty(children))),
+    'Button: round can only be used with an icon and no children.'
+  );
+  invariant(
+    !(icon && _.isEmpty(children) && !rest['aria-label'] && !rest['aria-labelledby']),
+    'Button: an aria-label or aria-labelledby is required on icon buttons.'
+  );
+  invariant(
+    !(isLink && (color !== 'default' || size === 'large')),
+    `Button: buttons with the "link" variant do not inherit size and color properties.`
   );
 
   const renderSpinner = () =>
@@ -29,72 +62,90 @@ const Button = (props) => {
       </div>
     ) : null;
 
-  const renderChildren = () =>
-    href ? (
-      <a
-        data-testid="button-anchor"
-        className="aui--button-anchor"
-        href={href}
-        target={target}
-        rel="noopener noreferrer"
-      >
-        {children}
-      </a>
-    ) : (
-      children
-    );
-
   return (
     <button
       data-testid="button-wrapper"
-      disabled={isLoading || disabled}
-      className={classes}
-      type={type}
+      type="button"
       {...expandDts(dts)}
-      {..._.omit(props, _.keys(adslotButtonPropTypes))}
+      {...rest}
+      disabled={isLoading || disabled}
+      className={classNames(
+        'aui--button',
+        className,
+        buttonSharedClasses({ size, inverse, variant, fullWidth, round, icon, children, disabled, color })
+      )}
     >
       {renderSpinner()}
-      <div className={classNames('aui--button-children-container', { 'is-loading': isLoading })}>
-        {renderChildren()}
-      </div>
+      {icon && <span className={classNames('aui-icon-container', { 'is-loading': isLoading && !round })}>{icon}</span>}
+      {children && (
+        <span className={classNames('aui-children-container', { 'is-loading': isLoading })}>{children}</span>
+      )}
     </button>
   );
 };
 
-const adslotButtonPropTypes = {
+export const colors = ['default', 'primary', 'secondary', 'success', 'danger', 'warning', 'info'];
+export const variants = ['solid', 'borderless', 'inverse', 'link'];
+export const sizes = ['medium', 'large'];
+
+Button.propTypes = {
   /**
-   * PropTypes.oneOf(['primary', 'success', 'info', 'warning', 'danger', 'link'])
+   * Controls the main display mode for the button.
    */
-  theme: PropTypes.oneOf(['default', 'primary', 'success', 'info', 'warning', 'danger', 'link']),
-  className: PropTypes.string,
-  dts: PropTypes.string,
-  href: PropTypes.string,
+  variant: PropTypes.oneOf(variants),
   /**
-   * The target attribute specifies where to open the linked document when there is a defined 'href',
-   * PropTypes.oneOf(['_blank', '_self', '_parent', '_top'])
+   * Controls the main color for the button.
    */
-  target: PropTypes.oneOf(['_blank', '_self', '_parent', '_top']),
-  inverse: PropTypes.bool,
+  color: PropTypes.oneOf(colors),
+  /**
+   * Controls the size for the button.
+   */
+  size: PropTypes.oneOf(sizes),
+  /**
+   * Controls if the button should render a spinner.
+   * When set to true, the button will be disabled as well.
+   */
   isLoading: PropTypes.bool,
   /**
-   * PropTypes.oneOf(['small', 'large'])
+   * Controls if the button is disabled.
    */
-  size: PropTypes.oneOf(['small', 'large']),
+  disabled: PropTypes.bool,
   /**
-   * PropTypes.oneOf(['button', 'reset', 'submit'])
+   * Controls if the button should expand to its closet container
    */
-  type: PropTypes.oneOf(['button', 'reset', 'submit']),
-};
-
-Button.propTypes = { ...adslotButtonPropTypes };
-
-Button.defaultProps = {
-  inverse: false,
-  isLoading: false,
-  size: 'small',
-  theme: 'default',
-  target: '_self',
-  type: 'button',
+  fullWidth: PropTypes.bool,
+  /**
+   * Controls if the button should be circular.
+   * Only allowed when the button has no `children` and `icon` is given.
+   */
+  round: PropTypes.bool,
+  /**
+   * Controls the icon to be displayed for the button.
+   */
+  icon: PropTypes.node,
+  /**
+   * Controls the main content to be displayed within the button.
+   * When both children and icon are given, icon will be on the left.
+   */
+  children: PropTypes.node,
+  /**
+   * Adds additional class names to the button
+   */
+  className: PropTypes.string,
+  /**
+   * Adds `data-test-selector` to the button
+   */
+  dts: PropTypes.string,
+  /**
+   * @deprecated
+   * Please use the `color` prop instead.
+   */
+  theme: PropTypes.string,
+  /**
+   * @deprecated
+   * Please use `variant="inverse"` instead.
+   */
+  inverse: PropTypes.bool,
 };
 
 export default Button;

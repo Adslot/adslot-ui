@@ -7,115 +7,114 @@ import Empty from '../Empty';
 import Grid from '../Grid';
 import GridRow from '../Grid/Row';
 import GridCell from '../Grid/Cell';
-import './styles.scss';
+import useArrowFocus from '../../hooks/useArrowFocus';
+import './styles.css';
 
-class ListPickerPureComponent extends React.PureComponent {
-  constructor(props) {
-    super(props);
-    this.state = {
-      selectedItems: this.props.selectedItems,
-    };
-    this.isItemSelected = this.isItemSelected.bind(this);
-    this.handleChange = this.handleChange.bind(this);
-    this.updateSelectedItems = this.updateSelectedItems.bind(this);
-  }
+const ListPickerPure = ({
+  allowMultiSelection,
+  emptyMessage,
+  emptySvgSymbol,
+  items,
+  labelFormatter,
+  addonFormatter,
+  itemHeaders,
+  itemType,
+  deselectItem,
+  selectItem,
+  selectedItems: selectedItemsProp,
+}) => {
+  const ref = React.useRef();
 
-  isItemSelected(item) {
-    return _.some(this.state.selectedItems, { id: item.id });
-  }
+  useArrowFocus({
+    ref,
+    onFocus: (el) =>
+      !allowMultiSelection && handleChange(_.find(items, ({ id }) => _.toString(id) === el.dataset.auiValue))(),
+    selector: `.grid-component-cell-toggle .listpickerpure-component-toggle`,
+    loop: true,
+    orientation: 'vertical',
+  });
 
-  handleChange(item) {
-    const { deselectItem, selectItem, allowMultiSelection } = this.props;
+  const [selectedItems, setSelectedItems] = React.useState(selectedItemsProp);
 
+  const isItemSelected = (item) => {
+    return _.some(selectedItems, { id: item.id });
+  };
+
+  const handleChange = (item) => {
     return () => {
-      const isSelected = this.isItemSelected(item);
-      this.updateSelectedItems(item, allowMultiSelection, isSelected);
+      const isSelected = isItemSelected(item);
       if (isSelected) {
+        setSelectedItems((_selectedItems) =>
+          allowMultiSelection ? _.reject(_selectedItems, { id: item.id }) : [item]
+        );
         deselectItem(item, allowMultiSelection);
       } else {
+        setSelectedItems((_selectedItems) => (allowMultiSelection ? [..._selectedItems, item] : [item]));
         selectItem(item, allowMultiSelection);
       }
     };
-  }
+  };
 
-  updateSelectedItems(item, allowMultiSelection, isSelected) {
-    const newSelectedItemsArray = _.clone(this.state.selectedItems);
+  const ToggleComponent = allowMultiSelection ? Checkbox : Radio;
 
-    if (allowMultiSelection) {
-      if (isSelected) {
-        _.remove(newSelectedItemsArray, { id: item.id });
-      } else {
-        newSelectedItemsArray.push(item);
-      }
-
-      this.setState({ selectedItems: newSelectedItemsArray });
-    } else {
-      this.setState({
-        selectedItems: [item],
-      });
-    }
-  }
-
-  render() {
-    const {
-      allowMultiSelection,
-      emptyMessage,
-      emptySvgSymbol,
-      items,
-      labelFormatter,
-      addonFormatter,
-      itemHeaders,
-      itemType,
-    } = this.props;
-    const ToggleComponent = allowMultiSelection ? Checkbox : Radio;
-
-    return (
-      <div
-        data-testid="listpickerpure-wrapper"
-        className="listpickerpure-component"
-        data-test-selector={`listpickerpure-component-${_.kebabCase(itemType)}`}
-      >
-        {itemHeaders ? (
-          <Grid>
-            <GridRow type="header">
-              <GridCell stretch>{itemHeaders.label}</GridCell>
-              <GridCell classSuffixes={['header-toggle']}>{itemHeaders.toggle}</GridCell>
-              {addonFormatter ? <GridCell classSuffixes={['header-addon']}>{itemHeaders.addon}</GridCell> : null}
-            </GridRow>
-          </Grid>
-        ) : null}
-        <div className="listpickerpure-component-items">
-          <Grid>
-            {_.map(items, (item) => (
-              <GridRow key={item.id} dts={`${_.kebabCase(itemType)}-${item.id}`}>
-                <GridCell stretch dts="label">
-                  {labelFormatter(item)}
+  return (
+    <div
+      data-testid="listpickerpure-wrapper"
+      className="listpickerpure-component"
+      data-test-selector={`listpickerpure-component-${_.kebabCase(itemType)}`}
+    >
+      {itemHeaders ? (
+        <Grid>
+          <GridRow type="header">
+            <GridCell stretch>{itemHeaders.label}</GridCell>
+            <GridCell classSuffixes={['header-toggle']}>{itemHeaders.toggle}</GridCell>
+            {addonFormatter ? <GridCell classSuffixes={['header-addon']}>{itemHeaders.addon}</GridCell> : null}
+          </GridRow>
+        </Grid>
+      ) : null}
+      <div className="listpickerpure-component-items" ref={ref}>
+        <Grid>
+          {_.map(items, (item) => {
+            const idString = `${_.kebabCase(itemType)}-${item.id}`;
+            return (
+              <GridRow key={item.id} dts={idString}>
+                <GridCell classSuffixes={['label', isItemSelected(item) ? 'selected' : '']} dts="label" stretch>
+                  <label id={`${idString}-label`} className="listpickerpure-component-label" htmlFor={idString}>
+                    {labelFormatter(item)}
+                  </label>
                 </GridCell>
-                <GridCell classSuffixes={['toggle']} dts="toggle">
-                  <ToggleComponent checked={this.isItemSelected(item)} onChange={this.handleChange(item)} />
+                <GridCell classSuffixes={['toggle', isItemSelected(item) ? 'selected' : '']} dts="toggle">
+                  <ToggleComponent
+                    id={idString}
+                    checked={isItemSelected(item)}
+                    onChange={handleChange(item)}
+                    className="listpickerpure-component-toggle"
+                    value={item.id}
+                    aria-labelledby={`${idString}-label`}
+                  />
                 </GridCell>
                 {addonFormatter ? (
-                  <GridCell classSuffixes={['addon']} dts="addon">
+                  <GridCell classSuffixes={['addon', isItemSelected(item) ? 'selected' : '']} dts="addon">
                     {addonFormatter(item)}
                   </GridCell>
                 ) : null}
               </GridRow>
-            ))}
-            <Empty collection={items} icon={emptySvgSymbol} text={emptyMessage} />
-          </Grid>
-        </div>
+            );
+          })}
+          <Empty collection={items} icon={emptySvgSymbol} text={emptyMessage} />
+        </Grid>
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 const itemProps = PropTypes.shape({
   id: PropTypes.any.isRequired, // id can be numeric or uuid string
 });
 
-ListPickerPureComponent.propTypes = {
+ListPickerPure.propTypes = {
   allowMultiSelection: PropTypes.bool,
-  deselectItem: PropTypes.func,
+  deselectItem: PropTypes.func.isRequired,
   emptyMessage: PropTypes.string,
   emptySvgSymbol: PropTypes.node,
   labelFormatter: PropTypes.func,
@@ -127,23 +126,17 @@ ListPickerPureComponent.propTypes = {
   }),
   items: PropTypes.arrayOf(itemProps),
   itemType: PropTypes.string,
-  selectItem: PropTypes.func,
+  selectItem: PropTypes.func.isRequired,
   selectedItems: PropTypes.arrayOf(itemProps),
 };
 
-ListPickerPureComponent.defaultProps = {
+ListPickerPure.defaultProps = {
   allowMultiSelection: true,
-  deselectItem: () => {
-    throw new Error('AdslotUi ListPickerPure needs a deselectItem handler');
-  },
   emptyMessage: 'No items to select.',
   labelFormatter: (item) => item.label,
   items: [],
   itemType: 'item',
-  selectItem: () => {
-    throw new Error('AdslotUi ListPickerPure needs a selectItem handler');
-  },
   selectedItems: [],
 };
 
-export default ListPickerPureComponent;
+export default ListPickerPure;

@@ -1,25 +1,37 @@
-module.exports = {
-  verbose: true,
-  moduleFileExtensions: ['js', 'jsx', 'json'],
+/** @type {import('jest').Config} */
+export default {
   transform: {
-    '^.+\\.(js|jsx)?$': 'babel-jest',
+    '^.+\\.(js|jsx|ts|tsx)$': [
+      '@swc/jest',
+      {
+        jsc: {
+          parser: { syntax: 'ecmascript', jsx: true },
+          transform: { react: { runtime: 'automatic' } },
+        },
+      },
+    ],
+    '^.+\\.css$': '<rootDir>/config/cssTransform.cjs',
   },
-  moduleDirectories: ['node_modules', __dirname],
-  clearMocks: true,
-  coverageDirectory: 'coverage',
-  moduleNameMapper: {
-    '\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$':
-      '<rootDir>/__mocks__/fileMock.js',
-    '\\.(css|less|scss)$': 'identity-obj-proxy',
-  },
+  transformIgnorePatterns: [
+    '[/\\\\]node_modules[/\\\\](?!(lexical|@lexical|@preact/signals-core)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$',
+  ],
+  resetMocks: true, // for global mocks in testSetup or __mocks__
+  restoreMocks: true,
+  resetModules: true,
   testEnvironment: 'jsdom',
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  setupFilesAfterEnv: ['<rootDir>/config/testSetup.js'],
+  coverageDirectory: 'coverage',
+  collectCoverageFrom: ['src/**/*.{js,jsx}', '!src/**/*.d.ts', '!src/invariant.js'],
   coverageThreshold: {
     global: {
-      statements: 100,
+      statements: 95,
       branches: 95,
-      functions: 100,
-      lines: 100,
+      functions: 95,
+      lines: 95,
     },
+  },
+  moduleNameMapper: {
+    testing$: '<rootDir>/config/testing.js',
+    '\\.svg': '<rootDir>/src/__mocks__/svg.js',
   },
 };

@@ -3,19 +3,26 @@ import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
 import BreadcrumbNode from './Node';
-import './styles.scss';
+import './styles.css';
 
-const Breadcrumb = ({ rootNode, divider, nodes, onClick, disabled }) => {
+const Breadcrumb = ({
+  rootNode = { id: 'all', label: 'All' },
+  className,
+  divider = '>',
+  nodes = [],
+  onClick,
+  disabled = false,
+}) => {
   const baseClass = 'aui--breadcrumb';
-  const className = classnames(baseClass, { [`${baseClass}--disabled`]: disabled });
+  const classNames = classnames(baseClass, { [`${baseClass}--disabled`]: disabled }, className);
   const onClickFunc = (newActiveId) => !disabled && onClick(newActiveId);
 
   if (nodes.length === 0) {
-    return <div data-testid="breadcrumb-wrapper" className={className} />;
+    return <div data-testid="breadcrumb-wrapper" className={classNames} />;
   }
 
   return (
-    <div data-testid="breadcrumb-wrapper" className={className}>
+    <div data-testid="breadcrumb-wrapper" className={classNames}>
       <BreadcrumbNode isLast={false} node={rootNode} onClick={onClickFunc} />
       {_.map(nodes, (node, index) => (
         <React.Fragment key={node.id}>
@@ -30,21 +37,20 @@ const Breadcrumb = ({ rootNode, divider, nodes, onClick, disabled }) => {
 };
 
 Breadcrumb.propTypes = {
-  rootNode: BreadcrumbNode.propTypes.node,
+  rootNode: PropTypes.shape({
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    label: PropTypes.string.isRequired,
+  }),
   divider: PropTypes.node,
-  nodes: PropTypes.arrayOf(BreadcrumbNode.propTypes.node),
-  onClick: PropTypes.func,
+  nodes: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      label: PropTypes.string.isRequired,
+    })
+  ),
+  onClick: PropTypes.func.isRequired,
   disabled: PropTypes.bool,
-};
-
-Breadcrumb.defaultProps = {
-  rootNode: { id: 'all', label: 'All' },
-  divider: '>',
-  nodes: [],
-  onClick: (newActiveId) => {
-    throw new Error(`Breadcrumb needs an onClick handler to take ${newActiveId}`);
-  },
-  disabled: false,
+  className: PropTypes.string,
 };
 
 export default Breadcrumb;

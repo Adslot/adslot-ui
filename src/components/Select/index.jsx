@@ -1,16 +1,16 @@
-/* eslint-disable react/prop-types */
-import _ from 'lodash';
-import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
-import Select, { components, createFilter } from 'react-select';
+import cc from 'classnames';
+import ReactSelect, { components, createFilter } from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import AsyncSelect from 'react-select/async';
 import AsyncCreatableSelect from 'react-select/async-creatable';
-import defaultStyle from './styles';
-import './styles.scss';
+import getDefaultStyle from './styles';
+import './styles.css';
 
 const componentBaseClass = 'select-component';
+
+const ClearIndicator = (props) => <components.ClearIndicator {...props}>✕</components.ClearIndicator>;
 
 const DropdownIndicator = (props) => (
   <components.DropdownIndicator {...props}>
@@ -18,69 +18,61 @@ const DropdownIndicator = (props) => (
   </components.DropdownIndicator>
 );
 
-const ClearIndicator = (props) => <components.ClearIndicator {...props}>✕</components.ClearIndicator>;
+const IndicatorSeparator = () => null;
 
-const selectContainerBuilder = (extraProps) => (props) => {
-  const containerProps = {
-    ...props,
-    innerProps: {
-      ...props.innerProps,
-      ...extraProps,
-    },
-  };
-
-  return <components.SelectContainer {...containerProps} />;
+const SelectContainer = (props) => {
+  return (
+    <components.SelectContainer
+      {...props}
+      innerProps={{
+        ...props.innerProps,
+        ...(props.selectProps.dts ? { 'data-test-selector': props.selectProps.dts } : {}),
+      }}
+    />
+  );
 };
 
 /**
  * The propType for this component should be the same as 'React-Select` lib, plus any special props
  */
 const selectComponentBuilder = (Component) => {
-  const SelectComponent = (props) => {
-    const customComponents = { DropdownIndicator, ClearIndicator };
-
-    if (!_.isEmpty(props.dts)) {
-      customComponents.SelectContainer = selectContainerBuilder({ 'data-test-selector': props.dts });
-    }
-
-    const selectProps = {
-      ..._.omit(props, ['components', 'className', 'styles', 'dts', 'isInModal']),
-      components: { ...customComponents, ...props.components },
-      className: classnames(componentBaseClass, props.className),
-      classNamePrefix: props.classNamePrefix || componentBaseClass,
-      styles: { ...defaultStyle, ...props.styles },
-    };
-
-    if (props.isInModal) {
-      selectProps.menuPortalTarget = document.body;
-      selectProps.styles = {
-        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-        ...selectProps.styles,
-      };
-    }
-
-    return <Component {...selectProps} />;
+  const SelectComponent = ({ isInModal = false, ...rest }) => {
+    return (
+      <Component
+        {...rest}
+        components={{
+          SelectContainer,
+          ClearIndicator,
+          IndicatorSeparator,
+          DropdownIndicator,
+          ...rest.components,
+        }}
+        className={cc(componentBaseClass, rest.className)}
+        classNamePrefix={rest.classNamePrefix || componentBaseClass}
+        styles={{
+          ...getDefaultStyle({ isInModal }),
+          ...rest.styles,
+        }}
+        {...(isInModal ? { menuPortalTarget: document.body } : {})}
+      />
+    );
   };
 
   SelectComponent.propTypes = {
     dts: PropTypes.string,
     isInModal: PropTypes.bool,
   };
-  SelectComponent.defaultProps = {
-    isInModal: false,
-  };
 
   return SelectComponent;
 };
 
-const SelectComponent = selectComponentBuilder(Select);
+const Select = selectComponentBuilder(ReactSelect);
 
 // re-export components so user can customize various components
-SelectComponent.components = components;
-SelectComponent.Creatable = selectComponentBuilder(CreatableSelect);
-SelectComponent.Async = selectComponentBuilder(AsyncSelect);
-SelectComponent.AsyncCreatable = selectComponentBuilder(AsyncCreatableSelect);
-SelectComponent.createFilter = createFilter;
+Select.components = components;
+Select.Creatable = selectComponentBuilder(CreatableSelect);
+Select.Async = selectComponentBuilder(AsyncSelect);
+Select.AsyncCreatable = selectComponentBuilder(AsyncCreatableSelect);
+Select.createFilter = createFilter;
 
-export default SelectComponent;
-/* eslint-enable react/prop-types */
+export default Select;

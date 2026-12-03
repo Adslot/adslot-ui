@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unused-prop-types */
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -13,8 +12,6 @@ const Tab = ({ children, show }) => (
     {children}
   </div>
 );
-
-Tab.innerName = 'au_tab';
 
 Tab.propTypes = {
   children: PropTypes.node.isRequired,

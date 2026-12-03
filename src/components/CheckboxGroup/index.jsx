@@ -1,75 +1,134 @@
-import _ from 'lodash';
 import React from 'react';
-import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import Checkbox from '../Checkbox';
-import { expandDts } from '../../lib/utils';
+import classnames from 'classnames';
+import _ from 'lodash';
+import { expandDts } from '../../utils';
+import invariant from '../../invariant';
+import Checkbox, { shareCheckboxPropTypes } from '../Checkbox';
+import CheckboxGroupProvider, { useCheckboxGroup } from './CheckboxGroupContext';
+import '../RadioGroup/style.css';
+import './styles.css';
 
-const CheckboxGroup = ({ id, className, dts, children, value, name, inline, onChange }) => {
-  const handleCheckboxChange = (nextCheckboxState, checkboxName, checkboxValue) => {
-    const newValues = _.includes(value, checkboxValue)
-      ? value.filter((item) => item !== checkboxValue)
-      : [...value, checkboxValue];
+const CheckboxGroupItem = ({ value, ...rest }) => {
+  const groupCtx = useCheckboxGroup();
+  invariant(!_.isEmpty(groupCtx), 'CheckboxGroup.Item: must be used as children of CheckboxGroup');
+  invariant(!rest.name, 'CheckboxGroup.Item: name will be overridden by CheckboxGroup name');
+  invariant(!rest.variant, 'CheckboxGroup.Item: variant will be overridden by CheckboxGroup variant');
+  invariant(!rest.onChange, 'CheckboxGroup.Item: onChange will be overridden by CheckboxGroup onChange');
 
-    onChange(newValues, name);
-  };
+  const { onItemChange, getIsItemChecked, name, variant } = groupCtx;
 
-  const renderChildren = () =>
-    React.Children.map(children, (child) => {
-      if (!child) return null;
+  return (
+    <Checkbox
+      {...rest}
+      name={name}
+      value={value}
+      variant={variant}
+      checked={getIsItemChecked(value)}
+      onChange={() => onItemChange(value)}
+    />
+  );
+};
 
-      if (child.type === Checkbox) {
-        const childProps = {
-          ...child.props,
-          name,
-          inline,
-          checked: _.includes(value, child.props.value),
-          onChange: (...args) => {
-            child.props.onChange(...args);
-            handleCheckboxChange(...args);
-          },
-        };
-        return <child.type {...childProps} />;
-      }
-      console.error("ERROR: CheckboxGroup's children should be an array of Checkbox");
-      return null;
-    });
-  const classNames = classnames(['checkbox-group-component', className]);
+CheckboxGroupItem.propTypes = { ...shareCheckboxPropTypes };
 
-  return children ? (
-    <div data-testid="checkbox-group-wrapper" id={id} className={classNames} {...expandDts(dts)}>
-      {renderChildren()}
-    </div>
-  ) : null;
+const CheckboxGroupAll = ({ className, label = 'All', values, ...rest }) => {
+  const groupCtx = useCheckboxGroup();
+  invariant(!_.isEmpty(groupCtx), 'CheckboxGroup.All: must be used as children of CheckboxGroup');
+
+  const { onAllChange, getIsAllChecked, name, variant } = groupCtx;
+
+  return (
+    <Checkbox
+      {...rest}
+      className={classnames(className, 'is-all')}
+      name={name}
+      label={label}
+      checked={getIsAllChecked(values)}
+      onChange={onAllChange(values)}
+      variant={variant}
+    />
+  );
+};
+
+CheckboxGroupAll.propTypes = {
+  label: PropTypes.node,
+  className: PropTypes.string,
+  /**
+   * a array of values that the All option represent
+   */
+  values: PropTypes.array.isRequired,
+};
+
+const CheckboxGroup = ({
+  name,
+  value,
+  onChange,
+  orientation = 'vertical',
+  className,
+  getIsChecked,
+  dts,
+  children,
+  variant = 'default',
+  inline,
+  indent = false,
+  ...rest
+}) => {
+  const parentCtx = useCheckboxGroup();
+  const isNested = !_.isEmpty(parentCtx);
+
+  invariant(isNested || Array.isArray(value), 'CheckboxGroup: must have an array as value');
+  invariant(!inline, 'CheckboxGroup: the inline prop has been replaced by orientation="vertical"');
+
+  return (
+    <CheckboxGroupProvider name={name} value={value} onChange={onChange} getIsChecked={getIsChecked} variant={variant}>
+      <div
+        {...rest}
+        role="group"
+        data-testid="checkbox-group"
+        className={classnames('aui--checkbox-group', className, {
+          'is-vertical': orientation === 'vertical',
+          'is-default': variant === 'default',
+          'is-indented': isNested && indent,
+        })}
+        {...expandDts(dts)}
+      >
+        {children}
+      </div>
+    </CheckboxGroupProvider>
+  );
 };
 
 CheckboxGroup.propTypes = {
+  value: PropTypes.array,
+  name: PropTypes.string,
   /**
-   * id for the checkboxGroup input
+   * @function onChange
+   * @param {array} newValue - the new checkboxGroup value
+   * @param {string} name - the checkbox name
+   * @param {string|number} value - the changed checkbox's value
    */
-  id: PropTypes.string,
+  onChange: PropTypes.func,
+  /**
+   * @function getIsChecked overrides the default checked state behaviour
+   * @param {string|number} itemValue - the checkbox's value
+   * @param {array} value - the checkbox group's value
+   */
+  getIsChecked: PropTypes.func,
+  orientation: PropTypes.oneOf(['vertical', 'horizontal']),
+  children: PropTypes.node.isRequired,
   className: PropTypes.string,
-  name: PropTypes.string.isRequired,
-  /**
-   * string array of checked values
-   */
-  value: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])).isRequired,
-  /**
-   * checkBoxGroup children: oneOfType([PropTypes.arrayOf(PropTypes.node), PropTypes.node]
-   */
-  children: PropTypes.oneOfType([PropTypes.arrayOf(PropTypes.node), PropTypes.node]).isRequired,
-  /**
-   * function called when checkBox onChange event is fired
-   */
-  onChange: PropTypes.func.isRequired,
-  /**
-   * data-test-selector for the checkboxGroup component
-   */
   dts: PropTypes.string,
+  variant: PropTypes.oneOf(['default', 'box']),
+  id: PropTypes.string,
+  indent: PropTypes.bool,
   /**
-   * determines if checkbox-component-inline class is applied or not
-   */
+   *  @deprecated use orientation="horizontal" instead
+   **/
   inline: PropTypes.bool,
 };
+
+CheckboxGroup.Item = CheckboxGroupItem;
+CheckboxGroup.All = CheckboxGroupAll;
 
 export default CheckboxGroup;

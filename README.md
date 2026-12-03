@@ -18,7 +18,6 @@ Technology:
 - [React](http://facebook.github.io/react/)
 - ES201x (using [Babel](http://babeljs.io)\)
 - [Webpack](https://github.com/webpack/webpack)
-- [SCSS](http://sass-lang.com)
 - [ESLint](http://eslint.org)
 - [Autoprefixer](https://github.com/postcss/autoprefixer)
 
@@ -43,7 +42,12 @@ To get started, take a look at our [Contributing](https://ui.adslot.com/contribu
 - After the build completes, VS Code will automatically connect to the container. You can now work with the repository source code in this independent environment as you would if you had cloned the code locally.
 
 Notes:
+
 - Due to bind mount performance issues on Windows and macOS, the steps above uses the [Clone Repository in Container Volume](https://code.visualstudio.com/docs/remote/containers#_quick-start-open-a-git-repository-or-github-pr-in-an-isolated-container-volume) method. Other options can be found [here](https://code.visualstudio.com/docs/remote/containers).
+
+### Development build
+
+- Every branch has its own build of the documentation app ready at: `https://<branch-name>--adslot-ui.netlify.app`
 
 ## Commands
 
@@ -96,5 +100,8 @@ window.Perf = Perf;
 - Interact the component in the way that feels slow.
 - Run `Perf.stop()` to stop recording.
 - Run `Perf.printWasted()` to see the nodes that are re–rendering but do not change the DOM.
-- Use fastStatelessWrapper to wrap this component, passing in the properties to check.
 - Re-test to make sure you're improving performance.
+
+## Design tokens
+
+See [adslot-ui/system](system/README.md)

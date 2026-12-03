@@ -3,14 +3,15 @@ import PropTypes from 'prop-types';
 import ActionPanel from '../ActionPanel';
 import Button from '../Button';
 
-const ConfirmModalComponent = ({
-  buttonCancelLabel,
-  buttonConfirmLabel,
+const ConfirmModal = ({
+  buttonCancelLabel = 'Cancel',
+  buttonConfirmLabel = 'Confirm',
   modalApply,
   modalClose,
-  modalDescription,
-  modalTitle,
-  show,
+  modalDescription = 'Are you sure?',
+  modalTitle = '',
+  show = false,
+  dts,
 }) => {
   const cancelAction = () => {
     modalClose();
@@ -26,15 +27,20 @@ const ConfirmModalComponent = ({
       <ActionPanel
         isModal
         data-testid="confirm-modal-wrapper"
+        dts={dts}
         className="confirm-modal-component"
         size="small"
         title={modalTitle}
         onClose={cancelAction}
-        closeIcon={buttonCancelLabel}
+        cancelButton={
+          <Button onClick={cancelAction} className="close-button" dts="header-close-button">
+            {buttonCancelLabel}
+          </Button>
+        }
         actionButton={
           <Button
             data-testid="confirm-modal-confirm"
-            theme="primary"
+            color="primary"
             onClick={applyAction}
             data-test-selector="confirm-modal-confirm"
           >
@@ -48,7 +54,7 @@ const ConfirmModalComponent = ({
   );
 };
 
-ConfirmModalComponent.propTypes = {
+ConfirmModal.propTypes = {
   /**
    * determines the label of cancel button
    */
@@ -60,7 +66,7 @@ ConfirmModalComponent.propTypes = {
   /**
    * function called when modalApply event is fired
    */
-  modalApply: PropTypes.func,
+  modalApply: PropTypes.func.isRequired,
   /**
    * function called when modalClose event is fired
    */
@@ -77,17 +83,7 @@ ConfirmModalComponent.propTypes = {
    * determines if the modal needs to be shown or not
    */
   show: PropTypes.bool,
+  dts: PropTypes.string,
 };
 
-ConfirmModalComponent.defaultProps = {
-  buttonCancelLabel: 'Cancel',
-  buttonConfirmLabel: 'Confirm',
-  modalApply: () => {
-    throw new Error('AdslotUi ConfirmModal needs a modalApply handler');
-  },
-  modalTitle: '',
-  modalDescription: 'Are you sure?',
-  show: false,
-};
-
-export default ConfirmModalComponent;
+export default ConfirmModal;

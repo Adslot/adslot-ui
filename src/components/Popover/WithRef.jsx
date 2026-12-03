@@ -5,10 +5,10 @@ import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import Popper from './Popper';
 import { themes, popoverPlacements, popoverStrategies } from './constants';
-import './styles.scss';
+import './styles.css';
 
 const WithRef = ({
-  theme,
+  theme = 'light',
   title,
   dts,
   popoverClassNames,
@@ -16,7 +16,7 @@ const WithRef = ({
   refElement,
   modifiers,
   wrapperStyles,
-  placement,
+  placement = 'auto',
   strategy,
   isOpen,
   arrowStyles,
@@ -49,14 +49,14 @@ const WithRef = ({
 };
 
 WithRef.propTypes = {
-  refElement: PropTypes.instanceOf(Element),
+  refElement: PropTypes.instanceOf(HTMLElement),
   title: PropTypes.string,
   theme: PropTypes.oneOf(themes),
   popoverClassNames: PropTypes.string,
   getContainer: PropTypes.func,
-  arrowStyles: PropTypes.object, // eslint-disable-line react/forbid-prop-types
-  wrapperStyles: PropTypes.object, // eslint-disable-line react/forbid-prop-types
-  modifiers: PropTypes.oneOfType([PropTypes.object, PropTypes.arrayOf(PropTypes.object)]), // eslint-disable-line react/forbid-prop-types
+  arrowStyles: PropTypes.object,
+  wrapperStyles: PropTypes.object,
+  modifiers: PropTypes.oneOfType([PropTypes.object, PropTypes.arrayOf(PropTypes.object)]),
   placement: PropTypes.oneOf(popoverPlacements),
   strategy: PropTypes.oneOf(popoverStrategies),
   popoverContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
@@ -65,9 +65,4 @@ WithRef.propTypes = {
   dts: PropTypes.string,
 };
 
-WithRef.defaultProps = {
-  theme: 'light',
-  placement: 'auto',
-};
-
-export default React.memo(WithRef);
+export default WithRef;

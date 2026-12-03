@@ -2,28 +2,16 @@ import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
 import Button from '../Button';
-import { expandDts } from '../../lib/utils';
-import './styles.scss';
+import { expandDts } from '../../utils';
+import './styles.css';
 
 class ButtonGroup extends React.PureComponent {
-  static propTypes = {
-    dts: PropTypes.string,
-    children: PropTypes.node,
-    /**
-     * PropTypes.oneOf(['primary', 'success', 'info', 'warning', 'danger', 'link'])
-     */
-    theme: PropTypes.oneOf(['primary', 'success', 'info', 'warning', 'danger', 'link']),
-    inverse: PropTypes.bool,
-    disabled: PropTypes.bool,
-    size: PropTypes.string,
-  };
-
   injectProps(children) {
     return React.Children.map(children, (child) => {
       if (React.isValidElement(child)) {
         const buttonProps = {
-          ...(this.props.theme ? { theme: this.props.theme } : {}),
-          ...(!_.isNil(this.props.inverse) ? { inverse: this.props.inverse } : {}),
+          ...(this.props.color ? { color: this.props.color } : {}),
+          ...(!_.isNil(this.props.variant) ? { variant: this.props.variant } : {}),
           ...(!_.isNil(this.props.disabled) ? { disabled: this.props.disabled } : {}),
           ...(this.props.size ? { size: this.props.size } : {}),
         };
@@ -59,5 +47,17 @@ class ButtonGroup extends React.PureComponent {
     );
   }
 }
+
+ButtonGroup.propTypes = {
+  dts: PropTypes.string,
+  children: PropTypes.node,
+  /**
+   * primary, success, danger
+   */
+  color: PropTypes.oneOf(['primary', 'success', 'danger']),
+  variant: PropTypes.oneOf(['inverse', 'borderless', 'solid']),
+  disabled: PropTypes.bool,
+  size: PropTypes.oneOf(['large']),
+};
 
 export default ButtonGroup;

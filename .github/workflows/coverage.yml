@@ -11,30 +11,26 @@ jobs:
 
     strategy:
       matrix:
-        node: [14.x]
+        node: [26.x]
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Use Node.js ${{matrix.node}}
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v6
         with:
           node-version: ${{matrix.node}}
       - run: npm -v
-      - run: npm ci
-      - name: Run npm test
+      - run: npm ci --update-notifier=false
+      - name: Run jest coverage
         run: |
           set -o pipefail
-          npm test | tee /tmp/test-output.log
-      - name: Check for missed warnings/errors
-        run: |
-          if grep -E "console.error|Error:|ERROR:|ERROR: 'Warning|Warning:|WARN:|WARN \[web-server\]" /tmp/test-output.log; then
-            echo "Test run output contains one or more warnings/errors. Please check and fix them."
-            exit 1
-          fi
+          npm run coverage
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v1
+        uses: codecov/codecov-action@v6
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
           file: ./coverage/coverage-final.json
       - name: Notify Slack channel

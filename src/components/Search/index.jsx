@@ -4,7 +4,7 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import Button from '../Button';
 import Spinner from '../Spinner';
-import './styles.scss';
+import './styles.css';
 
 const Search = React.forwardRef(
   (
@@ -59,10 +59,10 @@ const Search = React.forwardRef(
       }
     };
 
-    const onInputSearch = (searchValue) => {
-      const search = debounceInterval ? _.debounce(onSearch, debounceInterval) : onSearch;
-      search(searchValue);
-    };
+    const onInputSearch = React.useMemo(
+      () => _.debounce((searchValue) => onSearch(searchValue), debounceInterval),
+      [debounceInterval, onSearch]
+    );
 
     const onSearchButtonClick = (event) => {
       event.preventDefault();
@@ -81,6 +81,7 @@ const Search = React.forwardRef(
     const closeIcon = icons.close ? icons.close : <div data-testid="close-icon" className="cancel-icon" />;
     const loaderIcon = icons.loader ? icons.loader : <Spinner size="small" />;
     const isValueEmpty = _.isEmpty(value) && _.isEmpty(inputValue);
+    const searchIconValue = isValueEmpty ? {} : { onClick: onInputClear };
 
     return (
       <div
@@ -113,18 +114,14 @@ const Search = React.forwardRef(
             )}
             <Button
               data-testid="search-button"
-              className="aui--button aui--search-component-button"
+              className="aui--search-component-button"
+              aria-label="Search"
+              icon={isLoading ? <span>{loaderIcon}</span> : <span>{searchIcon}</span>}
               onClick={onSearchButtonClick}
-            >
-              {isLoading ? <span>{loaderIcon}</span> : <span>{searchIcon}</span>}
-            </Button>
+            />
           </>
         ) : (
-          <span
-            data-testid="search-icon-wrapper"
-            className="aui--search-component-icon"
-            {...(isValueEmpty ? {} : { onClick: onInputClear })}
-          >
+          <span data-testid="search-icon-wrapper" className="aui--search-component-icon" {...searchIconValue}>
             {isValueEmpty ? searchIcon : closeIcon}
           </span>
         )}

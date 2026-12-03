@@ -1,6 +1,20 @@
-const { extendDefaultPlugins } = require('svgo');
-module.exports = {
-  plugins: extendDefaultPlugins([
+// https://github.com/svg/svgo#configuration
+export default {
+  plugins: [
+    {
+      name: 'preset-default',
+      params: {
+        overrides: {
+          inlineStyles: {
+            onlyMatchedOnce: false,
+          },
+
+          removeDoctype: false,
+
+          removeViewBox: false,
+        },
+      },
+    },
     {
       name: 'convertStyleToAttrs',
     },
@@ -10,11 +24,6 @@ module.exports = {
         attrs: ['id'],
       },
     },
-    {
-      name: 'inlineStyles',
-      params: {
-        onlyMatchedOnce: false,
-      },
-    },
-  ]),
+    { name: 'removeDimensions' },
+  ],
 };

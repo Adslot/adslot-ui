@@ -1,10 +1,10 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
-import { expandDts } from '../../lib/utils';
-import './styles.scss';
+import { expandDts } from '../../utils';
+import './styles.css';
 
-const SplitPaneComponent = ({ children, dts, additionalClassNames }) => {
+const SplitPane = ({ children, dts, additionalClassNames = [] }) => {
   const splitPaneClass = classNames('splitpane-component', ...additionalClassNames);
 
   return (
@@ -14,7 +14,7 @@ const SplitPaneComponent = ({ children, dts, additionalClassNames }) => {
   );
 };
 
-SplitPaneComponent.propTypes = {
+SplitPane.propTypes = {
   additionalClassNames: PropTypes.arrayOf(PropTypes.string),
   children: PropTypes.node,
   /**
@@ -23,8 +23,4 @@ SplitPaneComponent.propTypes = {
   dts: PropTypes.string,
 };
 
-SplitPaneComponent.defaultProps = {
-  additionalClassNames: [],
-};
-
-export default SplitPaneComponent;
+export default SplitPane;
