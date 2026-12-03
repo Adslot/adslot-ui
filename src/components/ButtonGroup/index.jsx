@@ -20,14 +20,14 @@ class ButtonGroup extends React.PureComponent {
           React.isValidElement(childNode)
             ? React.cloneElement(childNode, {
                 ...childNode.props,
-                ...(childNode.type.name === Button.name ? buttonProps : {}),
+                ...(childNode.type === Button ? buttonProps : {}),
               })
             : childNode
         );
 
         return React.cloneElement(child, {
           ...child.props,
-          ...(child.type.name === Button.name ? buttonProps : {}),
+          ...(child.type === Button ? buttonProps : {}),
           ...(!_.isEmpty(childNodes) ? { children: childNodes.length === 1 ? childNodes[0] : childNodes } : {}),
         });
       }
