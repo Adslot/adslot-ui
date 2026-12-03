@@ -28,6 +28,9 @@ const Search = React.forwardRef(
     ref
   ) => {
     const [inputValue, setInputValue] = React.useState('');
+    const inputRef = React.useRef();
+
+    React.useImperativeHandle(ref, () => inputRef.current);
 
     const onInputChange = (event) => {
       const eventValue = _.get(event, 'target.value');
@@ -51,6 +54,7 @@ const Search = React.forwardRef(
       }
       if (!searchOnEnter) onInputSearch(emptyValue);
       if (onClear) onClear(emptyValue);
+      inputRef.current.focus();
     };
 
     const onKeyPress = (event) => {
@@ -82,7 +86,8 @@ const Search = React.forwardRef(
     const closeIcon = icons.close ? icons.close : <div data-testid="close-icon" className="cancel-icon" />;
     const loaderIcon = icons.loader ? icons.loader : <Spinner size="small" />;
     const isValueEmpty = _.isEmpty(value) && _.isEmpty(inputValue);
-    const clearIconProps = isValueEmpty || disabled ? {} : { onClick: onInputClear, ...getButtonProps(onInputClear) };
+    const clearIconProps =
+      isValueEmpty || disabled ? {} : { onClick: onInputClear, ...getButtonProps(onInputClear, 'Clear search') };
 
     return (
       <div
@@ -91,7 +96,7 @@ const Search = React.forwardRef(
         data-test-selector={dts}
       >
         <input
-          ref={ref}
+          ref={inputRef}
           data-testid="search-input"
           autoComplete="off"
           className="aui--search-component-input"

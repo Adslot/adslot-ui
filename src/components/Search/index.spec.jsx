@@ -158,8 +158,37 @@ describe('Clear Button', () => {
     expect(callbacks.onClear).toHaveBeenCalledTimes(1);
     expect(callbacks.onClear).toHaveBeenCalledWith('');
 
+    await user.tab();
+    expect(clearIconWrapper).toHaveFocus();
     await user.keyboard('[Space]');
     expect(callbacks.onClear).toHaveBeenCalledTimes(2);
+  });
+
+  it('should name the clear icon and keep focus on the input after clearing from the keyboard', async () => {
+    render(<Search onSearch={props.onSearch} searchOnEnter showSearchButton />);
+
+    await user.type(screen.getByTestId('search-input'), 'abc');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear search' })).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(screen.getByTestId('search-input')).toHaveValue('');
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+  });
+
+  it('should keep focus on the input after clearing with the mouse', async () => {
+    render(<Search onSearch={props.onSearch} />);
+
+    await user.type(screen.getByTestId('search-input'), 'abc');
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByTestId('search-input')).toHaveValue('');
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+  });
+
+  it('should forward the ref as the input element', () => {
+    const ref = React.createRef();
+    render(<Search onSearch={props.onSearch} ref={ref} />);
+    expect(ref.current).toBe(screen.getByTestId('search-input'));
   });
 
   it('should not make the icon focusable when the value is empty', () => {
@@ -210,6 +239,8 @@ describe('Clear Button', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onClear).toHaveBeenCalledWith('');
 
+    await user.tab();
+    expect(clearIcon).toHaveFocus();
     await user.keyboard('[Space]');
     expect(onClear).toHaveBeenCalledTimes(2);
   });
