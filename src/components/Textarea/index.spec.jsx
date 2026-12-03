@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import Textarea from '.';
@@ -64,16 +65,16 @@ it('should update the remaining character count when a controlled value is reset
 });
 
 it('should keep the remaining character count in line with a controlled value when the parent rejects input', async () => {
-  render(<Textarea maxLength={120} value="abc" onChange={() => {}} />);
+  render(<Textarea maxLength={120} value="abc" onChange={_.noop} />);
   await user.type(screen.getByTestId('textarea-area'), 'x');
   expect(screen.getByTestId('textarea-area')).toHaveValue('abc');
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('117 characters remaining');
 });
 
 it('should update the remaining character count when maxLength changes for the same value', () => {
-  const { rerender } = render(<Textarea maxLength={120} value="abc" onChange={() => {}} />);
+  const { rerender } = render(<Textarea maxLength={120} value="abc" onChange={_.noop} />);
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('117 characters remaining');
-  rerender(<Textarea maxLength={100} value="abc" onChange={() => {}} />);
+  rerender(<Textarea maxLength={100} value="abc" onChange={_.noop} />);
   expect(screen.getByTestId('textarea-span')).toHaveTextContent('97 characters remaining');
 });
 
