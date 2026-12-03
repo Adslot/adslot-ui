@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import failOnConsole from 'jest-fail-on-console'; // https://github.com/jestjs/jest/issues/14352
+import '../src/polyfills';
 
 // for slick-carousel, date picker
 Object.defineProperty(window, 'matchMedia', {
@@ -26,14 +27,6 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
   writable: true,
   value: jest.fn(),
 });
-
-// for RichTextEditor paste handling, which probes both with instanceof
-if (typeof window.DragEvent === 'undefined') {
-  window.DragEvent = class DragEvent extends Event {};
-}
-if (typeof window.ClipboardEvent === 'undefined') {
-  window.ClipboardEvent = class ClipboardEvent extends Event {};
-}
 
 // for Paragraph
 Object.defineProperty(window, 'ResizeObserver', {
