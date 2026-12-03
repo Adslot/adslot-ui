@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
@@ -6,7 +5,7 @@ import Grid from '../Grid';
 import GridCell from '../Grid/Cell';
 import GridRow from '../Grid/Row';
 
-const Totals = ({ toSum, valueFormatter }) => (
+const Totals = ({ toSum = [], valueFormatter = (value) => `${value}` }) => (
   <Grid>
     {_(toSum)
       .reject({ isHidden: true })
@@ -36,11 +35,6 @@ Totals.propTypes = {
     })
   ),
   valueFormatter: PropTypes.func,
-};
-
-Totals.defaultProps = {
-  toSum: [],
-  valueFormatter: (value) => `${value}`,
 };
 
 export default Totals;
