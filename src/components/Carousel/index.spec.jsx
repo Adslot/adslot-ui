@@ -178,10 +178,7 @@ describe('default settings', () => {
     expect(within(screen.getByClass('slick-slide slick-active')).getByTestId('img-0')).toBeInTheDocument();
 
     act(() => {
-      jest.advanceTimersByTime(1);
-    });
-    act(() => {
-      jest.runOnlyPendingTimers();
+      jest.advanceTimersByTime(51);
     });
     expect(within(screen.getByClass('slick-slide slick-active')).getByTestId('img-1')).toBeInTheDocument();
   });
