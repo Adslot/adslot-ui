@@ -190,6 +190,12 @@ describe('accessibility', () => {
     expect(document.getElementById(describedByIds[1])).toHaveTextContent('something is wrong');
   });
 
+  it('should keep a consumer aria-invalid when alertStatus is not error', () => {
+    render(<AlertInput alertStatus="warning" aria-invalid="true" />);
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('should not set aria-invalid or aria-describedby without an error status or alert message', () => {
     render(<AlertInput />);
 

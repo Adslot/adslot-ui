@@ -100,7 +100,7 @@ class AlertInput extends React.PureComponent {
               onChange: onValueChange,
               onFocus: this.handleInputFocus,
               onBlur: this.handleInputBlur,
-              'aria-invalid': alertStatus === 'error' ? 'true' : undefined,
+              'aria-invalid': alertStatus === 'error' ? 'true' : this.props['aria-invalid'],
               'aria-describedby': ariaDescribedBy,
             }}
           />
@@ -132,6 +132,7 @@ class AlertInput extends React.PureComponent {
 AlertInput.propTypes = {
   className: PropTypes.string,
   'aria-describedby': PropTypes.string,
+  'aria-invalid': PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
   dts: PropTypes.string,
   disabled: PropTypes.bool,
   prefixAddon: PropTypes.node,
