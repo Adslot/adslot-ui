@@ -7,15 +7,17 @@ import './styles.css';
 
 const inclusiveRange = (start, end) => _.range(start, end + 1);
 
+const toPageItems = (pages) => _.map(pages, (page) => ({ type: 'page', page }));
+
 const Pagination = ({
   className,
-  activePage: activePageProp,
+  activePage: activePageProp = 1,
   pageCount,
   siblingCount: siblingCountProp = 1,
   separator = '...',
   onSelect,
-  prev,
-  next,
+  prev = true,
+  next = true,
 }) => {
   const activePage = _.clamp(activePageProp, 1, pageCount);
 
@@ -31,35 +33,67 @@ const Pagination = ({
     const offset = Math.floor(centerCount / 2);
 
     if (totalItems >= pageCount) {
-      return inclusiveRange(1, pageCount);
+      return toPageItems(inclusiveRange(1, pageCount));
     }
 
-    const showLeftSeparator = activePage > offset + 2 && activePage <= pageCount;
+    const showLeftSeparator = activePage > offset + 2;
     const showRightSeparator = activePage < pageCount - (offset + 2);
 
     if (showLeftSeparator && !showRightSeparator) {
       const rightRange = inclusiveRange(pageCount - totalPageItems + 1, pageCount);
-      return [1, separator, ...rightRange];
+      return _.concat(
+        [
+          { type: 'page', page: 1 },
+          { type: 'separator', key: 'separator-start' },
+        ],
+        toPageItems(rightRange)
+      );
     }
 
     if (!showLeftSeparator && showRightSeparator) {
       const leftRange = inclusiveRange(1, totalPageItems);
-
-      return [...leftRange, separator, pageCount];
+      return _.concat(toPageItems(leftRange), [
+        { type: 'separator', key: 'separator-end' },
+        { type: 'page', page: pageCount },
+      ]);
     }
 
-    if (showLeftSeparator && showRightSeparator) {
-      const centerRange = inclusiveRange(activePage - offset, activePage + offset);
-      return [1, separator, ...centerRange, separator, pageCount];
+    const centerRange = inclusiveRange(activePage - offset, activePage + offset);
+    return _.concat(
+      [
+        { type: 'page', page: 1 },
+        { type: 'separator', key: 'separator-start' },
+      ],
+      toPageItems(centerRange),
+      [
+        { type: 'separator', key: 'separator-end' },
+        { type: 'page', page: pageCount },
+      ]
+    );
+  }, [activePage, pageCount, siblingCountProp]);
+
+  if (pageCount < 1) {
+    return null;
+  }
+
+  const selectPreviousPage = () => {
+    if (activePage > 1) {
+      onSelect(activePage - 1);
     }
-  }, [activePage, pageCount, separator, siblingCountProp]);
+  };
+
+  const selectNextPage = () => {
+    if (activePage < pageCount) {
+      onSelect(activePage + 1);
+    }
+  };
 
   return (
-    <div data-testid="pagination-wrapper" className={classnames('aui--pagination', className)}>
+    <nav aria-label="Pagination" data-testid="pagination-wrapper" className={classnames('aui--pagination', className)}>
       {prev && (
         <Button
           variant="borderless"
-          onClick={() => onSelect(activePage - 1)}
+          onClick={selectPreviousPage}
           className={classnames('aui--pagination-item', 'aui--pagination-sides', {
             'aui--pagination-hidden': activePage === 1,
           })}
@@ -68,38 +102,40 @@ const Pagination = ({
         />
       )}
 
-      {pages.map((page, index) => {
-        const active = activePage === page;
-        if (page === separator)
+      {_.map(pages, (item) => {
+        if (item.type === 'separator') {
           return (
             <div
-              key={index}
+              key={item.key}
+              aria-hidden
               data-testid="pagination-ellipsis"
               className="aui--pagination-item aui--pagination-separator"
             >
               {separator}
             </div>
           );
+        }
+
+        const active = activePage === item.page;
         return (
           <Button
-            key={index}
+            key={item.page}
             variant={active ? 'solid' : 'borderless'}
-            aria-current={active ? 'true' : undefined}
+            aria-current={active ? 'page' : undefined}
             color="default"
-            onClick={() => onSelect(page)}
-            className={classnames('aui--pagination-item', {
-              active,
-            })}
-            aria-label={`Go to page ${page}`}
-            icon={page}
-          />
+            onClick={() => onSelect(item.page)}
+            className={classnames('aui--pagination-item', { active })}
+            aria-label={`Go to page ${item.page}`}
+          >
+            {item.page}
+          </Button>
         );
       })}
 
       {next && (
         <Button
           variant="borderless"
-          onClick={() => onSelect(activePage + 1)}
+          onClick={selectNextPage}
           className={classnames('aui--pagination-item', 'aui--pagination-sides', {
             'aui--pagination-hidden': activePage === pageCount,
           })}
@@ -107,14 +143,14 @@ const Pagination = ({
           aria-label="Next Page"
         />
       )}
-    </div>
+    </nav>
   );
 };
 
 Pagination.propTypes = {
   className: PropTypes.string,
   /**
-   * The default active page, between 1 to the page count
+   * The currently active page
    */
   activePage: PropTypes.number,
   /**
@@ -138,15 +174,9 @@ Pagination.propTypes = {
    */
   prev: PropTypes.bool,
   /**
-   * The Next buton is displayed or not
+   * The Next button is displayed or not
    */
   next: PropTypes.bool,
-};
-
-Pagination.defaultProps = {
-  activePage: 1,
-  prev: true,
-  next: true,
 };
 
 export default Pagination;

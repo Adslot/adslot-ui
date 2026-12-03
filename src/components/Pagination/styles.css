@@ -9,7 +9,7 @@
 }
 
 .aui--pagination-separator {
-  color: $color-gray;
+  color: $color-grey-500;
 }
 
 .aui--pagination-sides {
@@ -40,11 +40,11 @@
   margin: 0;
   font-weight: normal;
   border-radius: 3px;
-  color: $color-text-sub;
+  color: $color-grey-500;
 
   &.active {
-    background-color: $color-gray-lightest;
-    color: $color-text;
+    background-color: $color-grey-100;
+    color: $color-text-base;
     font-weight: bold;
   }
 }
@@ -55,5 +55,5 @@
 }
 
 .aui--pagination-item.aui-inverse:not([disabled]):focus {
-  background-color: #fff;
+  background-color: $color-white;
 }
