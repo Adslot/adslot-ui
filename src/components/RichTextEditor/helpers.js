@@ -162,8 +162,6 @@ export const isEditorEmpty = () => {
   return $isParagraphNode(first) && _.isEqual(first.getTextContent(), '');
 };
 
-export { isValidLinkUrl } from './sanitizeUrl';
-
 const BLOCK_SELECTOR = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th';
 
 export const loadHTMLInto = (editor, html, options = {}) => {
