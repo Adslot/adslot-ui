@@ -1,6 +1,9 @@
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import SvgSymbol from '.';
+
+const encodedData =
+  'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGNpcmNsZSBjeD0iOCIgY3k9IjgiIHI9IjciLz48cGF0aCBkPSJNNi4wNyA2LjA3bDMuODYgMy44Nm0wLTMuODZMNi4wNyA5LjkzIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==';
 
 it('should render with href', () => {
   render(<SvgSymbol />);
@@ -26,11 +29,42 @@ it('should render with props', () => {
 });
 
 it('should render with base64 encoded data', () => {
-  const encodedData =
-    'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PGNpcmNsZSBjeD0iOCIgY3k9IjgiIHI9IjciLz48cGF0aCBkPSJNNi4wNyA2LjA3bDMuODYgMy44Nm0wLTMuODZMNi4wNyA5LjkzIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==';
   render(<SvgSymbol href={encodedData} isCircle={false} />);
   expect(screen.getByTestId('svg-symbol-img')).toBeInTheDocument();
   expect(screen.getByTestId('svg-symbol-img')).toHaveAttribute('src', encodedData);
+});
+
+it('should render as a keyboard-operable button when onClick is passed', async () => {
+  const onClick = jest.fn();
+  render(<SvgSymbol href={encodedData} onClick={onClick} />);
+
+  const wrapper = screen.getByTestId('svg-symbol-wrapper');
+  expect(wrapper).toHaveAttribute('role', 'button');
+  expect(wrapper).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(wrapper).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+it('should render the svg symbol as a button when onClick is passed', () => {
+  render(<SvgSymbol href="foo#bar" onClick={jest.fn()} />);
+
+  const wrapper = screen.getByTestId('svg-symbol-wrapper');
+  expect(wrapper).toHaveAttribute('role', 'button');
+  expect(wrapper).toHaveAttribute('tabindex', '0');
+});
+
+it('should not render as a button when onClick is not passed', () => {
+  render(<SvgSymbol href="foo#bar" />);
+  const wrapper = screen.getByTestId('svg-symbol-wrapper');
+  expect(wrapper).not.toHaveAttribute('role');
+  expect(wrapper).not.toHaveAttribute('tabindex');
 });
 
 it('should render with isCircle', () => {

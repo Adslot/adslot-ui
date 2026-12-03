@@ -1,19 +1,23 @@
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import { getButtonProps } from '../../utils';
 import './styles.css';
 
 const defaultComponentClass = 'tag-component';
 
-export const ActionButton = ({ onAction, id, actionIcon }) => (
-  <span data-testid="tag-action-button" className="action-button" onClick={() => onAction(id)}>
-    {actionIcon || (
-      <span data-testid="tag-action-icon" className="action-icon">
-        &#x2715;
-      </span>
-    )}
-  </span>
-);
+export const ActionButton = ({ onAction, id, actionIcon }) => {
+  const onClick = () => onAction(id);
+  return (
+    <span data-testid="tag-action-button" className="action-button" onClick={onClick} {...getButtonProps(onClick)}>
+      {actionIcon || (
+        <span data-testid="tag-action-icon" className="action-icon">
+          &#x2715;
+        </span>
+      )}
+    </span>
+  );
+};
 
 ActionButton.propTypes = {
   id: PropTypes.string.isRequired,

@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { classSuffixHelper } from '../../utils';
+import { classSuffixHelper, getButtonProps } from '../../utils';
 import './styles.css';
 
 const base64UrlPrefix = 'data:image/svg+xml;base64,';
@@ -28,11 +28,11 @@ const SvgSymbol = (props) => {
   }
 
   const symbol = isEncoded ? (
-    <div data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>
+    <div data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick} {...getButtonProps(onClick)}>
       <img data-testid="svg-symbol-img" src={href} alt="svg-symbol" />
     </div>
   ) : (
-    <svg data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>
+    <svg data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick} {...getButtonProps(onClick)}>
       <use data-testid="svg-symbol-use" href={href} xlinkHref={href} />
     </svg>
   );
