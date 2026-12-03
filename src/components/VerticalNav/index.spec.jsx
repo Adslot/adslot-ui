@@ -185,6 +185,11 @@ it('should mark the active item inside nested array children', () => {
   expect(menu[0]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
   expect(menu[1]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
   expect(menu[2]).toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+
+  const contentItems = screen.getAllByLabelText('render-content');
+  expect(contentItems[0]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(contentItems[1]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(contentItems[2]).toHaveClass('aui--vertical-navigation-component__content-item-is-active');
 });
 
 it('should keep the same menu item DOM node across re-renders', () => {
