@@ -48,9 +48,11 @@ const Accordion = ({ dts, children, maxExpand = 'max', defaultActivePanelIds = [
     "maxExpand must be a positive number or 'max'"
   );
 
+  const panels = _.filter(React.Children.toArray(children), React.isValidElement);
+
   return (
     <Card.Container dts={dts}>
-      <Card.Content fill>{React.Children.map(children, renderPanelFromChildren)}</Card.Content>
+      <Card.Content fill>{_.map(panels, renderPanelFromChildren)}</Card.Content>
     </Card.Container>
   );
 };
