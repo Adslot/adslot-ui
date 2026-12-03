@@ -6,6 +6,11 @@ const meta = {
   title: 'Pending Review/Pagination',
   component: Pagination,
   tags: ['autodocs'],
+  argTypes: {
+    siblingCount: { control: { type: 'number', min: 0 } },
+    separator: { control: 'text' },
+    onSelect: { control: false },
+  },
 } satisfies Meta<typeof Pagination>;
 
 export default meta;
@@ -14,8 +19,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
+    activePage: 1,
     pageCount: 10,
+    siblingCount: 1,
+    separator: '...',
     next: true,
     prev: true,
+    onSelect: () => {},
   },
 };
