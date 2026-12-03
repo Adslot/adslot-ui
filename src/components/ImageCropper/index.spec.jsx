@@ -70,3 +70,13 @@ it('should replace the cropper image when src changes', () => {
   expect(replace).toHaveBeenCalledTimes(1);
   expect(replace).toHaveBeenCalledWith('./test-2.png');
 });
+
+it('should not replace the cropper image on mount when effects re-run', () => {
+  const replace = jest.spyOn(Cropper.prototype, 'replace').mockImplementation(_.noop);
+  render(
+    <React.StrictMode>
+      <ImageCropper src="./test.png" onCrop={_.noop} onCancel={_.noop} />
+    </React.StrictMode>
+  );
+  expect(replace).not.toHaveBeenCalled();
+});
