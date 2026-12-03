@@ -216,6 +216,48 @@ it('should fire expandNode when clicking on the label cell', async () => {
   expect(mockExpand).toHaveBeenCalledTimes(1);
 });
 
+it('should expand from the keyboard on the label cell and the expander', async () => {
+  const mockExpand = jest.fn();
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
+
+  const [labelCell, expanderCell] = screen.getAllByTestId('grid-cell-wrapper');
+  expect(expanderCell).toHaveAttribute('data-test-selector', 'expander');
+
+  labelCell.focus();
+  await user.keyboard('[Enter]');
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+});
+
+it('should not expand from the label cell or the expander when disableExpand is true', async () => {
+  const mockExpand = jest.fn();
+  render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} disableExpand />
+  );
+
+  const [labelCell, expanderCell] = screen.getAllByTestId('grid-cell-wrapper');
+  expect(expanderCell).toHaveAttribute('data-test-selector', 'expander');
+  [labelCell, expanderCell].forEach((cell) => {
+    expect(cell).not.toHaveAttribute('role');
+    expect(cell).not.toHaveAttribute('tabindex');
+  });
+
+  await user.tab();
+  await user.keyboard('[Enter]');
+  await user.click(labelCell);
+  await user.click(expanderCell);
+  expect(mockExpand).toHaveBeenCalledTimes(0);
+});
+
+it('should still expand when only disabled is true', async () => {
+  const mockExpand = jest.fn();
+  render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} disabled />
+  );
+
+  await user.click(screen.getAllByTestId('grid-cell-wrapper')[0]);
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+});
+
 it('should not show the expander element when the node is not expandable', async () => {
   const props = {
     mockExpand: jest.fn(),

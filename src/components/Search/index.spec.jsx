@@ -170,6 +170,30 @@ describe('Clear Button', () => {
     expect(iconWrapper).not.toHaveAttribute('tabindex');
   });
 
+  it('should not make the clear icon operable when disabled', async () => {
+    const onClear = jest.fn();
+    const onChange = jest.fn();
+    render(<Search {...props} onChange={onChange} onClear={onClear} disabled />);
+
+    const iconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(iconWrapper).not.toHaveAttribute('role');
+    expect(iconWrapper).not.toHaveAttribute('tabindex');
+
+    await user.tab();
+    await user.keyboard('[Enter]');
+    await user.click(iconWrapper);
+    expect(onClear).toHaveBeenCalledTimes(0);
+    expect(onChange).toHaveBeenCalledTimes(0);
+  });
+
+  it('should not make the clear icon operable when disabled and searchOnEnter is true', () => {
+    render(<Search {...props} searchOnEnter disabled />);
+
+    const clearIcon = screen.getByClass('aui--search-component-icon with-button');
+    expect(clearIcon).not.toHaveAttribute('role');
+    expect(clearIcon).not.toHaveAttribute('tabindex');
+  });
+
   it('should make the clear icon keyboard-operable when searchOnEnter is true', async () => {
     const onClear = jest.fn();
     render(<Search {...props} searchOnEnter onClear={onClear} />);

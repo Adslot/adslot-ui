@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import TreePickerSimplePure, { removeSelected } from '.';
 import TreePickerMocks from './mocks';
 
@@ -85,6 +85,55 @@ it('should render TreePickerNav when hideSearchOnRoot is true and not on root le
   });
   render(<TreePickerSimplePure {...hideSearchOnRootProps} />);
   expect(screen.getByTestId('treepicker-nav-wrapper')).toBeInTheDocument();
+});
+
+describe('keyboard', () => {
+  const expandableNode = _.assign({}, saNode, { isExpandable: true });
+  const keyboardProps = (override) =>
+    _.assign({}, props, { expandNode: jest.fn(), onClear: jest.fn(), onChange: jest.fn() }, override, {
+      searchValue: 'abc',
+      subtree: [expandableNode],
+    });
+  const getLabelCell = () => _.head(screen.getAllByDts('label'));
+
+  it('should expand a node and clear the search with Enter when enabled', async () => {
+    const enabledProps = keyboardProps();
+    render(<TreePickerSimplePure {...enabledProps} />);
+
+    getLabelCell().focus();
+    await user.keyboard('[Enter]');
+    expect(enabledProps.expandNode).toHaveBeenCalledWith(expandableNode);
+
+    screen.getByTestId('search-icon-wrapper').focus();
+    await user.keyboard('[Enter]');
+    expect(enabledProps.onClear).toHaveBeenCalledWith('');
+    expect(enabledProps.onChange).toHaveBeenCalledWith('');
+  });
+
+  it('should expose no tab stops and ignore Enter when disabled', async () => {
+    const disabledProps = keyboardProps({ disabled: true });
+    render(<TreePickerSimplePure {...disabledProps} />);
+
+    expect(getLabelCell()).not.toHaveAttribute('tabindex');
+    expect(screen.getByDts('expander')).not.toHaveAttribute('tabindex');
+    expect(screen.getByTestId('search-icon-wrapper')).not.toHaveAttribute('tabindex');
+    _.forEach(screen.getAllByTestId('breadcrumb-node-wrapper'), (node) => expect(node).not.toHaveAttribute('tabindex'));
+
+    await user.tab();
+    await user.keyboard('[Enter]');
+    expect(disabledProps.expandNode).not.toHaveBeenCalled();
+    expect(disabledProps.onClear).not.toHaveBeenCalled();
+    expect(disabledProps.onChange).not.toHaveBeenCalled();
+  });
+
+  it('should still expand from the keyboard when only disableInclude is true', async () => {
+    const includeProps = keyboardProps({ disableInclude: true });
+    render(<TreePickerSimplePure {...includeProps} />);
+
+    getLabelCell().focus();
+    await user.keyboard('[Enter]');
+    expect(includeProps.expandNode).toHaveBeenCalledWith(expandableNode);
+  });
 });
 
 describe('removeSelected', () => {

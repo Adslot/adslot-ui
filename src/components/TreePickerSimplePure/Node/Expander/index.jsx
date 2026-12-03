@@ -3,10 +3,10 @@ import React from 'react';
 import GridCell from '../../../Grid/Cell';
 import Spinner from '../../../Spinner';
 
-const TreePickerNodeExpander = ({ isLoading = false, onClick }) => {
+const TreePickerNodeExpander = ({ disabled = false, isLoading = false, onClick }) => {
   const props = {
     dts: 'expander',
-    onClick: isLoading ? null : onClick,
+    onClick: isLoading || disabled ? null : onClick,
   };
 
   return (
@@ -17,6 +17,7 @@ const TreePickerNodeExpander = ({ isLoading = false, onClick }) => {
 };
 
 TreePickerNodeExpander.propTypes = {
+  disabled: PropTypes.bool,
   isLoading: PropTypes.bool,
   onClick: PropTypes.func.isRequired,
 };

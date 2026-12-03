@@ -4,14 +4,14 @@ import PropTypes from 'prop-types';
 import { getButtonProps } from '../../../utils';
 import './styles.css';
 
-const BreadcrumbNode = ({ isLast, node, onClick }) => {
+const BreadcrumbNode = ({ disabled = false, isLast, node, onClick }) => {
   const className = classnames('aui--breadcrumb-node', { 'aui--breadcrumb-node-link': !isLast });
 
   const onClickNode = () => {
-    if (!isLast) onClick(node.id);
+    if (!isLast && !disabled) onClick(node.id);
   };
 
-  const buttonProps = getButtonProps(isLast ? undefined : onClickNode);
+  const buttonProps = getButtonProps(isLast || disabled ? undefined : onClickNode);
 
   return (
     <div
@@ -27,6 +27,7 @@ const BreadcrumbNode = ({ isLast, node, onClick }) => {
 };
 
 BreadcrumbNode.propTypes = {
+  disabled: PropTypes.bool,
   isLast: PropTypes.bool.isRequired,
   node: PropTypes.shape({
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
