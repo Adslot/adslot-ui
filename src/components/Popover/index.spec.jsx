@@ -307,6 +307,19 @@ describe('<Popover />', () => {
       });
     });
 
+    it('should report a prop type error when refElement is not a DOM element', () => {
+      jest.spyOn(console, 'error').mockReturnValue();
+
+      render(<Popover.WithRef popoverContent={<div />} refElement={{}} />);
+
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('Failed %s type'),
+        'prop',
+        expect.stringContaining('Invalid prop `refElement` supplied to `WithRef`'),
+        expect.any(String)
+      );
+    });
+
     it('should not render if isOpen is false', () => {
       render(<Popover.WithRef popoverContent={<div />} refElement={virtualReferenceElement} />);
       expect(screen.queryByTestId('popover-element')).not.toBeInTheDocument();
