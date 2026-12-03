@@ -6,7 +6,7 @@ const Tab = ({ children, show }) => (
   <div
     data-testid="tab-wrapper"
     role="tabpanel"
-    aria-hidden={show}
+    aria-hidden={!show}
     className={classnames(['tab-pane', 'fade', { active: show, in: show }])}
   >
     {children}
