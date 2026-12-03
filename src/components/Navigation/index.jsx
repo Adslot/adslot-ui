@@ -3,12 +3,11 @@ import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import { expandDts } from '../../utils';
+import getValidChildren from '../../getValidChildren';
 import './styles.css';
 
 const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'bottom', children, dts }) => {
-  const navItems = _.map(_.filter(React.Children.toArray(children), React.isValidElement), (child) =>
-    React.cloneElement(child, { onSelect, activeKey })
-  );
+  const navItems = _.map(getValidChildren(children), (child) => React.cloneElement(child, { onSelect, activeKey }));
 
   return (
     <nav data-testid="nav-component-wrapper" {...expandDts(dts)}>
