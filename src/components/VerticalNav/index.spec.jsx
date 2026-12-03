@@ -1,6 +1,9 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen } from 'testing';
 import VerticalNav from '.';
+
+const getMenuItems = () => _.tail(screen.getAllByTestId('vertical-nav-menu-item'));
 
 const makeProps = (override) => ({
   collapsable: true,
@@ -161,7 +164,7 @@ it('should render when a child is null', () => {
     </VerticalNav>
   );
 
-  expect(screen.getAllByLabelText('render-menu')).toHaveLength(1);
+  expect(getMenuItems()).toHaveLength(1);
   expect(screen.getAllByLabelText('render-content')).toHaveLength(1);
 });
 
@@ -181,7 +184,7 @@ it('should mark the active item inside nested array children', () => {
     </VerticalNav>
   );
 
-  const menu = screen.getAllByLabelText('render-menu');
+  const menu = getMenuItems();
   expect(menu[0]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
   expect(menu[1]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
   expect(menu[2]).toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
@@ -200,9 +203,10 @@ it('should keep the same menu item DOM node across re-renders', () => {
     </VerticalNav>
   );
   const view = render(getTree());
-  const node = screen.getByLabelText('render-menu');
+  const [node] = getMenuItems();
 
   view.rerender(getTree());
 
-  expect(screen.getByLabelText('render-menu')).toBe(node);
+  expect(getMenuItems()).toHaveLength(1);
+  expect(getMenuItems()[0]).toBe(node);
 });
