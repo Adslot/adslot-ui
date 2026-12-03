@@ -340,3 +340,41 @@ it('should work when the values are updated', async () => {
   // eslint-disable-next-line jest-dom/prefer-checked
   expect(items[0]).toHaveAttribute('aria-checked', 'mixed');
 });
+
+it('should not throw when an item is clicked without onChange', async () => {
+  render(
+    <CheckboxGroup name="movies" value={['terminator']}>
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup.Item label="Predator" value="predator" />
+    </CheckboxGroup>
+  );
+
+  await user.click(screen.getAllByTestId('checkbox-input')[1]);
+  expect(screen.getAllByTestId('checkbox-input')[1]).toBeInTheDocument();
+});
+
+it('should not throw when All is clicked with a partial selection and no onChange', async () => {
+  render(
+    <CheckboxGroup name="movies" value={['terminator']}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup.Item label="Predator" value="predator" />
+    </CheckboxGroup>
+  );
+
+  await user.click(within(screen.getByDts('target')).getByTestId('checkbox-input'));
+  expect(screen.getByTestId('checkbox-group')).toBeInTheDocument();
+});
+
+it('should not throw when All is clicked with a full selection and no onChange', async () => {
+  render(
+    <CheckboxGroup name="movies" value={['terminator', 'predator']}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup.Item label="Predator" value="predator" />
+    </CheckboxGroup>
+  );
+
+  await user.click(within(screen.getByDts('target')).getByTestId('checkbox-input'));
+  expect(screen.getByTestId('checkbox-group')).toBeInTheDocument();
+});
