@@ -85,5 +85,13 @@ it('should not render the header as a button when onClick is not passed', () => 
   const header = screen.getByTestId('panel-header');
   expect(header).not.toHaveAttribute('role');
   expect(header).not.toHaveAttribute('tabindex');
-  expect(header).toHaveAttribute('aria-expanded', 'true');
+  expect(header).not.toHaveAttribute('aria-expanded');
+});
+
+it('should flip aria-expanded with isCollapsed when onClick is passed', () => {
+  const { rerender } = render(<Panel id="4" title="Panel 4" onClick={jest.fn()} isCollapsed />);
+  expect(screen.getByTestId('panel-header')).toHaveAttribute('aria-expanded', 'false');
+
+  rerender(<Panel id="4" title="Panel 4" onClick={jest.fn()} isCollapsed={false} />);
+  expect(screen.getByTestId('panel-header')).toHaveAttribute('aria-expanded', 'true');
 });

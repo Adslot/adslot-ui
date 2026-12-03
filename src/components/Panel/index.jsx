@@ -30,7 +30,7 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
         data-testid="panel-header"
         className="panel-component-header clearfix"
         onClick={onHeaderClick}
-        aria-expanded={!isCollapsed}
+        aria-expanded={_.isEmpty(headerButtonProps) ? undefined : !isCollapsed}
         {...headerButtonProps}
       >
         {icon}
