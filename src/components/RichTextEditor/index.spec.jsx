@@ -676,7 +676,7 @@ describe('<RichTextEditor />', () => {
       expect(screen.queryByTestId('spinner-wrapper')).not.toBeInTheDocument();
     });
 
-    it('should keep a sticker removed while uploading removed when the upload resolves', async () => {
+    it('should not restore a sticker removed during its upload', async () => {
       let resolveUpload;
       const onFileSelect = jest.fn(
         () =>
