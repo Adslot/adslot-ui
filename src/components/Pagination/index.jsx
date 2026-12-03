@@ -18,6 +18,7 @@ const Pagination = ({
   onSelect,
   prev = true,
   next = true,
+  'aria-label': ariaLabel = 'Pagination',
 }) => {
   const activePage = _.clamp(activePageProp, 1, pageCount);
 
@@ -37,14 +38,14 @@ const Pagination = ({
     }
 
     const showLeftSeparator = activePage > offset + 2;
-    const showRightSeparator = activePage < pageCount - (offset + 2);
+    const showRightSeparator = activePage < pageCount - (offset + 1);
 
     if (showLeftSeparator && !showRightSeparator) {
       const rightRange = inclusiveRange(pageCount - totalPageItems + 1, pageCount);
       return _.concat(
         [
           { type: 'page', page: 1 },
-          { type: 'separator', key: 'separator-start' },
+          { type: 'separator', key: 'pagination-left-ellipsis' },
         ],
         toPageItems(rightRange)
       );
@@ -53,7 +54,7 @@ const Pagination = ({
     if (!showLeftSeparator && showRightSeparator) {
       const leftRange = inclusiveRange(1, totalPageItems);
       return _.concat(toPageItems(leftRange), [
-        { type: 'separator', key: 'separator-end' },
+        { type: 'separator', key: 'pagination-right-ellipsis' },
         { type: 'page', page: pageCount },
       ]);
     }
@@ -62,11 +63,11 @@ const Pagination = ({
     return _.concat(
       [
         { type: 'page', page: 1 },
-        { type: 'separator', key: 'separator-start' },
+        { type: 'separator', key: 'pagination-left-ellipsis' },
       ],
       toPageItems(centerRange),
       [
-        { type: 'separator', key: 'separator-end' },
+        { type: 'separator', key: 'pagination-right-ellipsis' },
         { type: 'page', page: pageCount },
       ]
     );
@@ -89,7 +90,7 @@ const Pagination = ({
   };
 
   return (
-    <nav aria-label="Pagination" data-testid="pagination-wrapper" className={classnames('aui--pagination', className)}>
+    <nav aria-label={ariaLabel} data-testid="pagination-wrapper" className={classnames('aui--pagination', className)}>
       {prev && (
         <Button
           variant="borderless"
@@ -108,7 +109,7 @@ const Pagination = ({
             <div
               key={item.key}
               aria-hidden
-              data-testid="pagination-ellipsis"
+              data-testid={item.key}
               className="aui--pagination-item aui--pagination-separator"
             >
               {separator}
@@ -177,6 +178,10 @@ Pagination.propTypes = {
    * The Next button is displayed or not
    */
   next: PropTypes.bool,
+  /**
+   * The accessible name of the pagination landmark, unique when a page has more than one pagination
+   */
+  'aria-label': PropTypes.string,
 };
 
 export default Pagination;

@@ -40,11 +40,9 @@
   margin: 0;
   font-weight: normal;
   border-radius: 3px;
-  color: $color-grey-500;
 
   &.active {
     background-color: $color-grey-100;
-    color: $color-text-base;
     font-weight: bold;
   }
 }
@@ -52,8 +50,4 @@
 .aui--pagination-hidden {
   visibility: hidden;
   pointer-events: none;
-}
-
-.aui--pagination-item.aui-inverse:not([disabled]):focus {
-  background-color: $color-white;
 }

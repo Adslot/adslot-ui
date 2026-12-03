@@ -7,6 +7,7 @@ const getWindow = () => _.map(screen.getByTestId('pagination-wrapper').children,
 const getPageButton = (page) => screen.getByRole('button', { name: `Go to page ${page}` });
 const getPrevButton = () => screen.getByRole('button', { name: 'Previous Page' });
 const getNextButton = () => screen.getByRole('button', { name: 'Next Page' });
+const getSeparators = () => screen.queryAllByTestId(/^pagination-(left|right)-ellipsis$/);
 
 it('should render with default props', () => {
   render(<Pagination pageCount={10} onSelect={jest.fn()} />);
@@ -20,7 +21,7 @@ it('should render with default props', () => {
   expect(getPageButton(1)).toHaveClass('active');
   expect(getPageButton(1)).toHaveAttribute('aria-current', 'page');
 
-  const separators = screen.getAllByTestId('pagination-ellipsis');
+  const separators = getSeparators();
   expect(separators).toHaveLength(1);
   expect(separators[0]).toHaveAttribute('aria-hidden', 'true');
   expect(separators[0]).toHaveTextContent('...');
@@ -73,7 +74,7 @@ it('should trigger select events on every item when both separators show', async
   render(<Pagination activePage={4} pageCount={10} onSelect={onSelect} />);
 
   expect(screen.getAllByTestId('button-wrapper')).toHaveLength(7);
-  expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(2);
+  expect(getSeparators()).toHaveLength(2);
 
   await user.click(getPrevButton());
   expect(onSelect).toHaveBeenLastCalledWith(3);
@@ -104,7 +105,7 @@ it('should show all pages and trigger select events when pageCount is 4', async 
   render(<Pagination activePage={4} pageCount={4} onSelect={onSelect} />);
 
   expect(screen.getAllByTestId('button-wrapper')).toHaveLength(6);
-  expect(screen.queryByTestId('pagination-ellipsis')).not.toBeInTheDocument();
+  expect(getSeparators()).toHaveLength(0);
   expect(getNextButton()).toHaveClass('aui--pagination-hidden');
 
   await user.click(getPrevButton());
@@ -130,7 +131,7 @@ it('should show all pages when pageCount is 5 and update on rerender', async () 
   const view = render(<Pagination activePage={1} pageCount={5} onSelect={onSelect} />);
 
   expect(screen.getAllByTestId('button-wrapper')).toHaveLength(7);
-  expect(screen.queryByTestId('pagination-ellipsis')).not.toBeInTheDocument();
+  expect(getSeparators()).toHaveLength(0);
 
   await user.click(getNextButton());
   expect(onSelect).toHaveBeenLastCalledWith(2);
@@ -197,9 +198,7 @@ it('should render a custom separator node', () => {
 
   expect(getWindow()).toEqual(['', '1', '~', '3', '4', '5', '~', '10', '']);
   expect(screen.getAllByTestId('custom-separator')).toHaveLength(2);
-  _.forEach(screen.getAllByTestId('pagination-ellipsis'), (separator) =>
-    expect(separator).toHaveAttribute('aria-hidden', 'true')
-  );
+  _.forEach(getSeparators(), (separator) => expect(separator).toHaveAttribute('aria-hidden', 'true'));
 });
 
 it('should render page 2 as a page button when the separator is the number 2', async () => {
@@ -208,7 +207,7 @@ it('should render page 2 as a page button when the separator is the number 2', a
 
   expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '2', '10', '']);
   expect(screen.getAllByTestId('button-wrapper')).toHaveLength(8);
-  expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
+  expect(getSeparators()).toHaveLength(1);
 
   await user.click(getPageButton(2));
   expect(onSelect).toHaveBeenCalledWith(2);
@@ -241,21 +240,58 @@ describe('page windows', () => {
     render(<Pagination activePage={1} pageCount={10} onSelect={jest.fn()} />);
 
     expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '...', '10', '']);
-    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
+    expect(getSeparators()).toHaveLength(1);
   });
 
   it('should show only the start separator when the active page is near the end', () => {
     render(<Pagination activePage={10} pageCount={10} onSelect={jest.fn()} />);
 
     expect(getWindow()).toEqual(['', '1', '...', '6', '7', '8', '9', '10', '']);
-    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
+    expect(getSeparators()).toHaveLength(1);
   });
 
   it('should show both separators when the active page is in the middle', () => {
     render(<Pagination activePage={4} pageCount={10} onSelect={jest.fn()} />);
 
     expect(getWindow()).toEqual(['', '1', '...', '3', '4', '5', '...', '10', '']);
-    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(2);
+    expect(getSeparators()).toHaveLength(2);
+  });
+
+  it.each([
+    [3, ['', '1', '2', '3', '4', '5', '...', '10', '']],
+    [4, ['', '1', '...', '3', '4', '5', '...', '10', '']],
+    [7, ['', '1', '...', '6', '7', '8', '...', '10', '']],
+    [8, ['', '1', '...', '6', '7', '8', '9', '10', '']],
+  ])('should mirror the separator windows at page %i of 10', (activePage, expectedWindow) => {
+    render(<Pagination activePage={activePage} pageCount={10} onSelect={jest.fn()} />);
+
+    expect(getWindow()).toEqual(expectedWindow);
+  });
+
+  it.each([
+    [4, ['', '1', '2', '3', '4', '5', '6', '7', '...', '12', '']],
+    [5, ['', '1', '...', '3', '4', '5', '6', '7', '...', '12', '']],
+    [8, ['', '1', '...', '6', '7', '8', '9', '10', '...', '12', '']],
+    [9, ['', '1', '...', '6', '7', '8', '9', '10', '11', '12', '']],
+  ])('should mirror the separator windows at page %i of 12 with siblingCount 2', (activePage, expectedWindow) => {
+    render(<Pagination activePage={activePage} pageCount={12} siblingCount={2} onSelect={jest.fn()} />);
+
+    expect(getWindow()).toEqual(expectedWindow);
+  });
+
+  it('should show every page without separators up to the window size', () => {
+    const { rerender } = render(<Pagination activePage={1} pageCount={7} onSelect={jest.fn()} />);
+    expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '6', '7', '']);
+
+    rerender(<Pagination activePage={1} pageCount={8} onSelect={jest.fn()} />);
+    expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '...', '8', '']);
+  });
+
+  it('should identify the start and end separators', () => {
+    render(<Pagination activePage={5} pageCount={10} onSelect={jest.fn()} />);
+
+    expect(screen.getByTestId('pagination-left-ellipsis')).toBeInTheDocument();
+    expect(screen.getByTestId('pagination-right-ellipsis')).toBeInTheDocument();
   });
 
   it('should render no sibling pages when siblingCount is 0', () => {
@@ -288,4 +324,16 @@ describe('page windows', () => {
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByTestId('pagination-wrapper')).not.toBeInTheDocument();
   });
+});
+
+it('should name each pagination landmark', () => {
+  render(
+    <>
+      <Pagination pageCount={3} onSelect={jest.fn()} />
+      <Pagination pageCount={3} onSelect={jest.fn()} aria-label="Results pages" />
+    </>
+  );
+
+  expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
+  expect(screen.getByRole('navigation', { name: 'Results pages' })).toBeInTheDocument();
 });
