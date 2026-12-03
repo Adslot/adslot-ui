@@ -58,3 +58,24 @@ it('should report a prop type error when popoverProps has an invalid triggers va
     expect.any(String)
   );
 });
+
+it('should report a prop type error when popoverProps has an invalid strategy value', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+
+  render(<TextEllipsis popoverProps={{ strategy: 'invalid' }}>this is a test</TextEllipsis>);
+
+  expect(console.error).toHaveBeenCalledWith(
+    expect.stringContaining('Failed %s type'),
+    'prop',
+    expect.stringContaining('Invalid prop `popoverProps.strategy` of value `invalid` supplied to `TextEllipsis`'),
+    expect.any(String)
+  );
+});
+
+it('should not report a prop type error when popoverProps has a valid strategy value', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+
+  render(<TextEllipsis popoverProps={{ strategy: 'fixed' }}>this is a test</TextEllipsis>);
+
+  expect(console.error).not.toHaveBeenCalled();
+});

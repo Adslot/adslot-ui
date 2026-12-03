@@ -38,7 +38,7 @@ const TextEllipsis = ({
 
 TextEllipsis.propTypes = {
   children: PropTypes.node.isRequired,
-  popoverProps: PropTypes.shape(_.pick(Popover.propTypes, ['placement', 'triggers'])),
+  popoverProps: PropTypes.shape(_.pick(Popover.propTypes, ['placement', 'triggers', 'strategy', 'modifiers'])),
 };
 
 export default TextEllipsis;
