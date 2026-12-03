@@ -1,5 +1,6 @@
 import React from 'react';
 import { screen, render, fireEvent, act } from 'testing';
+import RichTextEditor from '../RichTextEditor';
 import Paragraph from '.';
 
 beforeEach(() => {
@@ -210,30 +211,44 @@ it('should be usable without ReadMore', () => {
   expect(screen.queryByTestId('paragraph-read-more-button')).not.toBeInTheDocument();
 });
 
+it('should render content when the parser returns a string', () => {
+  render(<Paragraph.HTML content="<p>string parser content</p>" parser={(html) => html} />);
+  expect(screen.getByTestId('paragraph-html-content')).toHaveTextContent('string parser content');
+});
+
+it('should call stateFromHTML once across rerenders with the same content', () => {
+  const stateFromHTMLSpy = jest.spyOn(RichTextEditor, 'stateFromHTML');
+  const { rerender } = render(<Paragraph.HTML content="<p>hello</p>" />);
+  rerender(<Paragraph.HTML content="<p>hello</p>" />);
+  rerender(<Paragraph.HTML content="<p>hello</p>" />);
+  expect(stateFromHTMLSpy).toHaveBeenCalledTimes(1);
+  stateFromHTMLSpy.mockRestore();
+});
+
 describe('Paragraph.HTML link hardening', () => {
-  const renderAnchor = (content) => {
+  const getParagraphAnchor = (content) => {
     render(<Paragraph.HTML content={content} />);
     return screen.getByTestId('paragraph-html-content').querySelector('a');
   };
 
   it('forces rel="noopener noreferrer" when target="_blank" is set', () => {
-    const anchor = renderAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
+    const anchor = getParagraphAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
     expect(anchor).toHaveAttribute('target', '_blank');
     expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('drops target="_top"', () => {
-    const anchor = renderAnchor('<p><a href="https://example.com" target="_top">x</a></p>');
+    const anchor = getParagraphAnchor('<p><a href="https://example.com" target="_top">x</a></p>');
     expect(anchor).not.toHaveAttribute('target');
   });
 
   it.each(['//evil.example', 'tel:1'])('rewrites %s to about:blank', (href) => {
-    const anchor = renderAnchor(`<p><a href="${href}">x</a></p>`);
+    const anchor = getParagraphAnchor(`<p><a href="${href}">x</a></p>`);
     expect(anchor).toHaveAttribute('href', 'about:blank');
   });
 
   it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
-    const anchor = renderAnchor(`<p><a href="${href}">x</a></p>`);
+    const anchor = getParagraphAnchor(`<p><a href="${href}">x</a></p>`);
     expect(anchor).toHaveAttribute('href', href);
   });
 });

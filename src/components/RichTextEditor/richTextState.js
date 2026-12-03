@@ -52,7 +52,8 @@ export const stateFromHTML = (html, options = {}) => {
   editor.update(() => {
     const root = $getRoot();
     root.clear();
-    const source = options.parser ? options.parser(safeHtml) : new DOMParser().parseFromString(safeHtml, 'text/html');
+    const parsed = options.parser ? options.parser(safeHtml) : safeHtml;
+    const source = _.isString(parsed) ? new DOMParser().parseFromString(parsed, 'text/html') : parsed;
     appendImportedNodes(root, $generateNodesFromDOM(editor, source));
   }, DISCRETE);
   return editor;
