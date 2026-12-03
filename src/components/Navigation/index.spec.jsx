@@ -28,7 +28,12 @@ describe('<NavItem />', () => {
     expect(screen.getByTestId('nav-item-anchor')).toBeInTheDocument();
     expect(screen.getByTestId('nav-item-component')).toContainElement(screen.getByTestId('nav-item-anchor'));
     expect(screen.getByTestId('nav-item-anchor')).toHaveAttribute('href', '#');
-    expect(screen.getByTestId('nav-item-anchor')).toHaveAttribute('role', 'button');
+    expect(screen.getByRole('link')).toBe(screen.getByTestId('nav-item-anchor'));
+  });
+
+  it('should not expose a button role when given `href`', () => {
+    render(<NavItem activeKey={0} eventKey={0} href="#" />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('should trigger `setActiveKey` and `onSelect` when clicking the nav item', async () => {

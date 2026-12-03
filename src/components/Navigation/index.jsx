@@ -40,7 +40,7 @@ export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSele
       {...itemButtonProps}
     >
       {href ? (
-        <a data-testid="nav-item-anchor" role="button" href={href}>
+        <a data-testid="nav-item-anchor" href={href}>
           {children}
         </a>
       ) : (
