@@ -3,13 +3,16 @@
 .aui--stepper {
   display: flex;
   width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .aui--step {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   flex: 1;
 }
@@ -43,14 +46,20 @@
   background-color: $color-default-soft;
 }
 
-.active .aui--step-item {
+.aui--step.active .aui--step-item {
   background-color: $color-default-strong;
   color: $color-text-inverse;
 }
 
-.completed:not(:first-child)::before,
-.active:not(:first-child)::before {
+.aui--step.completed:not(:first-child)::before,
+.aui--step.active:not(:first-child)::before {
   background-color: $color-default-strong;
+}
+
+.aui--step.disabled .aui--step-item {
+  background-color: $color-grey-300;
+  color: $color-grey-600;
+  cursor: not-allowed;
 }
 
 button.aui--step-item:not(:disabled) {
