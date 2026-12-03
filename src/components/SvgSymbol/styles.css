@@ -1,0 +1,105 @@
+@import url('../../styles/variable.css');
+
+.aui--svg-symbol-component {
+  display: inline-block;
+  height: 16px;
+  pointer-events: none;
+  width: 16px;
+}
+
+.aui--svg-symbol-component-16 {
+  height: 16px;
+  width: 16px;
+}
+
+.aui--svg-symbol-component-70 {
+  height: 70px;
+  width: 70px;
+}
+
+.aui--svg-symbol-component-200 {
+  height: 200px;
+  width: 200px;
+}
+
+.aui--svg-symbol-component-250 {
+  height: 250px;
+  width: 250px;
+}
+
+.aui--svg-symbol-component-color-disabled {
+  fill: $color-grey-400;
+}
+
+.aui--svg-symbol-component-cyan-dark {
+  fill: $color-cyan-600;
+}
+
+.aui--svg-symbol-component-gray {
+  fill: $color-grey-500;
+}
+
+.aui--svg-symbol-component-gray-darker {
+  fill: $color-grey-700;
+}
+
+.aui--svg-symbol-component-gray-light {
+  fill: $color-grey-400;
+}
+
+.aui--svg-symbol-component-green-dark {
+  fill: $color-green-600;
+}
+
+.aui--svg-symbol-component-orange-dark {
+  fill: $color-cyan-600;
+}
+
+.aui--svg-symbol-component-red {
+  fill: $color-red-500;
+}
+
+.aui--svg-symbol-component-clickable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.aui--svg-symbol-component-circle {
+  background-color: $color-grey-200;
+  border-radius: 50%;
+  display: inline-block;
+  height: 16px;
+  width: 16px;
+}
+
+.aui--svg-symbol-component-circle-inverse {
+  background-color: $color-white;
+}
+
+.aui--svg-symbol-component-circle .aui--svg-symbol-component {
+  height: 12px;
+  margin: 2px;
+  width: 12px;
+}
+
+.aui--svg-symbol-component-circle-70 {
+  height: 70px;
+  width: 70px;
+}
+
+.aui--svg-symbol-component-circle .aui--svg-symbol-component-70 {
+  height: 50px;
+  margin: 10px;
+  width: 50px;
+}
+
+.aui--svg-symbol-component-circle-50 {
+  height: 50px;
+  width: 50px;
+}
+
+.aui--svg-symbol-component-circle .aui--svg-symbol-component-50 {
+  height: 36px;
+  margin: 7px;
+  width: 36px;
+}

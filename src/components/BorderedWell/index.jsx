@@ -1,0 +1,15 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import './styles.css';
+
+const BorderedWell = ({ children }) => (
+  <div data-testid="borderedwell-wrapper" className="borderedwell-component">
+    {children}
+  </div>
+);
+
+BorderedWell.propTypes = {
+  children: PropTypes.node,
+};
+
+export default BorderedWell;
