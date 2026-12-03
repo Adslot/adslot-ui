@@ -6,6 +6,7 @@ import Stepper from './index';
 const meta = {
   title: 'Pending Review/Stepper',
   component: Stepper,
+  tags: ['autodocs'],
   argTypes: {
     children: { control: false },
   },
