@@ -131,6 +131,19 @@ it('should skip a conditional null child without breaking the numbering', () => 
   expect(_.map(screen.getAllByClass('aui--step-item'), 'textContent')).toEqual(['1', '2']);
 });
 
+it('should skip text children without breaking the numbering', () => {
+  render(
+    <Stepper>
+      <Stepper.Step id="overview" />
+      text
+      <Stepper.Step id="measure" />
+    </Stepper>
+  );
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(_.map(screen.getAllByClass('aui--step-item'), 'textContent')).toEqual(['1', '2']);
+});
+
 it('should number steps by position even when a step is given a stepIndex prop', () => {
   render(
     <Stepper>
