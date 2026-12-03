@@ -24,11 +24,14 @@ const CheckboxGroupProvider = ({
   const disabledValues = parentCtx.disabledValues || localDisabledValues;
 
   const registerLocalDisabledValue = React.useCallback((disabledValue) => {
-    setLocalDisabledValues((prev) => (_.includes(prev, disabledValue) ? prev : [...prev, disabledValue]));
+    setLocalDisabledValues((prev) => [...prev, disabledValue]);
   }, []);
 
   const unregisterLocalDisabledValue = React.useCallback((disabledValue) => {
-    setLocalDisabledValues((prev) => _.without(prev, disabledValue));
+    setLocalDisabledValues((prev) => {
+      const index = _.indexOf(prev, disabledValue);
+      return _.filter(prev, (_item, itemIndex) => itemIndex !== index);
+    });
   }, []);
 
   const registerDisabledValue = parentCtx.registerDisabledValue || registerLocalDisabledValue;

@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, screen, within, user } from 'testing';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { act, render, screen, within, user } from 'testing';
 import CheckboxGroup from '.';
 import invariant from '../../invariant';
 
@@ -603,7 +605,7 @@ it('should update checkbox group all state when items are disabled and re-enable
 
   await user.click(screen.getByTestId('toggle-disabled'));
   expect(checkbox).toBeDisabled();
-  expect(checkbox).not.toBeChecked();
+  expect(checkbox).toBeChecked();
 
   await user.click(screen.getByTestId('toggle-disabled'));
   expect(checkbox).toBeEnabled();
@@ -677,4 +679,99 @@ it('should check and uncheck all items when none are disabled', async () => {
   expect(items[1]).not.toBeChecked();
   expect(items[2]).not.toBeChecked();
   expect(items[3]).not.toBeChecked();
+});
+
+it('should keep checkbox group all disabled when it is disabled by the consumer', async () => {
+  const onChange = jest.fn();
+  render(
+    <CheckboxGroup name="movies" value={[]} onChange={onChange}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} disabled />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" />
+      <CheckboxGroup.Item label="Predator" value="predator" />
+    </CheckboxGroup>
+  );
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  expect(checkbox).toBeDisabled();
+
+  await user.click(checkbox);
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it('should show checkbox group all as checked when every value is disabled and selected', () => {
+  render(
+    <CheckboxGroup name="movies" value={['terminator', 'predator']} onChange={jest.fn()}>
+      <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} />
+      <CheckboxGroup.Item label="The Terminator" value="terminator" disabled />
+      <CheckboxGroup.Item label="Predator" value="predator" disabled />
+    </CheckboxGroup>
+  );
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  expect(checkbox).toBeDisabled();
+  expect(checkbox).toBeChecked();
+});
+
+it('should disable an unchecked checkbox group all that has no values', async () => {
+  const onChange = jest.fn();
+  render(
+    <CheckboxGroup name="movies" value={[]} onChange={onChange}>
+      <CheckboxGroup.All label="All" dts="target" values={[]} />
+    </CheckboxGroup>
+  );
+  const checkbox = within(screen.getByDts('target')).getByTestId('checkbox-input');
+  expect(checkbox).toBeDisabled();
+  expect(checkbox).not.toBeChecked();
+  expect(screen.getByDts('target')).not.toBePartiallyChecked();
+});
+
+it.each([
+  ['a disabled item', true],
+  ['an enabled item', false],
+])('should keep a value disabled when %s with the same value unmounts', async (_label, duplicateDisabled) => {
+  const onChange = jest.fn();
+  const Component = () => {
+    const [showDuplicate, setShowDuplicate] = React.useState(true);
+    return (
+      <div>
+        <button data-testid="hide-duplicate" onClick={() => setShowDuplicate(false)}>
+          Hide duplicate
+        </button>
+        <CheckboxGroup name="movies" value={[]} onChange={onChange}>
+          <CheckboxGroup.All label="All" dts="target" values={['terminator', 'predator']} />
+          <CheckboxGroup.Item label="The Terminator" value="terminator" disabled />
+          {showDuplicate && (
+            <CheckboxGroup.Item label="Terminator again" value="terminator" disabled={duplicateDisabled} />
+          )}
+          <CheckboxGroup.Item label="Predator" value="predator" />
+        </CheckboxGroup>
+      </div>
+    );
+  };
+  render(<Component />);
+
+  await user.click(screen.getByTestId('hide-duplicate'));
+  await user.click(within(screen.getByDts('target')).getByTestId('checkbox-input'));
+
+  expect(onChange).toHaveBeenCalledWith(['predator'], 'movies');
+});
+
+it('should disable checkbox group all in the same commit that mounts its disabled items', () => {
+  const container = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(container);
+  let isDisabledAfterCommit;
+
+  act(() => {
+    flushSync(() =>
+      root.render(
+        <CheckboxGroup name="movies" value={[]} onChange={jest.fn()}>
+          <CheckboxGroup.All label="All" dts="target" values={['terminator']} />
+          <CheckboxGroup.Item label="The Terminator" value="terminator" disabled />
+        </CheckboxGroup>
+      )
+    );
+    isDisabledAfterCommit = within(container).getAllByTestId('checkbox-input')[0].disabled;
+  });
+
+  expect(isDisabledAfterCommit).toBe(true);
+  act(() => root.unmount());
+  container.remove();
 });

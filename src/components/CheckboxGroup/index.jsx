@@ -18,13 +18,10 @@ const CheckboxGroupItem = ({ value, disabled, ...rest }) => {
 
   const { onItemChange, getIsItemChecked, name, variant, registerDisabledValue, unregisterDisabledValue } = groupCtx;
 
-  React.useEffect(() => {
-    if (disabled) {
-      registerDisabledValue(value);
-    }
-    return () => {
-      unregisterDisabledValue(value);
-    };
+  React.useLayoutEffect(() => {
+    if (!disabled) return undefined;
+    registerDisabledValue(value);
+    return () => unregisterDisabledValue(value);
   }, [disabled, registerDisabledValue, unregisterDisabledValue, value]);
 
   return (
@@ -42,12 +39,13 @@ const CheckboxGroupItem = ({ value, disabled, ...rest }) => {
 
 CheckboxGroupItem.propTypes = { ...shareCheckboxPropTypes };
 
-const CheckboxGroupAll = ({ className, label = 'All', values, ...rest }) => {
+const CheckboxGroupAll = ({ className, label = 'All', values, disabled, ...rest }) => {
   const groupCtx = useCheckboxGroup();
   invariant(!_.isEmpty(groupCtx), 'CheckboxGroup.All: must be used as children of CheckboxGroup');
 
   const { onAllChange, getIsAllChecked, name, variant, disabledValues } = groupCtx;
-  const enabledValues = _.filter(values, (value) => !_.includes(disabledValues, value));
+  const enabledValues = _.difference(values, disabledValues);
+  const isEveryValueDisabled = _.isEmpty(enabledValues);
 
   return (
     <Checkbox
@@ -55,10 +53,10 @@ const CheckboxGroupAll = ({ className, label = 'All', values, ...rest }) => {
       className={classnames(className, 'is-all')}
       name={name}
       label={label}
-      checked={getIsAllChecked(enabledValues)}
+      checked={getIsAllChecked(isEveryValueDisabled ? values : enabledValues)}
       onChange={onAllChange(enabledValues)}
       variant={variant}
-      disabled={_.isEmpty(enabledValues)}
+      disabled={disabled || isEveryValueDisabled}
     />
   );
 };
@@ -70,6 +68,10 @@ CheckboxGroupAll.propTypes = {
    * a array of values that the All option represent
    */
   values: PropTypes.array.isRequired,
+  /**
+   * disables the All option even when some of its values are enabled
+   */
+  disabled: PropTypes.bool,
 };
 
 const CheckboxGroup = ({
