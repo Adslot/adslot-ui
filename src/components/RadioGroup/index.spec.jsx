@@ -99,6 +99,21 @@ it('should trigger `props.onChange` when the radio button is focussed and arrow 
   expect(props.onChange).toHaveBeenCalledTimes(1);
 });
 
+it('should keep the group tabbable when the checked radio is disabled', async () => {
+  render(
+    <RadioGroup {...props} value="b">
+      <Radio disabled label="A" value="a" dts="test-a" />
+      <Radio disabled label="B" value="b" dts="test-b" />
+      <Radio disabled label="C" value="c" dts="test-c" />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  expect(screen.getByDts('test-b')).toHaveFocus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+
 it('should loop through radio items when focussed', async () => {
   render(
     <RadioGroup orientation="horizontal" {...props} value="swimming">

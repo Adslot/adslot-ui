@@ -58,6 +58,26 @@ it('should not trigger `props.onChange` via keyboard when disabled', async () =>
   expect(props.onChange).not.toHaveBeenCalled();
 });
 
+it('should call a consumer `onKeyDown` but not `onChange` when disabled', async () => {
+  const onKeyDown = jest.fn();
+  render(<Radio {...props} disabled onKeyDown={onKeyDown} />);
+
+  screen.getByTestId('radio-wrapper').focus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).not.toHaveBeenCalled();
+  expect(onKeyDown).toHaveBeenCalledTimes(1);
+});
+
+it('should call a consumer `onKeyDown` and `onChange` when enabled', async () => {
+  const onKeyDown = jest.fn();
+  render(<Radio {...props} onKeyDown={onKeyDown} />);
+
+  screen.getByTestId('radio-wrapper').focus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).toHaveBeenCalledTimes(1);
+  expect(onKeyDown).toHaveBeenCalledTimes(1);
+});
+
 it('should not be tabbable when disabled', () => {
   render(<Radio {...props} disabled />);
   expect(screen.getByTestId('radio-wrapper')).toHaveAttribute('tabindex', '-1');
