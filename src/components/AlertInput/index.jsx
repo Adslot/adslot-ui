@@ -106,7 +106,7 @@ class AlertInput extends React.PureComponent {
           />
 
           {alertMessage ? (
-            <span id={this.alertMessageId} className={`${baseClass}__message`}>
+            <span id={this.alertMessageId} className="sr-only">
               {alertMessage}
             </span>
           ) : null}
