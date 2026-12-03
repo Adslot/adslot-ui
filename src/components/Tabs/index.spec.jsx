@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import Tabs from '.';
@@ -179,6 +180,77 @@ it('should skip disabled tabs when moving focus with arrow keys', async () => {
   await user.keyboard('[Enter]');
   expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
   expect(screen.getAllByTestId('tablist-item')[1]).not.toHaveClass('active');
+});
+
+it('should make the first tab reachable with the keyboard when no tab is active', async () => {
+  render(
+    <Tabs id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  const [firstTab, secondTab] = screen.getAllByTestId('tablist-a-tag');
+  expect(firstTab).toHaveAttribute('tabindex', '0');
+  expect(secondTab).toHaveAttribute('tabindex', '-1');
+
+  await user.tab();
+  expect(firstTab).toHaveFocus();
+});
+
+it('should give the first non-disabled tab the tab stop when no tab is active', () => {
+  render(
+    <Tabs id="test">
+      <Tab eventKey="first" title="First" disabled>
+        Tab1
+      </Tab>
+      <Tab eventKey="second" title="Second">
+        Tab2
+      </Tab>
+      <Tab eventKey="last" title="Third">
+        Tab3
+      </Tab>
+    </Tabs>
+  );
+
+  const tabs = screen.getAllByTestId('tablist-a-tag');
+  expect(_.map(tabs, (tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+});
+
+it('should make the first tab reachable when the activeKey matches no tab', async () => {
+  render(
+    <Tabs id="test" activeKey="missing" onSelect={jest.fn()}>
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  await user.tab();
+  expect(screen.getAllByTestId('tablist-a-tag')[0]).toHaveFocus();
+});
+
+it('should keep only the active tab as the tab stop when a tab is active', () => {
+  render(
+    <Tabs defaultActiveKey="last" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  const tabs = screen.getAllByTestId('tablist-a-tag');
+  expect(_.map(tabs, (tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0']);
 });
 
 it('should not crash when child returns null', () => {

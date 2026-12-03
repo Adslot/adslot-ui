@@ -44,6 +44,10 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     });
   });
 
+  const tabList = _.filter(React.Children.toArray(tabs), React.isValidElement);
+  const firstEnabledTab = _.find(tabList, (tab) => !tab.props.disabled);
+  const fallbackFocusKey = _.some(tabList, 'props.show') ? undefined : _.get(firstEnabledTab, 'props.eventKey');
+
   return (
     <div data-testid="tablist-wrapper" id={id}>
       <ul role="tablist" className="nav nav-tabs" ref={tabListRef}>
@@ -58,7 +62,7 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
               data-testid="tablist-a-tag"
               id={`${id}-tab-${tab.props.eventKey}`}
               role="tab"
-              tabIndex={tab.props.show ? 0 : -1}
+              tabIndex={tab.props.show || tab.props.eventKey === fallbackFocusKey ? 0 : -1}
               aria-selected={tab.props.show}
               aria-controls={`${id}-panel-${tab.props.eventKey}`}
               aria-disabled={tab.props.disabled || undefined}
