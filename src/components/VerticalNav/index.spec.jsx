@@ -105,6 +105,20 @@ it('should render menu items as keyboard-operable buttons when onClick is given'
   expect(onMenuItemClick).toHaveBeenCalledTimes(2);
 });
 
+it('should expose each clickable menu item as a button named by its content', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  const menuLabel2 = () => <div>Tab 2</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel2 })}>Content 2</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(screen.getByRole('button', { name: 'Tab 1' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Tab 2' })).toBeInTheDocument();
+});
+
 it('should not make menu items focusable when onClick is not given', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   render(
@@ -181,10 +195,10 @@ it('should render both menu and content if active tab changes', () => {
       <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel2 })}>Content 2</VerticalNav.MenuItem>
     </VerticalNav>
   );
-  expect(screen.getAllByLabelText('render-menu')[0]).toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[1]).toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
-  expect(screen.getAllByLabelText('render-menu')[1]).not.toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[2]).not.toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
   expect(screen.getAllByLabelText('render-content')[0]).toHaveClass(
@@ -202,10 +216,10 @@ it('should render both menu and content if active tab changes', () => {
       </VerticalNav.MenuItem>
     </VerticalNav>
   );
-  expect(screen.getAllByLabelText('render-menu')[0]).not.toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[1]).not.toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
-  expect(screen.getAllByLabelText('render-menu')[1]).toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[2]).toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
   expect(screen.getAllByLabelText('render-content')[0]).not.toHaveClass(

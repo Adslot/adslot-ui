@@ -70,7 +70,6 @@ class VerticalNav extends React.Component {
       ]);
       menuList.push(
         <div
-          aria-label="render-menu"
           data-testid="vertical-nav-menu-item"
           key={`menu-item-${_.uniqueId()}`}
           className={classNames}
