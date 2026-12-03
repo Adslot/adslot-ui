@@ -2,12 +2,11 @@ import _ from 'lodash';
 import { $generateNodesFromDOM } from '@lexical/html';
 import { ListNode, ListItemNode } from '@lexical/list';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import { AutoLinkNode } from '@lexical/link';
 import { TableNode, TableCellNode, TableRowNode } from '@lexical/table';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { $createParagraphNode, $getRoot, $isElementNode, $isParagraphNode } from 'lexical';
 import { MentionNode } from './MentionNode';
-import { SafeLinkNode, linkNodeReplacement } from './SafeLinkNode';
+import { SafeLinkNode, SafeAutoLinkNode, linkNodeReplacement, autoLinkNodeReplacement } from './SafeLinkNode';
 
 const DISCRETE = { discrete: true };
 
@@ -135,7 +134,8 @@ export const buildInitialConfig = ({ value, initialValue, disabled }) => {
       QuoteNode,
       SafeLinkNode,
       linkNodeReplacement,
-      AutoLinkNode,
+      SafeAutoLinkNode,
+      autoLinkNodeReplacement,
       TableNode,
       TableCellNode,
       TableRowNode,

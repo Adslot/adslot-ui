@@ -2,11 +2,12 @@ import React from 'react';
 import _ from 'lodash';
 import { screen, render, user, waitFor, renderHook, act, fireEvent } from 'testing';
 import { $createParagraphNode, $createTextNode, $getRoot, $setSelection } from 'lexical';
-import { $createAutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
+import { $createAutoLinkNode, $isAutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import invariant from '../../invariant';
 import RichTextEditor from '.';
 import { MentionNode, $isMentionNode } from './MentionNode';
 import { onError } from './helpers';
+import { SafeAutoLinkNode } from './SafeLinkNode';
 import ToolbarButton from './ToolbarButton';
 import FileUploadAction from './FileUploadAction';
 
@@ -867,6 +868,40 @@ describe('<RichTextEditor />', () => {
       const anchor = getEditor().querySelector('a');
       expect(anchor).toHaveAttribute('href', 'https://auto.example.com');
       expect(anchor).toHaveTextContent('https://auto.example.com');
+    });
+
+    it('hardens auto-link target and rel', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com', { target: '_blank', rel: 'opener' });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      const anchor = queryAnchors(onChange.mock.calls.at(-1)[0])[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('drops disallowed auto-link targets', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com', { target: '_top' });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      expect(queryAnchors(onChange.mock.calls.at(-1)[0])[0]).not.toHaveAttribute('target');
+    });
+
+    it('creates auto-links as SafeAutoLinkNode', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      let probe;
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com');
+        probe = { isSafe: autoLink instanceof SafeAutoLinkNode, isAuto: $isAutoLinkNode(autoLink) };
+      });
+      expect(probe).toEqual({ isSafe: true, isAuto: true });
     });
   });
 
