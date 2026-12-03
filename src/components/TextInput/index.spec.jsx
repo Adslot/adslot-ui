@@ -14,7 +14,9 @@ const Resettable = (props) => {
   const [value, setValue] = React.useState('');
   return (
     <>
-      <button type="button" onClick={() => setValue('')}>Reset</button>
+      <button type="button" onClick={() => setValue('')}>
+        Reset
+      </button>
       <TextInput {...props} value={value} onChange={(e) => setValue(e.target.value)} />
     </>
   );
@@ -106,13 +108,15 @@ it('should show the character count for a controlled numeric value of 0', () => 
 });
 
 it('should insert the placeholder on focus when a controlled value is reset to empty', async () => {
-  render(<Resettable placeholder="data" clickToInsert />);
+  render(<Resettable placeholder="data" maxLength={30} clickToInsert />);
   await user.type(screen.getByClass('aui-input'), 'some');
-  expect(screen.getByClass('aui-input')).toHaveValue('some');
+  expect(screen.getByClass('aui-input')).toHaveValue('datasome');
 
   await user.click(screen.getByText('Reset'));
   expect(screen.getByClass('aui-input')).toHaveValue('');
+  expect(screen.getByClass('aui-count')).toHaveTextContent(30);
 
   await user.click(screen.getByClass('aui-input'));
   expect(screen.getByClass('aui-input')).toHaveValue('data');
+  expect(screen.getByClass('aui-count')).toHaveTextContent(26);
 });

@@ -85,9 +85,7 @@ it('should pass a moment to onChange when a date is entered', async () => {
 
 it('should pass a Date to onChange when a date is entered and selected is a Date', async () => {
   const onChange = jest.fn();
-  render(
-    <DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} selected={new Date(2020, 9, 11)} />
-  );
+  render(<DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} selected={new Date(2020, 9, 11)} />);
 
   const datePickerInput = screen.getByClass('test');
   await user.clear(datePickerInput);

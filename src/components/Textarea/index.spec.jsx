@@ -6,7 +6,9 @@ const Resettable = ({ value: valueProp = '', ...rest }) => {
   const [value, setValue] = React.useState(() => valueProp);
   return (
     <>
-      <button type="button" onClick={() => setValue('')}>Reset</button>
+      <button type="button" onClick={() => setValue('')}>
+        Reset
+      </button>
       <Textarea {...rest} value={value} onChange={(e) => setValue(e.target.value)} />
     </>
   );
