@@ -58,7 +58,7 @@ const CheckboxGroupAll = ({ className, label = 'All', values, ...rest }) => {
       checked={getIsAllChecked(enabledValues)}
       onChange={onAllChange(enabledValues)}
       variant={variant}
-      disabled={_.isEqual(values, disabledValues)}
+      disabled={_.isEmpty(enabledValues)}
     />
   );
 };
