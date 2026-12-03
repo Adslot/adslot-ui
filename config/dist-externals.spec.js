@@ -1,13 +1,14 @@
-import { isExternalDependency } from '../config/dist-externals';
+import { isExternalDependency } from './dist-externals';
 
 describe('isExternalDependency', () => {
-  it.each(['react', 'react-dom', 'lodash', 'moment', 'prop-types'])('externalises peer dependency %s', (id) => {
+  it.each(['react', 'react-dom', 'lodash', 'moment'])('externalises peer dependency %s', (id) => {
     expect(isExternalDependency(id)).toBe(true);
   });
 
   it.each([
     'lexical',
     '@lexical/react',
+    'prop-types',
     'react-select',
     'react-datepicker',
     'react-popper',
