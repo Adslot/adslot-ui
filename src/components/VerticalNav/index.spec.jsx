@@ -5,7 +5,7 @@ import VerticalNav from '.';
 
 const getMenuItems = () => _.tail(screen.getAllByTestId('vertical-nav-menu-item'));
 
-const getContentItems = () => document.querySelectorAll('.aui--vertical-navigation-component__content-item');
+const getContentItems = () => screen.getAllByClass('aui--vertical-navigation-component__content-item');
 
 const makeProps = (override) => ({
   collapsable: true,
