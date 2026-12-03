@@ -33,6 +33,27 @@ it('should show the popover when the trigger receives focus', async () => {
   expect(screen.getByTestId('popover-content')).toHaveTextContent('Have some coffee.');
 });
 
+it('should describe the trigger with the tooltip text', async () => {
+  render(<HelpIconPopover id="tired-help">Have some coffee.</HelpIconPopover>);
+
+  await user.tab();
+
+  expect(screen.getByTestId('help-icon-popover-trigger')).toHaveAccessibleDescription('Have some coffee.');
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Have some coffee.');
+});
+
+it('should give each popover a distinct tooltip id', () => {
+  render(
+    <>
+      <HelpIconPopover id="first-help">Have some coffee.</HelpIconPopover>
+      <HelpIconPopover id="second-help">Have some tea.</HelpIconPopover>
+    </>
+  );
+
+  const [first, second] = screen.getAllByTestId('help-icon-popover-trigger');
+  expect(first.getAttribute('aria-describedby')).not.toEqual(second.getAttribute('aria-describedby'));
+});
+
 it('should allow custom placement positions', async () => {
   render(
     <HelpIconPopover id="tired-help" placement="bottom">
