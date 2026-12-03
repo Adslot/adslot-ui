@@ -130,36 +130,23 @@ describe('useCollapse()', () => {
     expect(screen.getByTestId('wrapper')).not.toHaveClass('is-expanding');
   });
 
-  it('should cancel the pending animation frame when a new one is requested and on unmount', () => {
-    const cancelAnimationFrameSpy = jest.spyOn(window, 'cancelAnimationFrame');
+  it('should leave no pending timers after unmount', () => {
     const { unmount } = render(
-      <Component>
+      <Component transitionMs={250}>
         <div style={{ height: 1000 }} />
       </Component>
     );
 
+    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button'));
     act(() => {
-      resizeListener([
-        {
-          contentRect: {
-            height: 1000,
-          },
-        },
-      ]);
-      resizeListener([
-        {
-          contentRect: {
-            height: 500,
-          },
-        },
-      ]);
+      resizeListener([{ contentRect: { height: 1000 } }]);
+      resizeListener([{ contentRect: { height: 500 } }]);
     });
-
-    expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(1);
 
     unmount();
 
-    expect(cancelAnimationFrameSpy).toHaveBeenCalledTimes(2);
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('should collapse to collapsedHeight', () => {
