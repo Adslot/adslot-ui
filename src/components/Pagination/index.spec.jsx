@@ -1,234 +1,291 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, user } from 'testing';
 import Pagination from '.';
 
-afterEach(cleanup);
+const getWindow = () => _.map(screen.getByTestId('pagination-wrapper').children, (child) => child.textContent);
+const getPageButton = (page) => screen.getByRole('button', { name: `Go to page ${page}` });
+const getPrevButton = () => screen.getByRole('button', { name: 'Previous Page' });
+const getNextButton = () => screen.getByRole('button', { name: 'Next Page' });
 
-describe('<Pagination />', () => {
-  it('should render with default props', () => {
-    const props = {
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { getByTestId, queryByTestId, queryAllByTestId } = render(<Pagination {...props} />);
+it('should render with default props', () => {
+  render(<Pagination pageCount={10} onSelect={jest.fn()} />);
 
-    expect(getByTestId('pagination-wrapper')).toHaveClass('aui--pagination');
+  expect(screen.getByTestId('pagination-wrapper')).toHaveClass('aui--pagination');
+  expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
 
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(8);
-    expect(queryAllByTestId('button-wrapper')[1]).toHaveClass('active');
-    expect(queryAllByTestId('button-wrapper')[1]).toHaveTextContent('1');
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(8);
+  expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '...', '10', '']);
 
-    expect(queryAllByTestId('button-wrapper')[2]).toHaveTextContent('2');
-    expect(queryAllByTestId('button-wrapper')[3]).toHaveTextContent('3');
-    expect(queryAllByTestId('button-wrapper')[6]).toHaveTextContent('10');
-    expect(queryAllByTestId('button-wrapper')[7]).toHaveClass('aui--pagination-sides');
+  expect(getPageButton(1)).toHaveClass('active');
+  expect(getPageButton(1)).toHaveAttribute('aria-current', 'page');
 
-    expect(queryByTestId('pagination-ellipsis')).toBeInTheDocument();
+  const separators = screen.getAllByTestId('pagination-ellipsis');
+  expect(separators).toHaveLength(1);
+  expect(separators[0]).toHaveAttribute('aria-hidden', 'true');
+  expect(separators[0]).toHaveTextContent('...');
+
+  expect(getPrevButton()).toHaveClass('aui--pagination-hidden');
+  expect(getNextButton()).not.toHaveClass('aui--pagination-hidden');
+});
+
+it('should show the active page as specified', () => {
+  render(<Pagination activePage={2} pageCount={10} onSelect={jest.fn()} />);
+
+  expect(getPageButton(2)).toHaveClass('active');
+  expect(getPageButton(2)).toHaveAttribute('aria-current', 'page');
+  expect(getPageButton(1)).not.toHaveClass('active');
+  expect(getPageButton(1)).not.toHaveAttribute('aria-current');
+});
+
+it('should not show prev/next buttons as specified', () => {
+  render(<Pagination prev={false} next={false} activePage={2} pageCount={10} onSelect={jest.fn()} />);
+
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(6);
+  expect(screen.queryByRole('button', { name: 'Previous Page' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Next Page' })).not.toBeInTheDocument();
+  _.forEach(screen.getAllByTestId('button-wrapper'), (button) =>
+    expect(button).not.toHaveClass('aui--pagination-sides')
+  );
+});
+
+it('should trigger select events when clicking pages', async () => {
+  const onSelect = jest.fn();
+  render(<Pagination activePage={1} pageCount={10} onSelect={onSelect} />);
+
+  await user.click(getPageButton(1));
+  expect(onSelect).toHaveBeenLastCalledWith(1);
+
+  await user.click(getPageButton(2));
+  expect(onSelect).toHaveBeenLastCalledWith(2);
+
+  await user.click(getPageButton(3));
+  expect(onSelect).toHaveBeenLastCalledWith(3);
+
+  await user.click(getPageButton(10));
+  expect(onSelect).toHaveBeenLastCalledWith(10);
+
+  expect(onSelect).toHaveBeenCalledTimes(4);
+});
+
+it('should trigger select events on every item when both separators show', async () => {
+  const onSelect = jest.fn();
+  render(<Pagination activePage={4} pageCount={10} onSelect={onSelect} />);
+
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(7);
+  expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(2);
+
+  await user.click(getPrevButton());
+  expect(onSelect).toHaveBeenLastCalledWith(3);
+
+  await user.click(getPageButton(1));
+  expect(onSelect).toHaveBeenLastCalledWith(1);
+
+  await user.click(getPageButton(3));
+  expect(onSelect).toHaveBeenLastCalledWith(3);
+
+  await user.click(getPageButton(4));
+  expect(onSelect).toHaveBeenLastCalledWith(4);
+
+  await user.click(getPageButton(5));
+  expect(onSelect).toHaveBeenLastCalledWith(5);
+
+  await user.click(getPageButton(10));
+  expect(onSelect).toHaveBeenLastCalledWith(10);
+
+  await user.click(getNextButton());
+  expect(onSelect).toHaveBeenLastCalledWith(5);
+
+  expect(onSelect).toHaveBeenCalledTimes(7);
+});
+
+it('should show all pages and trigger select events when pageCount is 4', async () => {
+  const onSelect = jest.fn();
+  render(<Pagination activePage={4} pageCount={4} onSelect={onSelect} />);
+
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(6);
+  expect(screen.queryByTestId('pagination-ellipsis')).not.toBeInTheDocument();
+  expect(getNextButton()).toHaveClass('aui--pagination-hidden');
+
+  await user.click(getPrevButton());
+  expect(onSelect).toHaveBeenLastCalledWith(3);
+
+  await user.click(getPageButton(1));
+  expect(onSelect).toHaveBeenLastCalledWith(1);
+
+  await user.click(getPageButton(2));
+  expect(onSelect).toHaveBeenLastCalledWith(2);
+
+  await user.click(getPageButton(3));
+  expect(onSelect).toHaveBeenLastCalledWith(3);
+
+  await user.click(getPageButton(4));
+  expect(onSelect).toHaveBeenLastCalledWith(4);
+
+  expect(onSelect).toHaveBeenCalledTimes(5);
+});
+
+it('should show all pages when pageCount is 5 and update on rerender', async () => {
+  const onSelect = jest.fn();
+  const view = render(<Pagination activePage={1} pageCount={5} onSelect={onSelect} />);
+
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(7);
+  expect(screen.queryByTestId('pagination-ellipsis')).not.toBeInTheDocument();
+
+  await user.click(getNextButton());
+  expect(onSelect).toHaveBeenLastCalledWith(2);
+
+  view.rerender(<Pagination activePage={5} pageCount={5} onSelect={onSelect} />);
+  expect(getNextButton()).toHaveClass('aui--pagination-hidden');
+
+  await user.click(getPrevButton());
+  expect(onSelect).toHaveBeenLastCalledWith(4);
+
+  await user.click(getPageButton(5));
+  expect(onSelect).toHaveBeenLastCalledWith(5);
+
+  expect(onSelect).toHaveBeenCalledTimes(3);
+});
+
+it('should trigger select events when clicking prev and next', async () => {
+  const onSelect = jest.fn();
+  render(<Pagination activePage={5} pageCount={10} onSelect={onSelect} />);
+
+  await user.click(getPrevButton());
+  expect(onSelect).toHaveBeenLastCalledWith(4);
+
+  await user.click(getNextButton());
+  expect(onSelect).toHaveBeenLastCalledWith(6);
+
+  expect(onSelect).toHaveBeenCalledTimes(2);
+});
+
+it('should not call onSelect beyond the page boundaries', async () => {
+  const onSelect = jest.fn();
+  const view = render(<Pagination activePage={1} pageCount={10} onSelect={onSelect} />);
+
+  expect(getPrevButton()).toHaveClass('aui--pagination-hidden');
+  await user.click(getPrevButton());
+  expect(onSelect).not.toHaveBeenCalled();
+
+  view.rerender(<Pagination activePage={10} pageCount={10} onSelect={onSelect} />);
+  expect(getNextButton()).toHaveClass('aui--pagination-hidden');
+  await user.click(getNextButton());
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
+it('should clamp an out-of-range activePage into the page range', () => {
+  const view = render(<Pagination activePage={99} pageCount={10} onSelect={jest.fn()} />);
+
+  expect(getWindow()).toEqual(['', '1', '...', '6', '7', '8', '9', '10', '']);
+  expect(getPageButton(10)).toHaveAttribute('aria-current', 'page');
+
+  view.rerender(<Pagination activePage={-5} pageCount={10} onSelect={jest.fn()} />);
+  expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '...', '10', '']);
+  expect(getPageButton(1)).toHaveAttribute('aria-current', 'page');
+});
+
+it('should render a custom separator node', () => {
+  render(
+    <Pagination
+      activePage={4}
+      pageCount={10}
+      separator={<span data-testid="custom-separator">~</span>}
+      onSelect={jest.fn()}
+    />
+  );
+
+  expect(getWindow()).toEqual(['', '1', '~', '3', '4', '5', '~', '10', '']);
+  expect(screen.getAllByTestId('custom-separator')).toHaveLength(2);
+  _.forEach(screen.getAllByTestId('pagination-ellipsis'), (separator) =>
+    expect(separator).toHaveAttribute('aria-hidden', 'true')
+  );
+});
+
+it('should render page 2 as a page button when the separator is the number 2', async () => {
+  const onSelect = jest.fn();
+  render(<Pagination activePage={1} pageCount={10} separator={2} onSelect={onSelect} />);
+
+  expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '2', '10', '']);
+  expect(screen.getAllByTestId('button-wrapper')).toHaveLength(8);
+  expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
+
+  await user.click(getPageButton(2));
+  expect(onSelect).toHaveBeenCalledWith(2);
+});
+
+it('should set aria-current only on the active page', () => {
+  render(<Pagination activePage={3} pageCount={10} onSelect={jest.fn()} />);
+
+  expect(getPageButton(3)).toHaveAttribute('aria-current', 'page');
+  expect(getPageButton(1)).not.toHaveAttribute('aria-current');
+  expect(getPageButton(4)).not.toHaveAttribute('aria-current');
+});
+
+it('should keep focus on the page button when the window shifts', async () => {
+  const onSelect = jest.fn();
+  const view = render(<Pagination activePage={4} pageCount={10} onSelect={onSelect} />);
+
+  await user.click(getPageButton(5));
+  expect(onSelect).toHaveBeenCalledWith(5);
+  expect(getPageButton(5)).toHaveFocus();
+
+  view.rerender(<Pagination activePage={5} pageCount={10} onSelect={onSelect} />);
+
+  expect(getPageButton(5)).toHaveFocus();
+  expect(getPageButton(5)).toHaveAttribute('aria-current', 'page');
+});
+
+describe('page windows', () => {
+  it('should show only the end separator when the active page is near the start', () => {
+    render(<Pagination activePage={1} pageCount={10} onSelect={jest.fn()} />);
+
+    expect(getWindow()).toEqual(['', '1', '2', '3', '4', '5', '...', '10', '']);
+    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
   });
 
-  it('should show active pagination button as specified', () => {
-    const props = {
-      activePage: 2,
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { getByTestId, queryAllByTestId } = render(<Pagination {...props} />);
+  it('should show only the start separator when the active page is near the end', () => {
+    render(<Pagination activePage={10} pageCount={10} onSelect={jest.fn()} />);
 
-    expect(getByTestId('pagination-wrapper')).toHaveClass('aui--pagination');
-
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(8);
-    expect(queryAllByTestId('button-wrapper')[0]).toHaveClass('aui--pagination-sides');
-    expect(queryAllByTestId('button-wrapper')[1]).toHaveTextContent('1');
-    expect(queryAllByTestId('button-wrapper')[1]).not.toHaveClass('active');
-
-    expect(queryAllByTestId('button-wrapper')[2]).toHaveTextContent('2');
-    expect(queryAllByTestId('button-wrapper')[2]).toHaveClass('active');
-
-    expect(queryAllByTestId('button-wrapper')[7]).toHaveClass('aui--pagination-sides');
+    expect(getWindow()).toEqual(['', '1', '...', '6', '7', '8', '9', '10', '']);
+    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(1);
   });
 
-  it('should not show prev/next button as specified', () => {
-    const props = {
-      prev: false,
-      next: false,
-      activePage: 2,
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { getByTestId, queryAllByTestId } = render(<Pagination {...props} />);
+  it('should show both separators when the active page is in the middle', () => {
+    render(<Pagination activePage={4} pageCount={10} onSelect={jest.fn()} />);
 
-    expect(getByTestId('pagination-wrapper')).toHaveClass('aui--pagination');
-
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(6);
-    const buttons = queryAllByTestId('button-wrapper');
-
-    _.forEach(buttons, (button) => expect(button).not.toHaveClass('aui--pagination-sides'));
+    expect(getWindow()).toEqual(['', '1', '...', '3', '4', '5', '...', '10', '']);
+    expect(screen.getAllByTestId('pagination-ellipsis')).toHaveLength(2);
   });
 
-  it('should trigger selecting events of buttons when active page is 1', () => {
-    const props = {
-      activePage: 1,
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { getByTestId, queryAllByTestId } = render(<Pagination {...props} />);
+  it('should render no sibling pages when siblingCount is 0', () => {
+    render(<Pagination activePage={5} pageCount={10} siblingCount={0} onSelect={jest.fn()} />);
 
-    expect(getByTestId('pagination-wrapper')).toHaveClass('aui--pagination');
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(8);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[1]);
-    expect(props.onSelect).toHaveBeenCalledTimes(1);
-    expect(props.onSelect).toHaveBeenCalledWith(1);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[2]);
-    expect(props.onSelect).toHaveBeenCalledTimes(2);
-    expect(props.onSelect).toHaveBeenLastCalledWith(2);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[3]);
-    expect(props.onSelect).toHaveBeenCalledTimes(3);
-    expect(props.onSelect).toHaveBeenLastCalledWith(3);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[6]);
-    expect(props.onSelect).toHaveBeenCalledTimes(4);
-    expect(props.onSelect).toHaveBeenLastCalledWith(10);
+    expect(getWindow()).toEqual(['', '1', '...', '5', '...', '10', '']);
   });
 
-  it('should trigger selecting events of buttons when active page is 4', () => {
-    const props = {
-      activePage: 4,
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { queryAllByTestId } = render(<Pagination {...props} />);
+  it('should render two sibling pages when siblingCount is 2', () => {
+    render(<Pagination activePage={5} pageCount={10} siblingCount={2} onSelect={jest.fn()} />);
 
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(7);
-    expect(queryAllByTestId('button-wrapper')[0]).toHaveClass('aui--pagination-sides');
-    expect(queryAllByTestId('button-wrapper')[6]).toHaveClass('aui--pagination-sides');
-
-    expect(queryAllByTestId('pagination-ellipsis')).toHaveLength(2);
-
-    expect(queryAllByTestId('button-wrapper')[1]).toHaveTextContent('1');
-    expect(queryAllByTestId('button-wrapper')[2]).toHaveTextContent('3');
-    expect(queryAllByTestId('button-wrapper')[3]).toHaveTextContent('4');
-    expect(queryAllByTestId('button-wrapper')[4]).toHaveTextContent('5');
-    expect(queryAllByTestId('button-wrapper')[5]).toHaveTextContent('10');
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[4]);
-    expect(props.onSelect).toHaveBeenCalledTimes(1);
-    expect(props.onSelect).toHaveBeenLastCalledWith(5);
-    expect(queryAllByTestId('button-wrapper')[3]).toHaveClass('active');
+    expect(getWindow()).toEqual(['', '1', '...', '3', '4', '5', '6', '7', '...', '10', '']);
   });
 
-  it('should trigger selecting events of buttons when active page is 4 and pageCount is 4', () => {
-    const props = {
-      activePage: 4,
-      pageCount: 4,
-      onSelect: jest.fn(),
-    };
-    const { queryAllByTestId } = render(<Pagination {...props} />);
+  it('should render a single page when pageCount is 1', async () => {
+    const onSelect = jest.fn();
+    render(<Pagination pageCount={1} onSelect={onSelect} />);
 
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(6);
-    expect(queryAllByTestId('button-wrapper')[0]).toHaveClass('aui--pagination-sides');
+    expect(getWindow()).toEqual(['', '1', '']);
+    expect(getPrevButton()).toHaveClass('aui--pagination-hidden');
+    expect(getNextButton()).toHaveClass('aui--pagination-hidden');
 
-    fireEvent.click(queryAllByTestId('button-wrapper')[0]);
-    expect(props.onSelect).toHaveBeenCalledTimes(1);
-    expect(props.onSelect).toHaveBeenCalledWith(3);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[1]);
-    expect(props.onSelect).toHaveBeenCalledTimes(2);
-    expect(props.onSelect).toHaveBeenLastCalledWith(1);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[2]);
-    expect(props.onSelect).toHaveBeenCalledTimes(3);
-    expect(props.onSelect).toHaveBeenLastCalledWith(2);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[3]);
-    expect(props.onSelect).toHaveBeenCalledTimes(4);
-    expect(props.onSelect).toHaveBeenLastCalledWith(3);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[4]);
-    expect(props.onSelect).toHaveBeenCalledTimes(5);
-    expect(props.onSelect).toHaveBeenLastCalledWith(4);
+    await user.click(getPageButton(1));
+    expect(onSelect).toHaveBeenCalledWith(1);
   });
 
-  it('should show all item buttons and trigger selecting events of buttons when pageCount is 5', () => {
-    const props = {
-      pageCount: 5,
-      onSelect: jest.fn(),
-    };
-    const { queryAllByTestId, rerender } = render(<Pagination {...props} activePage={1} />);
+  it('should render nothing when pageCount is below 1', () => {
+    const { container } = render(<Pagination pageCount={0} onSelect={jest.fn()} />);
 
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(7);
-    expect(queryAllByTestId('button-wrapper')[6]).toHaveClass('aui--pagination-sides');
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[1]);
-    expect(props.onSelect).toHaveBeenCalledTimes(1);
-    expect(props.onSelect).toHaveBeenCalledWith(1);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[2]);
-    expect(props.onSelect).toHaveBeenCalledTimes(2);
-    expect(props.onSelect).toHaveBeenLastCalledWith(2);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[3]);
-    expect(props.onSelect).toHaveBeenCalledTimes(3);
-    expect(props.onSelect).toHaveBeenLastCalledWith(3);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[4]);
-    expect(props.onSelect).toHaveBeenCalledTimes(4);
-    expect(props.onSelect).toHaveBeenLastCalledWith(4);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[5]);
-    expect(props.onSelect).toHaveBeenCalledTimes(5);
-    expect(props.onSelect).toHaveBeenLastCalledWith(5);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[6]);
-    expect(props.onSelect).toHaveBeenCalledTimes(6);
-    expect(props.onSelect).toHaveBeenLastCalledWith(2);
-
-    rerender(<Pagination {...props} activePage={5} />);
-    expect(queryAllByTestId('button-wrapper')).toHaveLength(7);
-    expect(queryAllByTestId('button-wrapper')[0]).toHaveClass('aui--pagination-sides');
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[0]);
-    expect(props.onSelect).toHaveBeenCalledTimes(7);
-    expect(props.onSelect).toHaveBeenCalledWith(4);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[1]);
-    expect(props.onSelect).toHaveBeenCalledTimes(8);
-    expect(props.onSelect).toHaveBeenLastCalledWith(1);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[2]);
-    expect(props.onSelect).toHaveBeenCalledTimes(9);
-    expect(props.onSelect).toHaveBeenLastCalledWith(2);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[3]);
-    expect(props.onSelect).toHaveBeenCalledTimes(10);
-    expect(props.onSelect).toHaveBeenLastCalledWith(3);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[4]);
-    expect(props.onSelect).toHaveBeenCalledTimes(11);
-    expect(props.onSelect).toHaveBeenLastCalledWith(4);
-
-    fireEvent.click(queryAllByTestId('button-wrapper')[5]);
-    expect(props.onSelect).toHaveBeenCalledTimes(12);
-    expect(props.onSelect).toHaveBeenLastCalledWith(5);
-  });
-
-  it('should show right separator only when on the last page', () => {
-    const props = {
-      activePage: 10,
-      pageCount: 10,
-      onSelect: jest.fn(),
-    };
-    const { queryAllByTestId, queryByTestId } = render(<Pagination {...props} />);
-    expect(queryAllByTestId('button-wrapper')[1]).toHaveTextContent('1');
-    expect(queryAllByTestId('button-wrapper')[2]).toHaveTextContent('6');
-    expect(queryAllByTestId('button-wrapper')[3]).toHaveTextContent('7');
-    expect(queryAllByTestId('button-wrapper')[4]).toHaveTextContent('8');
-    expect(queryAllByTestId('button-wrapper')[5]).toHaveTextContent('9');
-    expect(queryAllByTestId('button-wrapper')[6]).toHaveTextContent('10');
-
-    expect(queryByTestId('pagination-ellipsis')).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByTestId('pagination-wrapper')).not.toBeInTheDocument();
   });
 });
