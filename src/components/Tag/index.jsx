@@ -9,8 +9,7 @@ export const ActionButton = ({ onAction, id, actionIcon }) => (
   <span
     data-testid="tag-action-button"
     className="action-button"
-    role="button"
-    aria-label="Remove"
+    aria-label={actionIcon ? undefined : 'Remove'}
     onClick={() => onAction(id)}
   >
     {actionIcon || (

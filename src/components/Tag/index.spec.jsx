@@ -61,7 +61,16 @@ it('should render action buttons', async () => {
 
 it('should label the action button', () => {
   render(<Tag onAction={jest.fn()}>You are it!</Tag>);
-  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  expect(screen.getByTestId('tag-action-button')).toHaveAttribute('aria-label', 'Remove');
+});
+
+it('should not force a label onto a custom action icon', () => {
+  render(
+    <Tag onAction={jest.fn()} actionIcon={<SvgSymbol href="foo" />}>
+      You are it!
+    </Tag>
+  );
+  expect(screen.getByTestId('tag-action-button')).not.toHaveAttribute('aria-label');
 });
 
 it('should render children nodes', () => {
