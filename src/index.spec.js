@@ -1,3 +1,5 @@
+import _ from 'lodash';
+
 it('should load without DOM globals', () => {
   const { Element, HTMLElement } = global;
   delete global.Element;
@@ -8,4 +10,11 @@ it('should load without DOM globals', () => {
     global.Element = Element;
     global.HTMLElement = HTMLElement;
   }
+});
+
+it('should resolve every named export', () => {
+  const lib = require('.');
+
+  expect(_.keys(lib)).not.toHaveLength(0);
+  expect(_.keys(_.pickBy(lib, _.isNil))).toEqual([]);
 });
