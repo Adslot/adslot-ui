@@ -61,14 +61,25 @@ const Search = React.forwardRef(
     };
 
     const onSearchRef = useCallbackRef(onSearch);
+    const isMountedRef = React.useRef(true);
 
     const onInputSearch = React.useMemo(
-      () => _.debounce((searchValue) => onSearchRef.current(searchValue), debounceInterval),
+      () =>
+        _.debounce((searchValue) => {
+          if (isMountedRef.current) onSearchRef.current(searchValue);
+        }, debounceInterval),
       [debounceInterval, onSearchRef]
     );
 
     React.useEffect(() => {
-      return () => onInputSearch.cancel();
+      isMountedRef.current = true;
+      return () => {
+        isMountedRef.current = false;
+      };
+    }, []);
+
+    React.useEffect(() => {
+      return () => onInputSearch.flush();
     }, [onInputSearch]);
 
     const onSearchButtonClick = (event) => {

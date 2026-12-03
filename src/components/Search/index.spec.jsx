@@ -319,4 +319,34 @@ describe('Debounce', () => {
 
     expect(onSearch).not.toHaveBeenCalled();
   });
+
+  it('should search a pending value immediately when debounceInterval changes', () => {
+    const onSearch = jest.fn();
+    const { rerender } = render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    rerender(<Search onSearch={onSearch} debounceInterval={300} />);
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('a');
+  });
+
+  it('should fire onSearch once with the last value when typing at a fixed interval', () => {
+    const onSearch = jest.fn();
+    render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'ab' } });
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('ab');
+  });
 });
