@@ -95,7 +95,7 @@ class TreePickerNode extends React.PureComponent {
             <ConditionalPopoverWrapper
               condition={!isExpandable && !_.isNil(node.unExpandableMessage)}
               wrapper={(children) => (
-                <Popover theme="dark" placement="top" trigger="hover" popoverContent={node.unExpandableMessage}>
+                <Popover theme="dark" placement="top" triggers="hover" popoverContent={node.unExpandableMessage}>
                   {children}
                 </Popover>
               )}

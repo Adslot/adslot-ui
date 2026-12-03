@@ -35,3 +35,13 @@ it('should render with popover when text length is more than max length', async 
   expect(screen.getByTestId('text-ellipsis')).toBeInTheDocument();
   expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
 });
+
+it('should open the popover on click when popoverProps sets triggers to click', async () => {
+  Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 100 });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 50 });
+
+  render(<TextEllipsis popoverProps={{ triggers: 'click' }}>this is a test</TextEllipsis>);
+  await user.click(screen.getByTestId('text-ellipsis'));
+
+  expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+});
