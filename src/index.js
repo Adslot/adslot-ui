@@ -1,4 +1,5 @@
 import './styles/bootstrap-custom.css';
+import './polyfills';
 
 import { registerLocale } from 'react-datepicker';
 
@@ -15,13 +16,15 @@ import ButtonGroup from './components/ButtonGroup';
 import Card from './components/Card';
 import Carousel from './components/Carousel';
 import Checkbox from './components/Checkbox';
-import CheckboxGroup, { useCheckboxGroup } from './components/CheckboxGroup';
+import CheckboxGroup from './components/CheckboxGroup';
+import { useCheckboxGroup } from './components/CheckboxGroup/CheckboxGroupContext';
 import ConfirmModal from './components/ConfirmModal';
 import CountBadge from './components/CountBadge';
 import DatePicker from './components/DatePicker';
 import Empty from './components/Empty';
 import FilePicker from './components/FilePicker';
 import FlexibleSpacer from './components/FlexibleSpacer';
+import FormField from './components/FormField';
 import FormGroup from './components/FormGroup';
 import Grid from './components/Grid';
 import GridCell from './components/Grid/Cell';
@@ -45,14 +48,11 @@ import Radio from './components/Radio';
 import RadioGroup from './components/RadioGroup';
 import RichTextEditor from './components/RichTextEditor';
 import Search from './components/Search';
-import SearchableCheckList from './components/SearchableCheckList';
 import Select from './components/Select';
 import Skeleton from './components/Skeleton';
-import Slicey from './components/Slicey';
 import Spinner from './components/Spinner';
 import SplitPane from './components/SplitPane';
 import Statistic from './components/Statistic';
-import StatusPill from './components/StatusPill';
 import SvgSymbol from './components/SvgSymbol';
 import Switch from './components/Switch';
 import Tab from './components/Tab';
@@ -60,6 +60,7 @@ import Tabs from './components/Tabs';
 import Tag from './components/Tag';
 import Textarea from './components/Textarea';
 import TextEllipsis from './components/TextEllipsis';
+import TextInput from './components/TextInput';
 import Tile from './components/Tile';
 import TileGrid from './components/TileGrid';
 import Toast from './components/Toast';
@@ -79,7 +80,6 @@ import TreePickerSimplePure from './components/TreePickerSimplePure';
 import TreePickerGrid from './components/TreePickerSimplePure/Grid';
 import TreePickerNav from './components/TreePickerSimplePure/Nav';
 import TreePickerNode from './components/TreePickerSimplePure/Node';
-import UserListPicker from './components/UserListPicker';
 import VerticalNav from './components/VerticalNav';
 
 export {
@@ -105,6 +105,7 @@ export {
   Empty,
   FilePicker,
   FlexibleSpacer,
+  FormField,
   FormGroup,
   Grid,
   GridCell,
@@ -124,12 +125,9 @@ export {
   RadioGroup,
   Search,
   Select,
-  SearchableCheckList,
-  Slicey,
   Spinner,
   SplitPane,
   Statistic,
-  StatusPill,
   SvgSymbol,
   Switch,
   Tab,
@@ -137,6 +135,7 @@ export {
   Tag,
   Textarea,
   TextEllipsis,
+  TextInput,
   TileGrid,
   Totals,
   TreePicker,
@@ -152,7 +151,6 @@ export {
   TreePickerNav,
   TreePickerNode,
   TreePickerSimplePure,
-  UserListPicker,
   InformationBox,
   ImageCropper,
   OverlayLoader,

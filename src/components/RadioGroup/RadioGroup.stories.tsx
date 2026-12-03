@@ -1,12 +1,12 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import RadioGroup from './index';
 import Radio from '../Radio';
 import SvgSymbol from '../SvgSymbol';
 
 const meta = {
-  title: 'Pending Review/RadioGroup',
+  title: 'Components/RadioGroup',
   component: RadioGroup,
   tags: ['autodocs'],
 } satisfies Meta<typeof RadioGroup>;
