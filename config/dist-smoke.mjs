@@ -1,7 +1,7 @@
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import _ from 'lodash';
 import React from 'react';
@@ -10,6 +10,8 @@ import { renderToString } from 'react-dom/server';
 const require = createRequire(import.meta.url);
 const cjsPath = fileURLToPath(new URL('../dist/adslot-ui.cjs', import.meta.url));
 const esmPath = fileURLToPath(new URL('../dist/adslot-ui.js', import.meta.url));
+const cssPath = fileURLToPath(new URL('../dist/adslot-ui.css', import.meta.url));
+const srcDir = fileURLToPath(new URL('../src/', import.meta.url));
 
 const expectedExports = [
   'Accordion',
@@ -135,6 +137,26 @@ describe('built entries', () => {
       _.get(modules[index], ['default', '__esModule'])
     );
     assert.deepEqual(namespaceDefaults, []);
+  });
+
+  it('bundles every dependency stylesheet the components import', () => {
+    const css = readFileSync(cssPath, 'utf8');
+    const stylesheets = _.uniq(
+      _.flatMap(globSync('**/*.{js,jsx}', { cwd: srcDir }), (file) =>
+        _.map([...readFileSync(`${srcDir}${file}`, 'utf8').matchAll(/^import\s+['"]([^'".][^'"]*\.css)['"]/gm)], 1)
+      )
+    );
+    assert.ok(_.size(stylesheets) > 0);
+    const missing = _.reject(stylesheets, (specifier) => {
+      const source = _.replace(
+        readFileSync(new URL(`../node_modules/${specifier}`, import.meta.url), 'utf8'),
+        /\/\*[\s\S]*?\*\//g,
+        ''
+      );
+      const firstClass = _.get(source.match(/\.([A-Za-z_][\w-]*)/), 1);
+      return _.includes(css, `.${firstClass}`);
+    });
+    assert.deepEqual(missing, []);
   });
 
   it('keeps React internals and the JSX runtime external in the ESM entry', () => {
