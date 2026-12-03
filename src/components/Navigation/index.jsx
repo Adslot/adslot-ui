@@ -2,7 +2,7 @@ import _ from 'lodash';
 import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
-import { expandDts } from '../../utils';
+import { expandDts, getButtonProps } from '../../utils';
 import './styles.css';
 
 const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'bottom', children, dts }) => {
@@ -29,15 +29,18 @@ export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSele
     onSelect(eventKey);
   };
 
+  const itemButtonProps = getButtonProps(!href && !disabled && _.isFunction(onSelect) ? onItemClick : undefined);
+
   return (
     <li
       data-testid="nav-item-component"
       role="presentation"
       className={classnames('aui--nav-item', { active: activeKey === eventKey, disabled }, className)}
       onClick={disabled ? _.noop : onItemClick}
+      {...itemButtonProps}
     >
       {href ? (
-        <a data-testid="nav-item-anchor" role="button" href={href}>
+        <a data-testid="nav-item-anchor" href={href}>
           {children}
         </a>
       ) : (

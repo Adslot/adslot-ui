@@ -1,13 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { classSuffixHelper } from '../../utils';
+import { classSuffixHelper, getButtonProps } from '../../utils';
 import './styles.css';
 
 const base64UrlPrefix = 'data:image/svg+xml;base64,';
 
 const SvgSymbol = (props) => {
   let isEncoded = false;
-  const { classSuffixes, href, onClick, isCircle } = props;
+  const { classSuffixes, href, onClick, isCircle, 'aria-label': ariaLabel } = props;
   const suffixOptions = { clickable: props.onClick };
   const symbolBaseClass = 'aui--svg-symbol-component';
   const circleBaseClass = 'aui--svg-symbol-component-circle';
@@ -28,11 +28,21 @@ const SvgSymbol = (props) => {
   }
 
   const symbol = isEncoded ? (
-    <div data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>
+    <div
+      data-testid="svg-symbol-wrapper"
+      className={symbolClassesList}
+      onClick={onClick}
+      {...getButtonProps(onClick, ariaLabel)}
+    >
       <img data-testid="svg-symbol-img" src={href} alt="svg-symbol" />
     </div>
   ) : (
-    <svg data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>
+    <svg
+      data-testid="svg-symbol-wrapper"
+      className={symbolClassesList}
+      onClick={onClick}
+      {...getButtonProps(onClick, ariaLabel)}
+    >
       <use data-testid="svg-symbol-use" href={href} xlinkHref={href} />
     </svg>
   );
@@ -52,6 +62,10 @@ SvgSymbol.propTypes = {
    * accept both file path and base64 encoded string
    */
   href: PropTypes.string,
+  /**
+   * accessible name of the symbol when it is clickable
+   */
+  'aria-label': PropTypes.string,
   onClick: PropTypes.func,
   isCircle: PropTypes.bool,
 };

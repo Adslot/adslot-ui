@@ -53,3 +53,45 @@ it('should trigger onClick when clicking header', async () => {
   expect(callback).toHaveBeenCalledTimes(1);
   expect(callback).toHaveBeenCalledWith('3');
 });
+
+it('should render the header as an expandable button when onClick is passed', () => {
+  render(<Panel {...panel3} />);
+
+  const header = screen.getByTestId('panel-header');
+  expect(header).toHaveAttribute('role', 'button');
+  expect(header).toHaveAttribute('tabindex', '0');
+  expect(header).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('should trigger onClick when pressing Enter or Space on the header', async () => {
+  const callback = jest.fn();
+  render(<Panel {...panel3} onClick={callback} />);
+
+  await user.tab();
+  expect(screen.getByTestId('panel-header')).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(callback).toHaveBeenCalledTimes(1);
+  expect(callback).toHaveBeenCalledWith('3');
+
+  await user.keyboard('[Space]');
+  expect(callback).toHaveBeenCalledTimes(2);
+  expect(callback).toHaveBeenCalledWith('3');
+});
+
+it('should not render the header as a button when onClick is not passed', () => {
+  render(<Panel id="4" title="Panel 4" />);
+
+  const header = screen.getByTestId('panel-header');
+  expect(header).not.toHaveAttribute('role');
+  expect(header).not.toHaveAttribute('tabindex');
+  expect(header).not.toHaveAttribute('aria-expanded');
+});
+
+it('should flip aria-expanded with isCollapsed when onClick is passed', () => {
+  const { rerender } = render(<Panel id="4" title="Panel 4" onClick={jest.fn()} isCollapsed />);
+  expect(screen.getByTestId('panel-header')).toHaveAttribute('aria-expanded', 'false');
+
+  rerender(<Panel id="4" title="Panel 4" onClick={jest.fn()} isCollapsed={false} />);
+  expect(screen.getByTestId('panel-header')).toHaveAttribute('aria-expanded', 'true');
+});

@@ -1,8 +1,8 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
 import _ from 'lodash';
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import { getButtonProps } from '../../utils';
 import './styles.css';
 
 const defaultWidth = 204; // 204px
@@ -35,6 +35,8 @@ const TileGrid = ({ title, items, onItemClick, distributed = false }) => {
       ? { maxWidth: item.maxWidth || defaultMaxWidth }
       : { width: item.width || defaultWidth };
 
+    const onLinkClick = () => onItemClick(item.id);
+
     return (
       <li data-testid="tile-grid-list-item" key={item.id} className={itemClassNames} style={itemStyle}>
         {item.imgLink ? (
@@ -45,7 +47,8 @@ const TileGrid = ({ title, items, onItemClick, distributed = false }) => {
         <a
           data-testid="tile-grid-list-item-link"
           className={`${baseClass}-item-link`}
-          onClick={() => onItemClick(item.id)}
+          onClick={onLinkClick}
+          {...getButtonProps(onLinkClick)}
         >
           {item.title}
         </a>

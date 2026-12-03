@@ -11,6 +11,7 @@ import './styles.css';
 
 const TreePickerGrid = ({
   disabled = false,
+  disableExpand = false,
   emptySvgSymbol,
   expandNode,
   groupFormatter = () => 'Default Group',
@@ -55,6 +56,7 @@ const TreePickerGrid = ({
                 key={node.id}
                 {...{
                   disabled,
+                  disableExpand,
                   expandNode,
                   includeNode,
                   itemType,
@@ -78,6 +80,7 @@ const TreePickerGrid = ({
 
 TreePickerGrid.propTypes = {
   disabled: PropTypes.bool,
+  disableExpand: PropTypes.bool,
   emptySvgSymbol: PropTypes.node,
   emptyText: PropTypes.node.isRequired,
   expandNode: PropTypes.func,

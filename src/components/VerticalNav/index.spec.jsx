@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import VerticalNav from '.';
 
 const makeProps = (override) => ({
@@ -80,6 +80,93 @@ it('should not render the collapse icon if props.collapsable is false', () => {
   expect(screen.queryByTestId('vertical-nav-menu-item-collapse-icon')).not.toBeInTheDocument();
 });
 
+it('should render menu items as keyboard-operable buttons when onClick is given', async () => {
+  const onMenuItemClick = jest.fn();
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1, onClick: onMenuItemClick })}>
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const menuItem = screen.getByTestId('vertical-nav-menu-item');
+  expect(menuItem).toHaveAttribute('role', 'button');
+  expect(menuItem).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(menuItem).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onMenuItemClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onMenuItemClick).toHaveBeenCalledTimes(2);
+});
+
+it('should expose each clickable menu item as a button named by its content', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  const menuLabel2 = () => <div>Tab 2</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel2 })}>Content 2</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(screen.getByRole('button', { name: 'Tab 1' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Tab 2' })).toBeInTheDocument();
+});
+
+it('should not make menu items focusable when onClick is not given', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ collapsable: false })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1, onClick: undefined })}>
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const menuItem = screen.getByTestId('vertical-nav-menu-item');
+  expect(menuItem).not.toHaveAttribute('role');
+  expect(menuItem).not.toHaveAttribute('tabindex');
+});
+
+it('should make the collapse item keyboard-operable when onClick is given', async () => {
+  const onCollapseClick = jest.fn();
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ onClick: onCollapseClick })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  const collapseItem = screen.getAllByTestId('vertical-nav-menu-item')[0];
+  expect(collapseItem).toHaveAttribute('role', 'button');
+  expect(collapseItem).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(collapseItem).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onCollapseClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onCollapseClick).toHaveBeenCalledTimes(2);
+});
+
+it('should name the collapse toggle', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ onClick: jest.fn() })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  expect(screen.getByRole('button', { name: 'Toggle menu' })).toBeInTheDocument();
+});
+
 it('should only update menu if props.isCollapsed is changed', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   const menuLabel2 = () => <div>Tab 2</div>;
@@ -118,10 +205,10 @@ it('should render both menu and content if active tab changes', () => {
       <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel2 })}>Content 2</VerticalNav.MenuItem>
     </VerticalNav>
   );
-  expect(screen.getAllByLabelText('render-menu')[0]).toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[1]).toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
-  expect(screen.getAllByLabelText('render-menu')[1]).not.toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[2]).not.toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
   expect(screen.getAllByLabelText('render-content')[0]).toHaveClass(
@@ -139,10 +226,10 @@ it('should render both menu and content if active tab changes', () => {
       </VerticalNav.MenuItem>
     </VerticalNav>
   );
-  expect(screen.getAllByLabelText('render-menu')[0]).not.toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[1]).not.toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
-  expect(screen.getAllByLabelText('render-menu')[1]).toHaveClass(
+  expect(screen.getAllByTestId('vertical-nav-menu-item')[2]).toHaveClass(
     'aui--vertical-navigation-component__menu-item-is-active'
   );
   expect(screen.getAllByLabelText('render-content')[0]).not.toHaveClass(

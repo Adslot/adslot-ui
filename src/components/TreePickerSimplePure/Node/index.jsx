@@ -45,6 +45,7 @@ class TreePickerNode extends React.PureComponent {
   render() {
     const {
       disabled,
+      disableExpand,
       itemType,
       node,
       expandNode,
@@ -63,7 +64,8 @@ class TreePickerNode extends React.PureComponent {
       </span>
     ) : null;
 
-    const labelCellProps = isExpandable && !this.state.isLoading ? { onClick: this.setLoadingAndExpandNode } : {};
+    const labelCellProps =
+      isExpandable && !disableExpand && !this.state.isLoading ? { onClick: this.setLoadingAndExpandNode } : {};
 
     const classNames = classnames(baseClass, {
       'child-node': isChildNode,
@@ -123,7 +125,11 @@ class TreePickerNode extends React.PureComponent {
           </GridCell>
 
           {isExpandable ? (
-            <TreePickerNodeExpander isLoading={this.state.isLoading} onClick={this.setLoadingAndExpandNode} />
+            <TreePickerNodeExpander
+              disabled={disableExpand}
+              isLoading={this.state.isLoading}
+              onClick={this.setLoadingAndExpandNode}
+            />
           ) : null}
 
           {_.isNumber(node.value) ? <GridCell dts="value">{valueFormatter(node.value)}</GridCell> : null}
@@ -152,6 +158,7 @@ class TreePickerNode extends React.PureComponent {
 
 TreePickerNode.propTypes = {
   disabled: PropTypes.bool,
+  disableExpand: PropTypes.bool,
   expandNode: PropTypes.func,
   includeNode: PropTypes.func,
   itemType: PropTypes.string.isRequired,
@@ -166,6 +173,7 @@ TreePickerNode.propTypes = {
 
 TreePickerNode.defaultProps = {
   disabled: false,
+  disableExpand: false,
   includeNode: (node) => {
     console.error(`AdslotUi TreePickerNode needs an includeNode handler for ${node.id}`);
   },
