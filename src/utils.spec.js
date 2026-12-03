@@ -3,8 +3,8 @@ import { render, screen, user } from 'testing';
 import { getButtonProps } from './utils';
 
 describe('getButtonProps()', () => {
-  const Component = ({ onClick, children }) => (
-    <div data-testid="target" {...getButtonProps(onClick)}>
+  const Component = ({ onClick, ariaLabel, children }) => (
+    <div data-testid="target" {...getButtonProps(onClick, ariaLabel)}>
       {children}
     </div>
   );
@@ -19,6 +19,15 @@ describe('getButtonProps()', () => {
     render(<Component onClick={jest.fn()} />);
     expect(screen.getByTestId('target')).toHaveAttribute('role', 'button');
     expect(screen.getByTestId('target')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('should return the label with the button props when onClick is a function', () => {
+    render(<Component onClick={jest.fn()} ariaLabel="Do it" />);
+    expect(screen.getByRole('button', { name: 'Do it' })).toBe(screen.getByTestId('target'));
+  });
+
+  it('should return no props at all, including the label, when onClick is not a function', () => {
+    expect(getButtonProps(undefined, 'Do it')).toEqual({});
   });
 
   it('should call onClick when pressing Enter or Space', async () => {

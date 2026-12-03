@@ -14,6 +14,11 @@ it('should render with default isLoading false', async () => {
   expect(onClickMock).toHaveBeenCalledTimes(1);
 });
 
+it('should expose the expander as a button named Expand', () => {
+  render(<TreePickerNodeExpander onClick={jest.fn()} />);
+  expect(screen.getByRole('button', { name: 'Expand' })).toBeInTheDocument();
+});
+
 it('should render with isLoading true', async () => {
   const onClickMock = jest.fn();
   render(<TreePickerNodeExpander onClick={onClickMock} isLoading />);

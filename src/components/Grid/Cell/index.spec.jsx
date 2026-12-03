@@ -66,6 +66,18 @@ it('should not render as a button when onClick is not passed', () => {
   expect(wrapper).not.toHaveAttribute('tabindex');
 });
 
+it('should name the button with aria-label when onClick is passed', () => {
+  render(<GridCell onClick={jest.fn()} aria-label="Expand" />);
+  expect(screen.getByRole('button', { name: 'Expand' })).toBeInTheDocument();
+});
+
+it('should not render aria-label or role when onClick is not passed', () => {
+  render(<GridCell aria-label="Expand" />);
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).not.toHaveAttribute('aria-label');
+  expect(wrapper).not.toHaveAttribute('role');
+});
+
 it('should ignore key events from child elements', async () => {
   const onClick = jest.fn();
   render(

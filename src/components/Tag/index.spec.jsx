@@ -99,3 +99,26 @@ it('should render a actionable tag without svg', () => {
   expect(screen.getByTestId('tag-action-button')).toBeInTheDocument();
   expect(screen.getByTestId('tag-action-icon')).toHaveClass('action-icon');
 });
+
+it('should name the default action button Remove', () => {
+  render(<Tag onAction={jest.fn()}>You are it!</Tag>);
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+});
+
+it('should name a custom action icon button with actionLabel', () => {
+  render(
+    <Tag onAction={jest.fn()} actionIcon={<SvgSymbol href="foo" />} actionLabel="Delete tag">
+      You are it!
+    </Tag>
+  );
+  expect(screen.getByRole('button', { name: 'Delete tag' })).toBeInTheDocument();
+});
+
+it('should name a custom action icon button Remove by default', () => {
+  render(
+    <Tag onAction={jest.fn()} actionIcon={<SvgSymbol href="foo" />}>
+      You are it!
+    </Tag>
+  );
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+});

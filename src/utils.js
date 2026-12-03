@@ -24,7 +24,7 @@ export const classSuffixHelper = ({ classSuffixes, suffixOptions, componentClass
 // expandDts converts a string to an object for ES6 expansion as <img {...expandDts(dtsString)} />
 export const expandDts = (dtsString) => (dtsString ? { 'data-test-selector': dtsString } : {});
 
-export const getButtonProps = (onClick) => {
+export const getButtonProps = (onClick, ariaLabel) => {
   if (!_.isFunction(onClick)) return {};
 
   const onKeyDown = (event) => {
@@ -35,5 +35,5 @@ export const getButtonProps = (onClick) => {
     onClick(event);
   };
 
-  return { role: 'button', tabIndex: 0, onKeyDown };
+  return { role: 'button', tabIndex: 0, onKeyDown, 'aria-label': ariaLabel };
 };

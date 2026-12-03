@@ -104,7 +104,7 @@ class VerticalNav extends React.Component {
               data-testid="vertical-nav-menu-item"
               className="aui--vertical-navigation-component__menu-item"
               onClick={this.props.onClick}
-              {...getButtonProps(this.props.onClick)}
+              {...getButtonProps(this.props.onClick, 'Toggle menu')}
             >
               <div
                 data-testid="vertical-nav-menu-item-collapse"

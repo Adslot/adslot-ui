@@ -97,3 +97,20 @@ it('should not render circle background with false isCircle', () => {
   );
   expect(screen.getByTestId('svg-symbol-use')).toHaveAttribute('href', 'foo#bar');
 });
+
+it('should name a clickable svg symbol with aria-label', () => {
+  render(<SvgSymbol href="foo#bar" onClick={jest.fn()} aria-label="Open" />);
+  expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+});
+
+it('should name a clickable encoded svg symbol with aria-label', () => {
+  render(<SvgSymbol href={encodedData} onClick={jest.fn()} aria-label="Open" />);
+  expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+});
+
+it('should not render aria-label or role when onClick is not passed', () => {
+  render(<SvgSymbol href="foo#bar" aria-label="Open" />);
+  const wrapper = screen.getByTestId('svg-symbol-wrapper');
+  expect(wrapper).not.toHaveAttribute('aria-label');
+  expect(wrapper).not.toHaveAttribute('role');
+});

@@ -157,6 +157,16 @@ it('should make the collapse item keyboard-operable when onClick is given', asyn
   expect(onCollapseClick).toHaveBeenCalledTimes(2);
 });
 
+it('should name the collapse toggle', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  render(
+    <VerticalNav {...makeProps({ onClick: jest.fn() })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1 })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  expect(screen.getByRole('button', { name: 'Toggle menu' })).toBeInTheDocument();
+});
+
 it('should only update menu if props.isCollapsed is changed', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   const menuLabel2 = () => <div>Tab 2</div>;
