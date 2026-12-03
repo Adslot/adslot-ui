@@ -547,6 +547,41 @@ it('should be able to reset to root nodes when no search results', async () => {
   expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3); // reset to root nodes
 });
 
+it('should blank the search input and clear icon when Reset Search is clicked', async () => {
+  const resolveNodes = jest.fn().mockReturnValue([]);
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveNodes} />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'test');
+  expect(searchInput).toHaveValue('test');
+  expect(screen.getByTestId('close-icon')).toBeInTheDocument();
+
+  await user.click(await screen.findByText('Reset Search'));
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByTestId('close-icon')).not.toBeInTheDocument();
+  expect(screen.getByTestId('search-icon')).toBeInTheDocument();
+
+  await user.type(searchInput, 'a');
+  expect(searchInput).toHaveValue('a');
+  await user.clear(searchInput);
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByTestId('close-icon')).not.toBeInTheDocument();
+});
+
 it('should log error and display an empty state when failing to resolve root nodes', async () => {
   jest.spyOn(console, 'error').mockReturnValue();
   const resolveRootNodes = jest.fn().mockRejectedValue({ error: 'Failed.' });

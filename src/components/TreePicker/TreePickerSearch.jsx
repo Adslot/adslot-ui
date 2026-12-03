@@ -17,17 +17,16 @@ const getIsInternalDisabled = (state) => state.isResolvingRoot || !!state.expand
 const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
   const [isLoading, setIsLoading] = React.useState();
 
-  const inputRef = React.useRef();
   const textRef = React.useRef('');
   const isUnmounted = useIsUnmounted();
   const search = useTreePickerSearch();
+  const [text, setText] = React.useState(search);
   const { searchTo } = useInternalActions();
   const internalDisable = useTreePickerSlice(getIsInternalDisabled);
   const getTreeState = useTreePickerGetState();
 
-  // TODO fix Search
   React.useLayoutEffect(() => {
-    inputRef.current.value = search;
+    setText(search);
     if (!search) textRef.current = '';
   }, [search]);
 
@@ -36,7 +35,8 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
   return (
     <Search
       {...rest}
-      ref={inputRef}
+      value={text}
+      onChange={setText}
       disabled={isDisabled}
       className={cx('aui--tree-picker-search', 'aui--tree-picker-section', className)}
       isLoading={isLoading}
