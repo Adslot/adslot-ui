@@ -45,6 +45,7 @@ const RadioGroup = ({
 
   const registerValue = React.useCallback((itemValue) => {
     itemValuesRef.current.set(String(itemValue), itemValue);
+    return () => itemValuesRef.current.delete(String(itemValue));
   }, []);
 
   useArrowFocus({

@@ -39,9 +39,7 @@ const Radio = ({
   invariant(!((icon || text) && variant !== 'box'), 'Radio with icon or text must use box variant.');
   invariant(!(hasGroupValue && hasItemValue), 'Radio checked state is handled by RadioGroup.');
 
-  React.useEffect(() => {
-    registerValue?.(value);
-  }, [registerValue, value]);
+  React.useEffect(() => registerValue?.(value), [registerValue, value]);
 
   const isChecked = hasGroupValue ? value === groupValue : !!checked;
 
