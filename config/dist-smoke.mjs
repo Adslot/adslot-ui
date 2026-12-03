@@ -114,8 +114,8 @@ describe('built entries', () => {
   _.forEach(['cjs', 'esm'], (format) => {
     describe(format, () => {
       it('exports the expected names', () => {
-        const names = _.sortBy(_.without(_.keys(entries[format]), 'default', '__esModule'));
-        assert.deepEqual(names, _.sortBy(expectedExports));
+        const names = _.without(_.keys(entries[format]), 'default', '__esModule');
+        assert.deepEqual(_.sortBy(names), _.sortBy(expectedExports));
       });
 
       _.forEach(renderers, (createElement, name) => {
@@ -133,9 +133,7 @@ describe('built entries', () => {
     );
     assert.ok(_.size(specifiers) > 0);
     const modules = await Promise.all(_.map(specifiers, (specifier) => import(specifier)));
-    const namespaceDefaults = _.filter(specifiers, (specifier, index) =>
-      _.get(modules[index], ['default', '__esModule'])
-    );
+    const namespaceDefaults = _.filter(specifiers, (_specifier, index) => _.get(modules[index], 'default.__esModule'));
     assert.deepEqual(namespaceDefaults, []);
   });
 
