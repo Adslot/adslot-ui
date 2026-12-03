@@ -37,7 +37,6 @@ const WithRef = ({
       dts={dts}
       title={title}
       popoverContent={popoverContent}
-      boundariesElement={boundariesElement}
       arrowStyles={arrowStyles}
       placement={placement}
       strategy={strategy}
@@ -50,7 +49,7 @@ const WithRef = ({
 
 WithRef.propTypes = {
   refElement: PropTypes.instanceOf(HTMLElement),
-  title: PropTypes.string,
+  title: PropTypes.node,
   theme: PropTypes.oneOf(themes),
   popoverClassNames: PropTypes.string,
   getContainer: PropTypes.func,

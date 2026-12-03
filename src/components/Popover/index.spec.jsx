@@ -86,6 +86,20 @@ describe('<Popover />', () => {
     expect(screen.getByTestId('popover-wrapper')).toHaveTextContent('Some title'); //Popper
   });
 
+  it('should render with a JSX title', async () => {
+    render(
+      <Popover popoverContent={<div />} title={<strong>Some title</strong>} isOpen>
+        <label className="message">Test message</label>
+      </Popover>
+    );
+
+    const wrapper = await screen.findByTestId('popover-wrapper');
+    await waitFor(() => {
+      expect(wrapper).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('popover-title')).toContainElement(screen.getByText('Some title'));
+  });
+
   it('should be able to set theme', async () => {
     const view = render(
       <div>

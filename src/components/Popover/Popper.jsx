@@ -129,8 +129,7 @@ Popper.propTypes = {
   popoverClass: PropTypes.string,
   popoverContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
   refElement: PropTypes.instanceOf(Element),
-  boundariesElement: PropTypes.instanceOf(Element),
-  title: PropTypes.string,
+  title: PropTypes.node,
   wrapperStyles: PropTypes.object,
   popperRef: PropTypes.func,
 };
