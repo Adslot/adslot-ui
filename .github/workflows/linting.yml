@@ -47,7 +47,7 @@ jobs:
           GITHUB_REF: ${{env.GITHUB_REF}}
           SLACK_WEBHOOK: ${{secrets.SLACK_WEBHOOK}}
         run: |
-          GIT_SHA_SHORT=$(git rev-parse --short ${GITHUB_SHA})
+          GIT_SHA_SHORT=$(git rev-parse --short "${GITHUB_SHA}")
           NOTIFICATION_TEXT="${GITHUB_WORKFLOW} [${{matrix.node}}] #${GITHUB_RUN_NUMBER} (${GIT_SHA_SHORT}) of ${GITHUB_REPOSITORY}@${GITHUB_REF}"
           SUCCESS_NOTIFICATION="${NOTIFICATION_TEXT} successful"
           SUCCESS_COLOR="good"
@@ -79,4 +79,4 @@ jobs:
                 }
               ]
             }
-            EOF
+          EOF
