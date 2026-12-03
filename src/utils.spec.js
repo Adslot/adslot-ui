@@ -26,6 +26,10 @@ describe('getButtonProps()', () => {
     expect(screen.getByRole('button', { name: 'Do it' })).toBe(screen.getByTestId('target'));
   });
 
+  it('should not return an aria-label key when no label is given', () => {
+    expect(getButtonProps(jest.fn())).not.toHaveProperty('aria-label');
+  });
+
   it('should return no props at all, including the label, when onClick is not a function', () => {
     expect(getButtonProps(undefined, 'Do it')).toEqual({});
   });

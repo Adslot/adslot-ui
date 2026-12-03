@@ -35,5 +35,5 @@ export const getButtonProps = (onClick, ariaLabel) => {
     onClick(event);
   };
 
-  return { role: 'button', tabIndex: 0, onKeyDown, 'aria-label': ariaLabel };
+  return _.omitBy({ role: 'button', tabIndex: 0, onKeyDown, 'aria-label': ariaLabel }, _.isUndefined);
 };

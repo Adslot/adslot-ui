@@ -7,10 +7,25 @@ import './styles.css';
 
 const sizes = ['large', 'medium', 'small'];
 
-const Pill = ({ children, color = colors[0], size = sizes[1], inverse = false, onClick, dts, className, ...rest }) => {
+const Pill = ({
+  children,
+  color = colors[0],
+  size = sizes[1],
+  inverse = false,
+  onClick,
+  onKeyDown,
+  dts,
+  className,
+  ...rest
+}) => {
   const buttonProps = getButtonProps(onClick);
+  const onPillKeyDown = (event) => {
+    buttonProps.onKeyDown?.(event);
+    onKeyDown?.(event);
+  };
   return (
     <div
+      {...buttonProps}
       {...rest}
       className={cx(
         'aui--pill',
@@ -21,7 +36,7 @@ const Pill = ({ children, color = colors[0], size = sizes[1], inverse = false, o
         className
       )}
       onClick={onClick}
-      {...buttonProps}
+      onKeyDown={onPillKeyDown}
       {...expandDts(dts)}
     >
       {children}
@@ -50,6 +65,10 @@ Pill.propTypes = {
    * Custom onClick event
    */
   onClick: PropTypes.func,
+  /**
+   * Custom onKeyDown event, called after Enter or Space activates a clickable pill
+   */
+  onKeyDown: PropTypes.func,
   /**
    * 	Generate "data-test-selector" on the pill
    */

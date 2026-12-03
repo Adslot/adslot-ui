@@ -58,3 +58,21 @@ it('supports dts', () => {
   render(<Pill dts="test-dts">Test</Pill>);
   expect(screen.getByClass('aui--pill')).toHaveAttribute('data-test-selector', 'test-dts');
 });
+
+it('keeps the consumer aria-label, tabIndex and onKeyDown when onClick is given', async () => {
+  const onClick = jest.fn();
+  const onKeyDown = jest.fn();
+  render(
+    <Pill onClick={onClick} onKeyDown={onKeyDown} aria-label="Remove filter" tabIndex={-1}>
+      Active
+    </Pill>
+  );
+  const pill = screen.getByRole('button', { name: 'Remove filter' });
+  expect(pill).toHaveAttribute('tabindex', '-1');
+
+  pill.focus();
+  await user.keyboard('{Enter}');
+
+  expect(onClick).toHaveBeenCalledTimes(1);
+  expect(onKeyDown).toHaveBeenCalledTimes(1);
+});
