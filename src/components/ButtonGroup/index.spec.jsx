@@ -48,6 +48,17 @@ it('should inject props to Button at any nested level', () => {
   expect(screen.getByTestId('button-wrapper')).toHaveClass('aui-large');
 });
 
+it('should not inject props into a consumer component named Button', () => {
+  const ConsumerButton = (props) => <button type="button" {...props} />;
+  Object.defineProperty(ConsumerButton, 'name', { value: 'Button' });
+  render(
+    <ButtonGroup disabled>
+      <ConsumerButton>Test</ConsumerButton>
+    </ButtonGroup>
+  );
+  expect(screen.getByRole('button')).toBeEnabled();
+});
+
 it('should not crash when child is null', () => {
   render(
     <ButtonGroup disabled>

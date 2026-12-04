@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { usePopper } from 'react-popper';
 import { popoverPlacements, popoverStrategies } from './constants';
+import { elementPropType } from '../../prop-types/elementPropType';
 
 // default arrow position in pixel from the corresponding popover edge
 const DEFAULT_ARROW_POSITION = 12;
@@ -128,9 +129,8 @@ Popper.propTypes = {
   strategy: PropTypes.oneOf(popoverStrategies),
   popoverClass: PropTypes.string,
   popoverContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
-  refElement: PropTypes.instanceOf(Element),
-  boundariesElement: PropTypes.instanceOf(Element),
-  title: PropTypes.string,
+  refElement: elementPropType,
+  title: PropTypes.node,
   wrapperStyles: PropTypes.object,
   popperRef: PropTypes.func,
 };

@@ -3,6 +3,7 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import sanitizeUrl from './sanitizeUrl';
 import usePopoverDismiss from './usePopoverDismiss';
+import { elementPropType } from '../../prop-types/elementPropType';
 
 const LinkPopover = ({ initialUrl, canRemove, onApply, onRemove, onClose, anchorEl }) => {
   const containerRef = useRef(null);
@@ -79,7 +80,7 @@ LinkPopover.propTypes = {
   onApply: PropTypes.func.isRequired,
   onRemove: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
-  anchorEl: PropTypes.instanceOf(HTMLElement),
+  anchorEl: elementPropType,
 };
 
 export default LinkPopover;

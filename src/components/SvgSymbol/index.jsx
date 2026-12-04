@@ -5,10 +5,9 @@ import './styles.css';
 
 const base64UrlPrefix = 'data:image/svg+xml;base64,';
 
-const SvgSymbol = (props) => {
+const SvgSymbol = ({ classSuffixes = [], href = '', onClick, isCircle = false }) => {
   let isEncoded = false;
-  const { classSuffixes, href, onClick, isCircle } = props;
-  const suffixOptions = { clickable: props.onClick };
+  const suffixOptions = { clickable: onClick };
   const symbolBaseClass = 'aui--svg-symbol-component';
   const circleBaseClass = 'aui--svg-symbol-component-circle';
 
@@ -54,12 +53,6 @@ SvgSymbol.propTypes = {
   href: PropTypes.string,
   onClick: PropTypes.func,
   isCircle: PropTypes.bool,
-};
-
-SvgSymbol.defaultProps = {
-  href: '',
-  classSuffixes: [],
-  isCircle: false,
 };
 
 export default SvgSymbol;

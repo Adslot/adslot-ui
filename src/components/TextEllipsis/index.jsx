@@ -7,7 +7,7 @@ import './styles.css';
 const TextEllipsis = ({
   popoverProps = {
     placement: 'top',
-    trigger: 'hover',
+    triggers: 'hover',
   },
   children,
 }) => {
@@ -38,7 +38,7 @@ const TextEllipsis = ({
 
 TextEllipsis.propTypes = {
   children: PropTypes.node.isRequired,
-  popoverProps: PropTypes.shape(_.pick(Popover.propTypes, ['placement', 'trigger'])),
+  popoverProps: PropTypes.shape(_.pick(Popover.propTypes, ['placement', 'triggers', 'strategy', 'modifiers'])),
 };
 
 export default TextEllipsis;

@@ -86,6 +86,20 @@ describe('<Popover />', () => {
     expect(screen.getByTestId('popover-wrapper')).toHaveTextContent('Some title'); //Popper
   });
 
+  it('should render with a JSX title', async () => {
+    render(
+      <Popover popoverContent={<div />} title={<strong>Some title</strong>} isOpen>
+        <label className="message">Test message</label>
+      </Popover>
+    );
+
+    const wrapper = await screen.findByTestId('popover-wrapper');
+    await waitFor(() => {
+      expect(wrapper).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('popover-title')).toContainElement(screen.getByText('Some title'));
+  });
+
   it('should be able to set theme', async () => {
     const view = render(
       <div>
@@ -293,6 +307,19 @@ describe('<Popover />', () => {
       });
     });
 
+    it('should report a prop type error when refElement is not a DOM element', () => {
+      jest.spyOn(console, 'error').mockReturnValue();
+
+      render(<Popover.WithRef popoverContent={<div />} refElement={{}} />);
+
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('Failed %s type'),
+        'prop',
+        expect.stringContaining('Invalid prop `refElement` supplied to `WithRef`'),
+        expect.any(String)
+      );
+    });
+
     it('should not render if isOpen is false', () => {
       render(<Popover.WithRef popoverContent={<div />} refElement={virtualReferenceElement} />);
       expect(screen.queryByTestId('popover-element')).not.toBeInTheDocument();
@@ -455,5 +482,21 @@ describe('<Popover />', () => {
         expect(renderArrowStyles('left-end', defaultArrowStyles)).toEqual(defaultArrowStyles);
       });
     });
+  });
+});
+
+describe('defaults', () => {
+  it('should open on hover with the light theme and auto placement', async () => {
+    render(<Popover popoverContent={<div />}>Test message</Popover>);
+
+    expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+    await user.hover(screen.getByTestId('popover-element'));
+    expect(screen.getByTestId('popover-wrapper')).toHaveClass('popover-light');
+    expect(screen.getByTestId('popover-wrapper')).toHaveAttribute('placement', 'auto');
+  });
+
+  it('should be closed unless isOpen is set', () => {
+    render(<Popover popoverContent={<div />}>Test message</Popover>);
+    expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
   });
 });

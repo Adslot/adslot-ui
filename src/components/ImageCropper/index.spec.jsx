@@ -59,3 +59,9 @@ it('should destroy cropperRef if component will unmount', () => {
   view.unmount();
   expect(cropperDestroy).toHaveBeenCalledTimes(1);
 });
+
+it('should default to not saving and full size', () => {
+  render(<ImageCropper src="./test.png" onCrop={jest.fn()} onCancel={jest.fn()} />);
+  expect(screen.getAllByTestId('button-wrapper')[1]).toBeEnabled();
+  expect(screen.getByTestId('image-cropper')).toHaveStyle('width: 100%; height: 100%;');
+});
