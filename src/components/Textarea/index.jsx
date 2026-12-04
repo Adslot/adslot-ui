@@ -17,6 +17,10 @@ class Textarea extends React.PureComponent {
     this.handleChange = this.handleChange.bind(this);
   }
 
+  static getDerivedStateFromProps(props) {
+    return _.isNil(props.value) ? null : { charCountRemaining: props.maxLength - _.toString(props.value).length };
+  }
+
   handleChange(event) {
     this.setState({
       charCountRemaining: this.props.maxLength - event.target.value.length,

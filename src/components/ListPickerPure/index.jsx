@@ -35,6 +35,14 @@ const ListPickerPure = ({
   });
 
   const [selectedItems, setSelectedItems] = React.useState(selectedItemsProp);
+  const prevSelectedItemsProp = React.useRef(selectedItemsProp);
+
+  // consumers pass inline arrays, so re-sync on content change rather than identity
+  React.useEffect(() => {
+    if (_.isEqual(prevSelectedItemsProp.current, selectedItemsProp)) return;
+    prevSelectedItemsProp.current = selectedItemsProp;
+    setSelectedItems(selectedItemsProp);
+  }, [selectedItemsProp]);
 
   const isItemSelected = (item) => {
     return _.some(selectedItems, { id: item.id });

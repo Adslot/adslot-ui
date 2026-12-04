@@ -54,7 +54,7 @@ const ListPicker = ({
     const updatedItems = _.reject(selectedItems, { id: item.id });
     setSelectedItems(updatedItems);
 
-    setDisableApplyButton(getApplyButtonState(selectedItems));
+    setDisableApplyButton(getApplyButtonState(updatedItems));
   };
 
   const cancelAction = () => {

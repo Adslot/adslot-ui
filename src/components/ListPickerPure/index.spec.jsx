@@ -216,6 +216,39 @@ it('should call `deselectItem` handler when we deselect', async () => {
   expect(isAllowMultiSelection).toEqual(true);
 });
 
+it('should uncheck items when the selectedItems prop is cleared', () => {
+  const props = {
+    items: users,
+    itemType: 'user',
+    labelFormatter,
+    deselectItem: jest.fn(),
+    selectItem: jest.fn(),
+  };
+  const view = render(<ListPickerPure {...props} selectedItems={getInitialSelection()} />);
+  expect(within(screen.queryAllByDts('toggle')[1]).getByTestId('checkbox-input')).toBeChecked();
+
+  view.rerender(<ListPickerPure {...props} selectedItems={[]} />);
+  screen.getAllByTestId('checkbox-input').forEach((each) => expect(each).not.toBeChecked());
+});
+
+it('should keep local selection when the parent re-renders with the same selectedItems content', async () => {
+  const props = {
+    items: users,
+    itemType: 'user',
+    labelFormatter,
+    deselectItem: jest.fn(),
+    selectItem: jest.fn(),
+  };
+  const view = render(<ListPickerPure {...props} selectedItems={getInitialSelection()} />);
+
+  await user.click(screen.getAllByTestId('checkbox-input')[0]);
+  expect(screen.getAllByTestId('checkbox-input')[0]).toBeChecked();
+
+  view.rerender(<ListPickerPure {...props} selectedItems={getInitialSelection()} />);
+  expect(screen.getAllByTestId('checkbox-input')[0]).toBeChecked();
+  expect(screen.getAllByTestId('checkbox-input')[1]).toBeChecked();
+});
+
 it('should be keyboard navigable', async () => {
   let handlerCalled = 0;
   let isAllowMultiSelection;

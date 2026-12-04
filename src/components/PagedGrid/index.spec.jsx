@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import PagedGrid from '.';
@@ -65,4 +66,21 @@ it('should update grid when new page selected or items updated', async () => {
   props.items.shift();
   view.rerender(<PagedGrid {...props} />);
   expect(screen.getByTestId('paged-grid-pagination-info')).toHaveTextContent('2–2 of 2');
+});
+
+it('should show the first page when items load after being empty', () => {
+  const props = {
+    columns: [{ key: 'name' }],
+    items: [],
+    perPage: 10,
+  };
+  const view = render(<PagedGrid {...props} />);
+  expect(screen.queryByTestId('paged-grid-pagination-info')).not.toBeInTheDocument();
+
+  props.items = _.map(_.range(1, 26), (id) => ({ name: `item${id}`, id }));
+  view.rerender(<PagedGrid {...props} />);
+
+  expect(screen.getByTestId('paged-grid-pagination-info')).toHaveTextContent('1–10 of 25');
+  expect(screen.getByText('item1')).toBeInTheDocument();
+  expect(screen.queryByText('item11')).not.toBeInTheDocument();
 });

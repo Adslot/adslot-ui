@@ -23,7 +23,13 @@ const Radio = ({
   inline,
   ...rest
 }) => {
-  const { onChange: onGroupChange, value: groupValue, variant = 'default', name: radioName = name } = useRadioGroup();
+  const {
+    onChange: onGroupChange,
+    value: groupValue,
+    variant = 'default',
+    name: radioName = name,
+    registerValue,
+  } = useRadioGroup();
 
   const hasGroupValue = !_.isNil(groupValue);
   const hasItemValue = !_.isNil(checked);
@@ -32,6 +38,8 @@ const Radio = ({
   invariant(!(onChange && onGroupChange), 'Radio should not have onChange when used in a RadioGroup');
   invariant(!((icon || text) && variant !== 'box'), 'Radio with icon or text must use box variant.');
   invariant(!(hasGroupValue && hasItemValue), 'Radio checked state is handled by RadioGroup.');
+
+  React.useEffect(() => registerValue?.(value), [registerValue, value]);
 
   const isChecked = hasGroupValue ? value === groupValue : !!checked;
 

@@ -1,5 +1,6 @@
 import React, { useImperativeHandle, forwardRef } from 'react';
 import PropTypes from 'prop-types';
+import _ from 'lodash';
 import Cropper from 'cropperjs';
 import Button from '../Button';
 import ActionPanel from '../ActionPanel';
@@ -21,6 +22,15 @@ const ImageCropper = forwardRef(
   ({ title, src, alt, onCancel, onCrop, width, height, aspectRatio, isSaving, dts }, ref) => {
     const cropperRef = React.useRef();
     const imageRef = React.useRef();
+    const prevSrcRef = React.useRef(src);
+
+    React.useEffect(() => {
+      cropperRef.current = new Cropper(imageRef.current, defaultOptions);
+
+      return () => {
+        cropperRef.current.destroy();
+      };
+    }, []);
 
     React.useEffect(() => {
       if (!cropperRef.current) return;
@@ -28,16 +38,10 @@ const ImageCropper = forwardRef(
     }, [cropperRef, aspectRatio]);
 
     React.useEffect(() => {
-      cropperRef.current = new Cropper(imageRef.current, {
-        aspectRatio,
-        ...defaultOptions,
-      });
-
-      return () => {
-        cropperRef.current.destroy();
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+      if (_.isEqual(prevSrcRef.current, src)) return;
+      prevSrcRef.current = src;
+      cropperRef.current?.replace(src);
+    }, [src]);
 
     useImperativeHandle(ref, () => ({
       getCropper: () => cropperRef,
