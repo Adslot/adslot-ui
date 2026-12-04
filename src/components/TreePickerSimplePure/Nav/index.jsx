@@ -10,7 +10,7 @@ import './styles.css';
 const TreePickerNav = ({
   breadcrumbRootNode,
   breadcrumbNodes,
-  breadcrumbOnClick,
+  breadcrumbOnClick = _.noop,
   debounceInterval = 0,
   disabled = false,
   isLoading = false,

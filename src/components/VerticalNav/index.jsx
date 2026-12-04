@@ -2,37 +2,21 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
+import getValidChildren from '../../getValidChildren';
 import './styles.css';
 
 const MenuItem = ({ children }) => children;
 
 class VerticalNav extends React.Component {
-  constructor(props) {
-    super(props);
-    this.menuList = this.renderMenu(props);
-    this.contentList = this.renderContent(props);
-  }
-
-  shouldComponentUpdate(nextProps) {
-    this.menuList = this.renderMenu(nextProps);
-
-    // only render collapse/expand
-    if (nextProps.isCollapsed !== this.props.isCollapsed) {
-      return true;
-    }
-
-    this.contentList = this.renderContent(nextProps);
-    return true;
-  }
-
-  getActiveTabIndex = (children) => {
-    const activeIndex = _.findIndex(children, 'props.isActive');
+  getActiveTabIndex = (items) => {
+    const activeIndex = _.findIndex(items, 'props.isActive');
     return activeIndex === -1 ? 0 : activeIndex;
   };
 
   renderContent = ({ children }) => {
-    const activeTabIndex = this.getActiveTabIndex(children);
-    const contentList = React.Children.map(children, (child, index) => {
+    const items = getValidChildren(children);
+    const activeTabIndex = this.getActiveTabIndex(items);
+    const contentList = _.map(items, (child, index) => {
       if (!child.props.content) {
         console.warn('Navigation does not render MenuItem that have no content prop.');
         return null;
@@ -44,7 +28,12 @@ class VerticalNav extends React.Component {
       ]);
 
       return (
-        <div aria-label="render-content" className={contentClassnames} data-test-selector={child.props.dts}>
+        <div
+          key={child.key}
+          aria-label="render-content"
+          className={contentClassnames}
+          data-test-selector={child.props.dts}
+        >
           {child}
         </div>
       );
@@ -55,9 +44,10 @@ class VerticalNav extends React.Component {
 
   renderMenu = ({ children, isCollapsed }) => {
     const menuList = [];
-    const activeTabIndex = this.getActiveTabIndex(children);
+    const items = getValidChildren(children);
+    const activeTabIndex = this.getActiveTabIndex(items);
 
-    React.Children.forEach(children, (child, index) => {
+    _.forEach(items, (child, index) => {
       if (!child.props.content) {
         console.warn('Navigation does not render MenuItem that have no content prop.');
         return;
@@ -71,7 +61,7 @@ class VerticalNav extends React.Component {
         <div
           aria-label="render-menu"
           data-testid="vertical-nav-menu-item"
-          key={`menu-item-${_.uniqueId()}`}
+          key={child.key}
           className={classNames}
           onClick={child.props.onClick}
         >
@@ -86,6 +76,8 @@ class VerticalNav extends React.Component {
   render() {
     const { className, dts, collapsable, isCollapsed } = this.props;
     const componentClasses = classnames('aui--vertical-navigation-component', className);
+    const menuList = this.renderMenu(this.props);
+    const contentList = this.renderContent(this.props);
 
     const menuClasses = classnames([
       'aui--vertical-navigation-component__menu',
@@ -115,9 +107,9 @@ class VerticalNav extends React.Component {
               </div>
             </div>
           ) : null}
-          {this.menuList}
+          {menuList}
         </div>
-        <div className="aui--vertical-navigation-component__content">{this.contentList}</div>
+        <div className="aui--vertical-navigation-component__content">{contentList}</div>
       </div>
     );
   }

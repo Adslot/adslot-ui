@@ -1,6 +1,11 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen } from 'testing';
 import VerticalNav from '.';
+
+const getMenuItems = () => _.tail(screen.getAllByTestId('vertical-nav-menu-item'));
+
+const getContentItems = () => screen.getAllByClass('aui--vertical-navigation-component__content-item');
 
 const makeProps = (override) => ({
   collapsable: true,
@@ -80,7 +85,7 @@ it('should not render the collapse icon if props.collapsable is false', () => {
   expect(screen.queryByTestId('vertical-nav-menu-item-collapse-icon')).not.toBeInTheDocument();
 });
 
-it('should only update menu if props.isCollapsed is changed', () => {
+it('should update the menu and content when isCollapsed changes', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   const menuLabel2 = () => <div>Tab 2</div>;
   const view = render(
@@ -105,6 +110,23 @@ it('should only update menu if props.isCollapsed is changed', () => {
     </VerticalNav>
   );
   expect(screen.getByTestId('vertical-nav-menu')).toHaveClass('aui--vertical-navigation-component__menu-is-collapsed');
+  expect(getContentItems()[1]).toHaveTextContent('Content 1');
+});
+
+it('should show the new active content when collapsing and changing the active item together', () => {
+  const content = () => <div>Tab</div>;
+  const getTree = (isCollapsed, activeIndex) => (
+    <VerticalNav {...makeProps({ isCollapsed })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content, isActive: activeIndex === 0 })}>One</VerticalNav.MenuItem>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content, isActive: activeIndex === 1 })}>Two</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  const view = render(getTree(false, 0));
+
+  view.rerender(getTree(true, 1));
+
+  expect(getContentItems()[0]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(getContentItems()[1]).toHaveClass('aui--vertical-navigation-component__content-item-is-active');
 });
 
 it('should render both menu and content if active tab changes', () => {
@@ -151,4 +173,59 @@ it('should render both menu and content if active tab changes', () => {
   expect(screen.getAllByLabelText('render-content')[1]).toHaveClass(
     'aui--vertical-navigation-component__content-item-is-active'
   );
+});
+
+it('should render when a child is null', () => {
+  render(
+    <VerticalNav {...makeProps()}>
+      {null}
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: () => <div>Tab 1</div> })}>Content 1</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(getMenuItems()).toHaveLength(1);
+  expect(screen.getAllByLabelText('render-content')).toHaveLength(1);
+});
+
+it('should mark the active item inside nested array children', () => {
+  const content = () => <div>Tab</div>;
+  render(
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content })}>A</VerticalNav.MenuItem>
+      {[
+        <VerticalNav.MenuItem key="b" {...makeMenuItemProps({ content })}>
+          B
+        </VerticalNav.MenuItem>,
+        <VerticalNav.MenuItem key="c" {...makeMenuItemProps({ content, isActive: true })}>
+          C
+        </VerticalNav.MenuItem>,
+      ]}
+    </VerticalNav>
+  );
+
+  const menu = getMenuItems();
+  expect(menu[0]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+  expect(menu[1]).not.toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+  expect(menu[2]).toHaveClass('aui--vertical-navigation-component__menu-item-is-active');
+
+  const contentItems = screen.getAllByLabelText('render-content');
+  expect(contentItems[0]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(contentItems[1]).not.toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+  expect(contentItems[2]).toHaveClass('aui--vertical-navigation-component__content-item-is-active');
+});
+
+it('should keep the same menu item DOM node across re-renders', () => {
+  const content = () => <div>Tab</div>;
+  const getTree = () => (
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content })}>A</VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  const view = render(getTree());
+  const [node] = getMenuItems();
+
+  view.rerender(getTree());
+
+  expect(getMenuItems()).toHaveLength(1);
+  expect(getMenuItems()[0]).toBe(node);
 });

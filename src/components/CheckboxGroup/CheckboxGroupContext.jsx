@@ -41,16 +41,16 @@ const CheckboxGroupProvider = ({
         ? value.filter((item) => item !== checkboxValue)
         : [...value, checkboxValue];
 
-      onChange(newValues, name, checkboxValue);
+      onChange?.(newValues, name, checkboxValue);
     };
 
     const onAllChange = (values) => () => {
       const isAllChecked = getIsAllChecked(values);
       if (isAllChecked === true) {
         const newValues = value.filter((item) => !values.includes(item));
-        onChange(newValues, name);
+        onChange?.(newValues, name);
       } else {
-        onChange(_(value).concat(values).uniq().value(), name);
+        onChange?.(_(value).concat(values).uniq().value(), name);
       }
     };
 

@@ -156,3 +156,15 @@ it('should ignore children that are not an instance of Accordion.Panel', () => {
 
   expect(screen.queryByTestId('should-not-render')).not.toBeInTheDocument();
 });
+
+it('should render when a child is null or false', () => {
+  render(
+    <Accordion {...makeProps()}>
+      {false}
+      {null}
+      <Accordion.Panel {...panel1}>{panel1.content}</Accordion.Panel>
+    </Accordion>
+  );
+
+  expect(screen.getAllByTestId('panel-wrapper')).toHaveLength(1);
+});
