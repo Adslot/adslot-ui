@@ -11,7 +11,7 @@ const Tile = ({ className, title, imgLink, onClick, dts }) => {
 
   return (
     <div className={tileClassNames} onClick={onClick} {...expandDts(dts)}>
-      <div className={`${baseClass}-logo`}>{imgLink ? <img src={imgLink} alt="tile-logo" /> : ''}</div>
+      <div className={`${baseClass}-logo`}>{imgLink ? <img src={imgLink} alt="" /> : ''}</div>
       <div className={`${baseClass}-title`}>{title}</div>
     </div>
   );

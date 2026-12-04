@@ -45,6 +45,15 @@ it('should show remove button and call `onSelect` when file selected', async () 
   expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('title', 'test.png');
 });
 
+it('should label the remove button', async () => {
+  render(<FilePicker onSelect={jest.fn()} />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+
+  expect(screen.getByRole('button', { name: 'Remove file' })).toBeInTheDocument();
+});
+
 it('should upload a file when input-button is clicked', async () => {
   const onSelect = jest.fn();
   render(<FilePicker onSelect={onSelect} />);

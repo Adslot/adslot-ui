@@ -6,7 +6,12 @@ import './styles.css';
 const defaultComponentClass = 'tag-component';
 
 export const ActionButton = ({ onAction, id, actionIcon }) => (
-  <span data-testid="tag-action-button" className="action-button" onClick={() => onAction(id)}>
+  <span
+    data-testid="tag-action-button"
+    className="action-button"
+    aria-label={actionIcon ? undefined : 'Remove'}
+    onClick={() => onAction(id)}
+  >
     {actionIcon || (
       <span data-testid="tag-action-icon" className="action-icon">
         &#x2715;

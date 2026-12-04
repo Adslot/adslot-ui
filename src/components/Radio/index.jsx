@@ -21,6 +21,7 @@ const Radio = ({
   icon,
   dts,
   inline,
+  onKeyDown,
   ...rest
 }) => {
   const { onChange: onGroupChange, value: groupValue, variant = 'default', name: radioName = name } = useRadioGroup();
@@ -38,6 +39,7 @@ const Radio = ({
   const iconClassName = classnames(['aui--radio-input-icon', { checked: isChecked, disabled }]);
 
   const handleChange = () => {
+    if (disabled) return;
     onGroupChange?.(value);
     onChange?.(value);
   };
@@ -64,12 +66,13 @@ const Radio = ({
         className
       )}
       data-aui-value={value}
-      tabIndex={!groupValue ? 0 : tabIndex}
+      tabIndex={disabled && !isChecked ? -1 : _.isNil(groupValue) ? 0 : tabIndex}
       onKeyDown={(event) => {
         if (SELECTION_KEYS.includes(event.key) && !isChecked) {
           event.preventDefault();
           handleChange();
         }
+        onKeyDown?.(event);
       }}
       {...expandDts(dts)}
     >
@@ -140,6 +143,7 @@ Radio.propTypes = {
    * @param {string|number} value - the radio value
    */
   onChange: PropTypes.func,
+  onKeyDown: PropTypes.func,
   /**
    * checked status of the radio input
    */

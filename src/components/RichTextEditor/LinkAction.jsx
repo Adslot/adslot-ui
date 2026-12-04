@@ -48,7 +48,7 @@ const LinkAction = ({ disabled, isLink, linkUrl }) => {
     <>
       <span ref={buttonRef} className="aui--toolbar-button-anchor">
         <ToolbarButton
-          label={<div className="link-icon" data-testid="link" alt="icon" />}
+          label={<div className="link-icon" data-testid="link" />}
           onToggle={handleTrigger}
           aria-label="Insert or edit link"
           active={isLink || isOpen}

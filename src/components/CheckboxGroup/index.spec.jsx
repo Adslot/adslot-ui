@@ -340,3 +340,16 @@ it('should work when the values are updated', async () => {
   // eslint-disable-next-line jest-dom/prefer-checked
   expect(items[0]).toHaveAttribute('aria-checked', 'mixed');
 });
+
+it('should not trigger `props.onChange` when a disabled item is toggled via keyboard', async () => {
+  render(
+    <CheckboxGroup {...props} value={['checkbox-value-1']}>
+      <CheckboxGroup.Item value="checkbox-value-1" label="Checkbox 1" dts="test-1" />
+      <CheckboxGroup.Item value="checkbox-value-2" label="Checkbox 2" dts="test-2" disabled />
+    </CheckboxGroup>
+  );
+
+  screen.getByDts('test-2').focus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).not.toHaveBeenCalled();
+});
