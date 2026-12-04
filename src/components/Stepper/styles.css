@@ -1,0 +1,71 @@
+@import url('../../styles/variable.css');
+
+.aui--stepper {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aui--step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  flex: 1;
+}
+
+.aui--step:not(:first-child)::before {
+  content: '';
+  background-color: $color-border-base;
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  right: 50%;
+
+  /* half of step height */
+  top: 20px;
+  transform: translateY(-50%);
+}
+
+.aui--step-item {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  position: relative;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+  color: $color-text-base;
+  background-color: $color-default-soft;
+}
+
+.aui--step.active .aui--step-item {
+  background-color: $color-default-strong;
+  color: $color-text-inverse;
+}
+
+.aui--step.completed .aui--step-item {
+  box-shadow: inset 0 0 0 2px $color-default-strong;
+}
+
+.aui--step.completed:not(:first-child)::before,
+.aui--step.active:not(:first-child)::before {
+  background-color: $color-default-strong;
+}
+
+.aui--step.disabled .aui--step-item {
+  background-color: $color-grey-300;
+  color: $color-grey-600;
+  cursor: not-allowed;
+}
+
+button.aui--step-item:not(:disabled) {
+  cursor: pointer;
+}

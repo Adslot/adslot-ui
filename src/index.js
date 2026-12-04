@@ -53,6 +53,7 @@ import Skeleton from './components/Skeleton';
 import Spinner from './components/Spinner';
 import SplitPane from './components/SplitPane';
 import Statistic from './components/Statistic';
+import Stepper from './components/Stepper';
 import SvgSymbol from './components/SvgSymbol';
 import Switch from './components/Switch';
 import Tab from './components/Tab';
@@ -128,6 +129,7 @@ export {
   Spinner,
   SplitPane,
   Statistic,
+  Stepper,
   SvgSymbol,
   Switch,
   Tab,
