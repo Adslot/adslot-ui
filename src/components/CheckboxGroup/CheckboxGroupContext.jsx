@@ -20,6 +20,23 @@ const CheckboxGroupProvider = ({
   const name = parentCtx.name || nameProp;
   const value = parentCtx.value || valueProp;
 
+  const [localDisabledValues, setLocalDisabledValues] = React.useState([]);
+  const disabledValues = parentCtx.disabledValues || localDisabledValues;
+
+  const registerLocalDisabledValue = React.useCallback((disabledValue) => {
+    setLocalDisabledValues((prev) => [...prev, disabledValue]);
+  }, []);
+
+  const unregisterLocalDisabledValue = React.useCallback((disabledValue) => {
+    setLocalDisabledValues((prev) => {
+      const index = _.indexOf(prev, disabledValue);
+      return _.filter(prev, (_item, itemIndex) => itemIndex !== index);
+    });
+  }, []);
+
+  const registerDisabledValue = parentCtx.registerDisabledValue || registerLocalDisabledValue;
+  const unregisterDisabledValue = parentCtx.unregisterDisabledValue || unregisterLocalDisabledValue;
+
   const context = React.useMemo(() => {
     const getIsItemChecked = (checkboxValue) => {
       if (getIsChecked) return getIsChecked(checkboxValue, value);
@@ -28,11 +45,11 @@ const CheckboxGroupProvider = ({
     };
 
     const getIsAllChecked = (values) => {
+      if (_.isEmpty(values)) return false;
       const result = _(values)
         .map((item) => getIsItemChecked(item))
         .uniq()
         .value();
-
       return result.length === 1 ? result[0] : 'partial';
     };
 
@@ -64,8 +81,12 @@ const CheckboxGroupProvider = ({
       getIsAllChecked,
       onItemChange,
       onAllChange,
+
+      registerDisabledValue,
+      unregisterDisabledValue,
+      disabledValues,
     };
-  }, [getIsChecked, value, name, onChange, variant]);
+  }, [getIsChecked, value, name, onChange, variant, disabledValues, registerDisabledValue, unregisterDisabledValue]);
 
   return <CheckboxGroupContext.Provider value={context}>{children}</CheckboxGroupContext.Provider>;
 };
