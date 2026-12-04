@@ -37,6 +37,7 @@ jobs:
       - name: Check for package-lock issues
         run: "! grep -E '(http:|nexus.corp.adslot.com/repository/adslot-npm)' package-lock.json"
       - run: npm run lint
+      - run: npm run type-check
       - name: Notify Slack channel
         if: always() && job.status != 'success' && github.ref == 'refs/heads/master'
         env:

@@ -37,7 +37,7 @@ export const Default: Story = {
   decorators: [(StoryIns) => <div style={{ display: 'block', maxWidth: 680 }}>{StoryIns()}</div>],
 };
 
-export const usePreventSwipeClicks = {
+export const UsePreventSwipeClicks = {
   render: function Render(args) {
     const handlers = Carousel.usePreventSwipeClicks();
     const onClick = () => alert('slide clicked');
