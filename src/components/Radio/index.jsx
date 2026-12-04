@@ -103,8 +103,17 @@ const Radio = ({
 };
 
 Radio.propTypes = {
+  /**
+   * Adds additional class names to the radio.
+   */
   className: PropTypes.string,
+  /**
+   * The name of the radio input. Inside a RadioGroup, the group's `name` is used instead.
+   */
   name: PropTypes.string,
+  /**
+   * The label shown beside the radio. `text` and `icon` are only shown when a label is given.
+   */
   label: PropTypes.node,
   /**
    * additional text description to display below the label
@@ -114,8 +123,17 @@ Radio.propTypes = {
    * icon to display beside the label when parent group's `variant="box"`
    */
   icon: PropTypes.node,
+  /**
+   * The value passed to `onChange`, or to the RadioGroup's `onChange`, when this radio is selected.
+   */
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  /**
+   * Adds `data-test-selector` to the radio.
+   */
   dts: PropTypes.string,
+  /**
+   * Prevents the radio from being selected.
+   */
   disabled: PropTypes.bool,
   /**
    * @function onChange called when radio onChange event is fired

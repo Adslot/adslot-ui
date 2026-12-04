@@ -41,14 +41,43 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
 };
 
 Panel.propTypes = {
+  /**
+   * Identifies the panel. It is passed to `onClick`.
+   */
   id: PropTypes.string.isRequired,
+  /**
+   * Adds additional class names to the panel.
+   */
   className: PropTypes.string,
+  /**
+   * Adds `data-test-selector` to the panel.
+   */
   dts: PropTypes.string,
+  /**
+   * An icon shown in the header, before the title.
+   */
   icon: PropTypes.node,
+  /**
+   * The content of the panel header.
+   */
   title: PropTypes.node.isRequired,
+  /**
+   * Hides the panel content, leaving only the header.
+   */
   isCollapsed: PropTypes.bool,
+  /**
+   * Called when the header is clicked.
+   * The panel does not collapse by itself: update `isCollapsed` here.
+   * @param {string} id - the panel id
+   */
   onClick: PropTypes.func,
+  /**
+   * The content of the panel, hidden when collapsed.
+   */
   children: PropTypes.node,
+  /**
+   * Animates the content height when the panel collapses or expands.
+   */
   animate: PropTypes.bool,
 };
 

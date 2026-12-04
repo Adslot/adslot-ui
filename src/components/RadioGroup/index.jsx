@@ -70,14 +70,43 @@ const RadioGroup = ({
 };
 
 RadioGroup.propTypes = {
+  /**
+   * The value of the selected Radio. Use an empty string when none is selected.
+   */
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  /**
+   * The name given to every radio input in the group.
+   */
   name: PropTypes.string.isRequired,
+  /**
+   * Called when a Radio is selected by click or keyboard.
+   * @param {string|number} value - the selected Radio's value
+   */
   onChange: PropTypes.func.isRequired,
+  /**
+   * Lays the radios out vertically or horizontally.
+   * Up and Down arrow keys move the selection in a vertical group, Left and Right in a horizontal one.
+   */
   orientation: PropTypes.oneOf(['vertical', 'horizontal']),
+  /**
+   * The Radio components of the group.
+   */
   children: PropTypes.node.isRequired,
+  /**
+   * Adds additional class names to the group.
+   */
   className: PropTypes.string,
+  /**
+   * Adds `data-test-selector` to the group.
+   */
   dts: PropTypes.string,
+  /**
+   * `box` shows each Radio as a bordered box, which can also show an `icon` and `text`.
+   */
   variant: PropTypes.oneOf(['default', 'box']),
+  /**
+   * Sets the `id` of the group element.
+   */
   id: PropTypes.string,
   /**
    *  @deprecated use orientation="horizontal" instead
