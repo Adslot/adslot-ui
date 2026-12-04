@@ -100,3 +100,41 @@ it('should log error if child of <Tabs /> is not <Tab />', () => {
   expect(console.error).toHaveBeenCalledTimes(1);
   expect(console.error).toHaveBeenCalledWith('<Tabs /> children must be instances of <Tab />');
 });
+
+it('should expose the active panel to assistive technology', () => {
+  render(
+    <Tabs defaultActiveKey="first" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Tab1');
+  expect(screen.getAllByTestId('tab-wrapper')[0]).not.toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getAllByTestId('tab-wrapper')[1]).toHaveAttribute('aria-hidden', 'true');
+});
+
+it('should move aria-hidden when switching tabs', async () => {
+  render(
+    <Tabs defaultActiveKey="first" id="test">
+      <Tab eventKey="first" title="First">
+        Tab1
+      </Tab>
+      <Tab eventKey="last" title="Second">
+        Tab2
+      </Tab>
+    </Tabs>
+  );
+
+  await user.click(screen.getAllByTestId('tablist-a-tag')[1]);
+
+  expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Tab2');
+  expect(screen.getAllByTestId('tab-wrapper')[0]).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getAllByTestId('tab-wrapper')[1]).not.toHaveAttribute('aria-hidden', 'true');
+});
