@@ -4,6 +4,8 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import Button from '../Button';
 import Spinner from '../Spinner';
+import useCallbackRef from '../../hooks/useCallbackRef';
+import useIsUnmounted from '../../hooks/useIsUnmounted';
 import './styles.css';
 
 const Search = React.forwardRef(
@@ -59,10 +61,20 @@ const Search = React.forwardRef(
       }
     };
 
+    const onSearchRef = useCallbackRef(onSearch);
+    const isUnmounted = useIsUnmounted();
+
     const onInputSearch = React.useMemo(
-      () => _.debounce((searchValue) => onSearch(searchValue), debounceInterval),
-      [debounceInterval, onSearch]
+      () =>
+        _.debounce((searchValue) => {
+          if (!isUnmounted()) onSearchRef.current(searchValue);
+        }, debounceInterval),
+      [debounceInterval, onSearchRef, isUnmounted]
     );
+
+    React.useEffect(() => {
+      return () => onInputSearch.flush();
+    }, [onInputSearch]);
 
     const onSearchButtonClick = (event) => {
       event.preventDefault();

@@ -655,6 +655,98 @@ describe('<RichTextEditor />', () => {
       expect(screen.getByTestId('spinner-wrapper')).toBeInTheDocument();
     });
 
+    it('should stop showing the spinner when an upload resolves without removal', async () => {
+      let resolveUpload;
+      const onFileSelect = jest.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveUpload = resolve;
+          })
+      );
+      await renderEditor(<RichTextEditor onFileSelect={onFileSelect} onFileRemove={jest.fn()} onChange={jest.fn()} />);
+
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'file.pdf'));
+      expect(screen.getByTestId('spinner-wrapper')).toBeInTheDocument();
+
+      await act(async () => {
+        resolveUpload('fake-path');
+      });
+
+      expect(screen.getAllByTestId('file-sticker')).toHaveLength(1);
+      expect(screen.queryByTestId('spinner-wrapper')).not.toBeInTheDocument();
+    });
+
+    it('should not restore a sticker removed during its upload', async () => {
+      let resolveUpload;
+      const onFileSelect = jest.fn(
+        () =>
+          new Promise((resolve) => {
+            resolveUpload = resolve;
+          })
+      );
+      const onFileRemove = jest.fn();
+      await renderEditor(
+        <RichTextEditor onFileSelect={onFileSelect} onFileRemove={onFileRemove} onChange={jest.fn()} />
+      );
+
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'file.pdf'));
+      expect(screen.getByTestId('file-sticker')).toBeInTheDocument();
+
+      await user.hover(screen.getByTestId('file-sticker'));
+      await user.pointer({ target: screen.getByTestId('file-sticker-close-button'), keys: '[MouseLeft]' });
+
+      expect(onFileRemove).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(screen.queryByTestId('file-sticker')).not.toBeInTheDocument());
+
+      await act(async () => {
+        resolveUpload('fake-path');
+      });
+
+      expect(screen.queryByTestId('file-sticker')).not.toBeInTheDocument();
+    });
+
+    it('should remove the sticker and log the error when the upload is rejected', async () => {
+      const error = new Error('upload failed');
+      let rejectUpload;
+      const onFileSelect = jest.fn(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectUpload = reject;
+          })
+      );
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+      await renderEditor(<RichTextEditor onFileSelect={onFileSelect} onFileRemove={jest.fn()} onChange={jest.fn()} />);
+
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'file.pdf'));
+      expect(screen.getByTestId('file-sticker')).toBeInTheDocument();
+
+      await act(async () => {
+        rejectUpload(error);
+      });
+
+      expect(screen.queryByTestId('file-sticker')).not.toBeInTheDocument();
+      expect(consoleError).toHaveBeenCalledWith(error);
+    });
+
+    it('should keep the sticker and log the error when removing a file is rejected', async () => {
+      const error = new Error('remove failed');
+      const onFileRemove = jest.fn(() => Promise.reject(error));
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+      await renderEditor(
+        <RichTextEditor onFileSelect={jest.fn(() => 'fake-path')} onFileRemove={onFileRemove} onChange={jest.fn()} />
+      );
+
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'file.pdf'));
+      await screen.findByTestId('file-preview-list');
+
+      await user.hover(screen.getByTestId('file-sticker'));
+      await user.pointer({ target: screen.getByTestId('file-sticker-close-button'), keys: '[MouseLeft]' });
+
+      expect(onFileRemove).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(consoleError).toHaveBeenCalledWith(error));
+      expect(screen.getByTestId('file-sticker')).toBeInTheDocument();
+    });
+
     it('should render an image preview for image files', async () => {
       await renderEditor(
         <RichTextEditor

@@ -1,10 +1,8 @@
 import React from 'react';
-import { render, screen, user } from 'testing';
+import { render, screen, user, fireEvent, act } from 'testing';
 import Search from '.';
 import SvgSymbol from '../SvgSymbol';
 import Spinner from '../Spinner';
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const props = {
   className: 'additional-class',
@@ -201,25 +199,6 @@ describe('Value Changed', () => {
     expect(callbacks.onSearch).toHaveBeenCalledWith('new-value');
   });
 
-  it('should debounce onSearch calls when debounceInterval is set', async () => {
-    const callbacks = {
-      onSearch: jest.fn(),
-    };
-    render(<Search {...callbacks} debounceInterval={200} />);
-
-    await user.type(screen.getByTestId('search-input'), 'n');
-    await user.type(screen.getByTestId('search-input'), 'e');
-    await user.type(screen.getByTestId('search-input'), 'w');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('n');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('ne');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('new');
-
-    await sleep(200);
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('n');
-    expect(callbacks.onSearch).not.toHaveBeenCalledWith('ne');
-    expect(callbacks.onSearch).toHaveBeenCalledWith('new');
-  });
-
   it('should not fire onSearch when value changed if searchOnEnter is true', async () => {
     const callbacks = {
       onSearch: jest.fn(),
@@ -267,5 +246,107 @@ describe('Value Changed', () => {
     await user.click(screen.getByTestId('search-input'));
     await user.keyboard('[Enter]');
     expect(callbacks.onSearch).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('Debounce', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('should fire onSearch once when an inline onSearch re-renders on every value change', () => {
+    const onSearch = jest.fn();
+    const SearchWithState = () => {
+      const [value, setValue] = React.useState('');
+      return (
+        <Search
+          value={value}
+          onChange={setValue}
+          onSearch={(searchValue) => onSearch(searchValue)}
+          debounceInterval={200}
+        />
+      );
+    };
+    render(<SearchWithState />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'ab' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'abc' } });
+
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('abc');
+  });
+
+  it('should debounce onSearch calls when debounceInterval is set', () => {
+    const onSearch = jest.fn();
+    render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'n' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'ne' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'new' } });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(199);
+    });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('new');
+  });
+
+  it('should not fire onSearch after unmount', () => {
+    const onSearch = jest.fn();
+    const { unmount } = render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    unmount();
+
+    act(() => {
+      jest.advanceTimersByTime(200);
+    });
+
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('should search a pending value immediately when debounceInterval changes', () => {
+    const onSearch = jest.fn();
+    const { rerender } = render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    rerender(<Search onSearch={onSearch} debounceInterval={300} />);
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('a');
+  });
+
+  it('should fire onSearch once with the last value when typing at a fixed interval', () => {
+    const onSearch = jest.fn();
+    render(<Search onSearch={onSearch} debounceInterval={200} />);
+
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByTestId('search-input'), { target: { value: 'ab' } });
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('ab');
   });
 });

@@ -19,7 +19,7 @@ describe('useCollapse()', () => {
     return (
       <div data-testid="wrapper" className={transitionState} style={{ height }}>
         <span ref={noRef ? null : containerRef}>{children}</span>
-        <button onClick={setCollapsed}>{collapsed ? 'expand' : 'collapse'}</button>
+        <button onClick={() => setCollapsed(!collapsed)}>{collapsed ? 'expand' : 'collapse'}</button>
       </div>
     );
   };
@@ -90,6 +90,63 @@ describe('useCollapse()', () => {
     expect(screen.getByTestId('wrapper')).toHaveStyle({ height: undefined });
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByTestId('wrapper')).toHaveStyle({ height: undefined });
+  });
+
+  it('should keep the transition state until the latest toggle finishes', () => {
+    render(
+      <Component transitionMs={250}>
+        <div style={{ height: 1000 }} />
+      </Component>
+    );
+
+    act(() => {
+      resizeListener([
+        {
+          contentRect: {
+            height: 1000,
+          },
+        },
+      ]);
+      jest.runAllTimers();
+    });
+
+    fireEvent.click(screen.getByRole('button'));
+    expect(screen.getByTestId('wrapper')).toHaveClass('is-collapsing');
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    fireEvent.click(screen.getByRole('button'));
+    expect(screen.getByTestId('wrapper')).toHaveClass('is-expanding');
+
+    act(() => {
+      jest.advanceTimersByTime(150);
+    });
+    expect(screen.getByTestId('wrapper')).toHaveClass('is-expanding');
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(screen.getByTestId('wrapper')).not.toHaveClass('is-expanding');
+  });
+
+  it('should leave no pending timers after unmount', () => {
+    const { unmount } = render(
+      <Component transitionMs={250}>
+        <div style={{ height: 1000 }} />
+      </Component>
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button'));
+    act(() => {
+      resizeListener([{ contentRect: { height: 1000 } }]);
+      resizeListener([{ contentRect: { height: 500 } }]);
+    });
+
+    unmount();
+
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   it('should collapse to collapsedHeight', () => {
