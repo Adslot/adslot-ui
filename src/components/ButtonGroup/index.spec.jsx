@@ -57,3 +57,15 @@ it('should not crash when child is null', () => {
   );
   expect(screen.getByTestId('button-group-wrapper')).toBeInTheDocument();
 });
+
+it('should apply dts to the button group without overriding the buttons dts', () => {
+  render(
+    <ButtonGroup dts="button-group">
+      <Button dts="button-test-1">Test1</Button>
+      <Button dts="button-test-2">Test2</Button>
+    </ButtonGroup>
+  );
+  expect(screen.getByTestId('button-group-wrapper')).toHaveAttribute('data-test-selector', 'button-group');
+  expect(screen.getByRole('button', { name: 'Test1' })).toHaveAttribute('data-test-selector', 'button-test-1');
+  expect(screen.getByRole('button', { name: 'Test2' })).toHaveAttribute('data-test-selector', 'button-test-2');
+});
