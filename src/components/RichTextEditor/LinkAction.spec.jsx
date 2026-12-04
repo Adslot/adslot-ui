@@ -6,7 +6,8 @@ import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin';
-import { buildInitialConfig, isValidLinkUrl } from './helpers';
+import { buildInitialConfig } from './helpers';
+import { isValidLinkUrl } from './sanitizeUrl';
 import LinkAction from './LinkAction';
 
 beforeAll(() => {

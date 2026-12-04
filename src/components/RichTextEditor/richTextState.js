@@ -3,12 +3,12 @@ import { useMemo } from 'react';
 import { $createTextNode, $getRoot, createEditor } from 'lexical';
 import { ListNode, ListItemNode } from '@lexical/list';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import { LinkNode, AutoLinkNode } from '@lexical/link';
 import { TableNode, TableCellNode, TableRowNode } from '@lexical/table';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
 import { appendImportedNodes, onError } from './helpers';
 import { MentionNode, $isMentionNode } from './MentionNode';
+import { SafeLinkNode, SafeAutoLinkNode, linkNodeReplacement, autoLinkNodeReplacement } from './SafeLinkNode';
 
 const DISCRETE = { discrete: true };
 
@@ -23,8 +23,10 @@ const createRichTextEditor = () =>
       MentionNode,
       HeadingNode,
       QuoteNode,
-      LinkNode,
-      AutoLinkNode,
+      SafeLinkNode,
+      linkNodeReplacement,
+      SafeAutoLinkNode,
+      autoLinkNodeReplacement,
       TableNode,
       TableCellNode,
       TableRowNode,
@@ -50,7 +52,8 @@ export const stateFromHTML = (html, options = {}) => {
   editor.update(() => {
     const root = $getRoot();
     root.clear();
-    const source = options.parser ? options.parser(safeHtml) : new DOMParser().parseFromString(safeHtml, 'text/html');
+    const parsed = options.parser ? options.parser(safeHtml) : safeHtml;
+    const source = _.isString(parsed) ? new DOMParser().parseFromString(parsed, 'text/html') : parsed;
     appendImportedNodes(root, $generateNodesFromDOM(editor, source));
   }, DISCRETE);
   return editor;
