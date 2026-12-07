@@ -23,6 +23,9 @@ const WithRef = ({
   arrowStyles,
   getContainer,
   popperRef,
+  hasHoverRegion,
+  onMouseOver,
+  onMouseOut,
 }) => {
   const themeClass = _.includes(themes, theme) ? `popover-${theme}` : 'popover-light';
   const popoverClass = classnames('aui--popover-wrapper', themeClass, popoverClassNames);
@@ -43,6 +46,9 @@ const WithRef = ({
       strategy={strategy}
       modifiers={modifiers}
       popperRef={popperRef}
+      hasHoverRegion={hasHoverRegion}
+      onMouseOver={onMouseOver}
+      onMouseOut={onMouseOut}
     />,
     boundariesElement
   );
@@ -62,6 +68,9 @@ WithRef.propTypes = {
   popoverContent: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
   isOpen: PropTypes.bool,
   popperRef: PropTypes.func,
+  hasHoverRegion: PropTypes.bool,
+  onMouseOver: PropTypes.func,
+  onMouseOut: PropTypes.func,
   dts: PropTypes.string,
 };
 
