@@ -2,6 +2,7 @@ import _ from 'lodash';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
+import { getButtonProps } from '../../utils';
 import getValidChildren from '../../getValidChildren';
 import './styles.css';
 
@@ -59,11 +60,11 @@ class VerticalNav extends React.Component {
       ]);
       menuList.push(
         <div
-          aria-label="render-menu"
           data-testid="vertical-nav-menu-item"
           key={child.key}
           className={classNames}
           onClick={child.props.onClick}
+          {...getButtonProps(child.props.onClick)}
         >
           {child.props.content({ isCollapsed })}
         </div>
@@ -95,6 +96,8 @@ class VerticalNav extends React.Component {
               data-testid="vertical-nav-menu-item"
               className="aui--vertical-navigation-component__menu-item"
               onClick={this.props.onClick}
+              aria-expanded={_.isFunction(this.props.onClick) ? !isCollapsed : undefined}
+              {...getButtonProps(this.props.onClick, 'Toggle menu')}
             >
               <div
                 data-testid="vertical-nav-menu-item-collapse"

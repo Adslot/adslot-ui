@@ -16,7 +16,6 @@
   cursor: pointer;
   user-select: none;
   box-sizing: border-box;
-  outline: none;
   border-style: solid;
   border-color: $color-white;
   border-width: 0;
@@ -76,4 +75,8 @@
 .nav-borderless.bottom-bar > li.disabled:hover,
 .nav-borderless.bottom-bar > li.disabled.active {
   border-bottom-color: transparent;
+}
+
+.nav-borderless > li:focus:not(:focus-visible) {
+  outline: none;
 }

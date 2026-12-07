@@ -68,6 +68,33 @@ describe('<Popover />', () => {
       });
       expect(screen.getByTestId('popover-element')).not.toHaveFocus();
     });
+
+    it('should close on Escape while focus stays on the trigger', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers={['focus']}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.tab();
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+    });
+
+    it('should stay open on keys other than Escape', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers={['focus']}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.tab();
+      await user.keyboard('[ArrowDown]a');
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
   });
 
   it('should render without error', async () => {

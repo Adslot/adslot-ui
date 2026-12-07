@@ -62,6 +62,30 @@ it('handles tile clicks', async () => {
   expect(onItemClick).toHaveBeenLastCalledWith('1');
 });
 
+it('renders tile links as keyboard-operable buttons', async () => {
+  const onItemClick = jest.fn();
+  const items = [
+    { id: '0', classSuffix: 'alpha', title: 'Alpha' },
+    { id: '1', classSuffix: 'beta', title: 'Beta' },
+  ];
+  render(<TileGrid {...props} items={items} onItemClick={onItemClick} />);
+
+  const firstLink = screen.getAllByTestId('tile-grid-list-item-link')[0];
+  expect(firstLink).toHaveAttribute('role', 'button');
+  expect(firstLink).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(firstLink).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onItemClick).toHaveBeenCalledTimes(1);
+  expect(onItemClick).toHaveBeenCalledWith('0');
+
+  await user.keyboard('[Space]');
+  expect(onItemClick).toHaveBeenCalledTimes(2);
+  expect(onItemClick).toHaveBeenLastCalledWith('0');
+});
+
 it('should handle evenly distributed', () => {
   props.distributed = true;
   render(<TileGrid {...props} />);

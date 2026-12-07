@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import Breadcrumb from '.';
@@ -59,5 +60,28 @@ describe('disabled', () => {
     render(<Breadcrumb onClick={jest.fn()} nodes={nodes} disabled />);
     await user.click(screen.queryAllByTestId('breadcrumb-node-wrapper')[0]);
     expect(onClick).toHaveBeenCalledTimes(0);
+  });
+
+  it('should not render link nodes as buttons or call onClick on Enter', async () => {
+    const onClick = jest.fn();
+    render(<Breadcrumb onClick={onClick} nodes={nodes} disabled />);
+
+    _.forEach(screen.getAllByTestId('breadcrumb-node-wrapper'), (node) => {
+      expect(node).not.toHaveAttribute('role');
+      expect(node).not.toHaveAttribute('tabindex');
+    });
+
+    await user.tab();
+    await user.keyboard('[Enter]');
+    expect(onClick).toHaveBeenCalledTimes(0);
+  });
+
+  it('should keep link nodes keyboard-operable when enabled', async () => {
+    const onClick = jest.fn();
+    render(<Breadcrumb onClick={onClick} nodes={nodes} />);
+
+    await user.tab();
+    await user.keyboard('[Enter]');
+    expect(onClick).toHaveBeenCalledWith('all');
   });
 });

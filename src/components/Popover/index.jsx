@@ -44,6 +44,10 @@ const Popover = ({
 
   const onBlur = () => closePopover();
 
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') closePopover();
+  };
+
   const onMouseOver = () => openPopover();
 
   const onMouseOut = () => closePopover();
@@ -64,7 +68,7 @@ const Popover = ({
           : {
               ...(triggers.includes('click') ? { onClick } : {}),
               ...(triggers.includes('hover') ? { onMouseOver, onMouseOut } : {}),
-              ...(triggers.includes('focus') ? { onFocus, onBlur, tabIndex: -1 } : {}),
+              ...(triggers.includes('focus') ? { onFocus, onBlur, onKeyDown, tabIndex: -1 } : {}),
             })}
       >
         {children}

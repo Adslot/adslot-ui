@@ -41,6 +41,56 @@ it('should handle onClick when passed', async () => {
   expect(onClick).toHaveBeenCalledTimes(1);
 });
 
+it('should render as a focusable button and handle Enter and Space when onClick is passed', async () => {
+  const onClick = jest.fn();
+  render(<GridCell onClick={onClick} />);
+
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).toHaveAttribute('role', 'button');
+  expect(wrapper).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(wrapper).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onClick).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+it('should not render as a button when onClick is not passed', () => {
+  render(<GridCell />);
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).not.toHaveAttribute('role');
+  expect(wrapper).not.toHaveAttribute('tabindex');
+});
+
+it('should name the button with aria-label when onClick is passed', () => {
+  render(<GridCell onClick={jest.fn()} aria-label="Expand" />);
+  expect(screen.getByRole('button', { name: 'Expand' })).toBeInTheDocument();
+});
+
+it('should not render aria-label or role when onClick is not passed', () => {
+  render(<GridCell aria-label="Expand" />);
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).not.toHaveAttribute('aria-label');
+  expect(wrapper).not.toHaveAttribute('role');
+});
+
+it('should ignore key events from child elements', async () => {
+  const onClick = jest.fn();
+  render(
+    <GridCell onClick={onClick}>
+      <input aria-label="child input" />
+    </GridCell>
+  );
+
+  screen.getByLabelText('child input').focus();
+  await user.keyboard('[Enter][Space]');
+  expect(onClick).not.toHaveBeenCalled();
+});
+
 it('should apply extra classes when passed classSuffixes', () => {
   render(<GridCell classSuffixes={['foo', 'bar']} />);
   expect(screen.getByTestId('grid-cell-wrapper')).toHaveClass(getClassNames(['foo', 'bar']));

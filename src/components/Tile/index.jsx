@@ -1,16 +1,17 @@
 import React from 'react';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import { expandDts } from '../../utils';
+import { expandDts, getButtonProps } from '../../utils';
 import './styles.css';
 
 const baseClass = 'aui--tile';
 
 const Tile = ({ className, title, imgLink, onClick, dts }) => {
   const tileClassNames = classNames(baseClass, className);
+  const buttonProps = getButtonProps(onClick);
 
   return (
-    <div className={tileClassNames} onClick={onClick} {...expandDts(dts)}>
+    <div className={tileClassNames} onClick={onClick} {...buttonProps} {...expandDts(dts)}>
       <div className={`${baseClass}-logo`}>{imgLink ? <img src={imgLink} alt="tile-logo" /> : ''}</div>
       <div className={`${baseClass}-title`}>{title}</div>
     </div>

@@ -28,7 +28,12 @@ describe('<NavItem />', () => {
     expect(screen.getByTestId('nav-item-anchor')).toBeInTheDocument();
     expect(screen.getByTestId('nav-item-component')).toContainElement(screen.getByTestId('nav-item-anchor'));
     expect(screen.getByTestId('nav-item-anchor')).toHaveAttribute('href', '#');
-    expect(screen.getByTestId('nav-item-anchor')).toHaveAttribute('role', 'button');
+    expect(screen.getByRole('link')).toBe(screen.getByTestId('nav-item-anchor'));
+  });
+
+  it('should not expose a button role when given `href`', () => {
+    render(<NavItem activeKey={0} eventKey={0} href="#" />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('should trigger `setActiveKey` and `onSelect` when clicking the nav item', async () => {
@@ -38,6 +43,37 @@ describe('<NavItem />', () => {
     await user.click(screen.getByTestId('nav-item-component'));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith('event-key');
+  });
+
+  it('should render a keyboard-operable button when `onSelect` is given without `href`', async () => {
+    const onSelect = jest.fn();
+    render(<NavItem activeKey={0} eventKey={'event-key'} onSelect={onSelect} />);
+
+    const item = screen.getByTestId('nav-item-component');
+    expect(item).toHaveAttribute('role', 'button');
+    expect(item).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    expect(item).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith('event-key');
+
+    await user.keyboard('[Space]');
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it('should not be focusable when disabled or when `href` is given', () => {
+    const onSelect = jest.fn();
+    const view = render(<NavItem activeKey={0} eventKey={0} disabled onSelect={onSelect} />);
+
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
+
+    view.rerender(<NavItem activeKey={0} eventKey={0} href="#" onSelect={onSelect} />);
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
   });
 
   it('should render disabled nav item', async () => {
