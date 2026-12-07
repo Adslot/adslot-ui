@@ -41,6 +41,10 @@ export default defineConfig([
     },
   },
   {
+    files: ['config/testSetup.js', 'config/testing.js'],
+    languageOptions: eslintPluginJest.configs['flat/recommended'].languageOptions,
+  },
+  {
     files: testFiles,
     ...eslintPluginJestDom.configs['flat/recommended'],
   },
