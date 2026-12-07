@@ -128,15 +128,28 @@ describe('built entries', () => {
     });
   });
 
-  it('binds every default-imported external to its real default export under native ESM', async () => {
+  it('unwraps every default-imported external that native ESM binds to its CommonJS exports', async () => {
     const source = readFileSync(esmPath, 'utf8');
-    const specifiers = _.uniq(
-      _.map([...source.matchAll(/^import\s+[\w$]+\s*(?:,\s*\{[^}]*\})?\s+from\s*["']([^"']+)["']/gm)], 1)
+    const imports = _.uniqBy(
+      _.map(
+        [...source.matchAll(/^import\s+([\w$]+)\s*(?:,\s*\{[^}]*\})?\s+from\s*["']([^"']+)["']/gm)],
+        ([, binding, specifier]) => ({ binding, specifier })
+      ),
+      'specifier'
     );
-    assert.ok(_.size(specifiers) > 0);
-    const modules = await Promise.all(_.map(specifiers, (specifier) => import(specifier)));
-    const namespaceDefaults = _.filter(specifiers, (_specifier, index) => _.get(modules[index], 'default.__esModule'));
-    assert.deepEqual(namespaceDefaults, []);
+    assert.ok(_.size(imports) > 0);
+    const modules = await Promise.all(_.map(imports, ({ specifier }) => import(specifier)));
+    const isOnlyUsedUnwrapped = (binding) => {
+      const name = _.escapeRegExp(binding);
+      const reference = `(?<![\\w$.])${name}(?![\\w$])`;
+      const unwrap = new RegExp(`${reference}\\.__esModule\\s*\\?\\s*${name}\\.default\\s*:\\s*${name}(?![\\w$])`, 'g');
+      return _.size(_.replace(source, unwrap, '').match(new RegExp(reference, 'g'))) === 1;
+    };
+    const unhandled = _.filter(
+      imports,
+      ({ binding }, index) => _.get(modules[index], 'default.__esModule') && !isOnlyUsedUnwrapped(binding)
+    );
+    assert.deepEqual(_.map(unhandled, 'specifier'), []);
   });
 
   it('bundles every dependency stylesheet the components import', () => {
