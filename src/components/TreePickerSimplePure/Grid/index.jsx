@@ -10,6 +10,25 @@ import { TreePickerPropTypesNode } from '../../../prop-types/TreePickerPropTypes
 import './styles.css';
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not(:disabled), [tabindex="0"]';
+const BUTTON_CELL_SELECTOR = '.grid-component-cell-button';
+
+const getRowButtons = (grid) =>
+  _.map(grid.querySelectorAll(BUTTON_CELL_SELECTOR), (cell) => cell.querySelector(FOCUSABLE_SELECTOR));
+
+const getRowButtonFocus = (grid, node) => {
+  const buttonIndex = _.indexOf(getRowButtons(grid), document.activeElement);
+  return buttonIndex === -1 ? null : { node, buttonIndex };
+};
+
+const getFocusTarget = (grid, buttonIndex) => {
+  const buttons = _.isNil(buttonIndex) ? [] : getRowButtons(grid);
+  return (
+    _.find(buttons, _.identity, buttonIndex) ||
+    _.findLast(buttons, _.identity, buttonIndex) ||
+    grid.querySelector(FOCUSABLE_SELECTOR) ||
+    grid
+  );
+};
 
 const TreePickerGrid = ({
   disabled = false,
@@ -32,36 +51,52 @@ const TreePickerGrid = ({
   removeNodePopoverInfoProps,
 }) => {
   const gridRef = React.useRef(null);
-  const expandedNodeRef = React.useRef(null);
+  const pendingFocusRef = React.useRef(null);
   const wasLoadingRef = React.useRef(isLoading);
   const nodesByGroupLabel = _.groupBy(nodes, groupFormatter);
   const emptySvgIcon = hideIcon ? null : emptySvgSymbol;
 
   const expandNodeFromGrid = React.useCallback(
     (node) => {
-      expandedNodeRef.current = gridRef.current.contains(document.activeElement) ? node : null;
+      pendingFocusRef.current = gridRef.current.contains(document.activeElement) ? { node } : null;
       expandNode(node);
     },
     [expandNode]
   );
 
+  const includeNodeFromGrid = React.useCallback(
+    (node) => {
+      pendingFocusRef.current = getRowButtonFocus(gridRef.current, node);
+      includeNode(node);
+    },
+    [includeNode]
+  );
+
+  const removeNodeFromGrid = React.useCallback(
+    (node) => {
+      pendingFocusRef.current = getRowButtonFocus(gridRef.current, node);
+      removeNode(node);
+    },
+    [removeNode]
+  );
+
   React.useEffect(() => {
-    const expandedNode = expandedNodeRef.current;
+    const pendingFocus = pendingFocusRef.current;
     const hasLoadingEnded = wasLoadingRef.current && !isLoading;
     wasLoadingRef.current = isLoading;
-    if (!expandedNode || isLoading) return;
+    if (!pendingFocus || isLoading) return;
 
-    const isExpandedNodeListed = _.some(nodes, { id: expandedNode.id });
-    if (isExpandedNodeListed && !hasLoadingEnded) return;
+    const isPendingNodeListed = _.some(nodes, { id: pendingFocus.node.id });
+    if (isPendingNodeListed && !hasLoadingEnded) return;
 
-    expandedNodeRef.current = null;
-    if (!isExpandedNodeListed && document.activeElement === document.body) {
-      gridRef.current.querySelector(FOCUSABLE_SELECTOR)?.focus();
+    pendingFocusRef.current = null;
+    if (!isPendingNodeListed && document.activeElement === document.body) {
+      getFocusTarget(gridRef.current, pendingFocus.buttonIndex).focus();
     }
   }, [nodes, isLoading]);
 
   return (
-    <Grid ref={gridRef}>
+    <Grid ref={gridRef} tabIndex={_.isEmpty(nodes) ? -1 : undefined}>
       {isLoading ? (
         <div className="loading-nodes-container">
           <Spinner />
@@ -86,11 +121,11 @@ const TreePickerGrid = ({
                   disabled,
                   disableExpand,
                   expandNode: expandNode && expandNodeFromGrid,
-                  includeNode,
+                  includeNode: includeNode && includeNodeFromGrid,
                   itemType,
                   node,
                   nodeRenderer,
-                  removeNode,
+                  removeNode: removeNode && removeNodeFromGrid,
                   selected,
                   valueFormatter,
                   addNodePopoverInfoProps,

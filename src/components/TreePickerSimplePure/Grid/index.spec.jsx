@@ -188,3 +188,35 @@ it('should only make nodes expandable when expandNode is given', async () => {
   await user.click(screen.getByDts('label'));
   expect(expandNode).toHaveBeenCalledWith(expandableNode);
 });
+
+it('should not re-render nodes when re-rendered with the same handlers', () => {
+  const props = {
+    emptyText: 'Empty!',
+    expandNode: jest.fn(),
+    includeNode: jest.fn(),
+    itemType,
+    nodes: [qldNode, saNode],
+    nodeRenderer: jest.fn(_.property('label')),
+    removeNode: jest.fn(),
+    selected: false,
+  };
+
+  const view = render(<TreePickerGrid {...props} />);
+  expect(props.nodeRenderer).toHaveBeenCalledTimes(2);
+
+  view.rerender(<TreePickerGrid {...props} />);
+  expect(props.nodeRenderer).toHaveBeenCalledTimes(2);
+});
+
+it('should keep the default include and remove handlers when none are given', async () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+  const props = { emptyText: 'Empty!', itemType, nodes: [qldNode] };
+
+  const view = render(<TreePickerGrid {...props} selected={false} />);
+  await user.click(screen.getByRole('button', { name: 'Include Queensland' }));
+  expect(console.error).toHaveBeenCalledWith('AdslotUi TreePickerNode needs an includeNode handler for au-qld');
+
+  view.rerender(<TreePickerGrid {...props} selected />);
+  await user.click(screen.getByRole('button', { name: 'Remove Queensland' }));
+  expect(console.error).toHaveBeenCalledWith('AdslotUi TreePickerNode needs a removeNode handler for au-qld');
+});

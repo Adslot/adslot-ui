@@ -95,6 +95,8 @@ describe('keyboard', () => {
       subtree: [expandableNode],
     });
   const getLabelCell = () => _.head(screen.getAllByDts('label'));
+  const getGrid = (pane) =>
+    within(screen.getByDts(`treepicker-splitpane-${pane}-${_.kebabCase(itemType)}`)).getByTestId('grid-wrapper');
 
   it('should expand a node and clear the search with Enter when enabled', async () => {
     const enabledProps = keyboardProps();
@@ -243,11 +245,162 @@ describe('keyboard', () => {
       expect(document.body).toHaveFocus();
     });
 
-    it('should leave focus on the page when the new list has nothing to focus', async () => {
+    it('should move focus to the available list when the new list is empty', async () => {
       render(<DrillDown childNodes={[]} />);
+      expect(getGrid('available')).not.toHaveAttribute('tabindex');
 
       await expandWithEnter();
       expect(screen.getByText('Begin searching.')).toBeInTheDocument();
+      expect(getGrid('available')).toHaveAttribute('tabindex', '-1');
+      expect(getGrid('available')).toHaveFocus();
+    });
+  });
+
+  describe('include and remove', () => {
+    let applyChange;
+
+    const Picker = ({ subtree, initialSelectedNodes = [], onSelectionChange = (apply) => apply() }) => {
+      const [selectedNodes, setSelectedNodes] = React.useState(initialSelectedNodes);
+      const changeSelection = (nextSelectedNodes) => onSelectionChange(() => setSelectedNodes(nextSelectedNodes));
+
+      return (
+        <TreePickerSimplePure
+          {...props}
+          subtree={subtree}
+          selectedNodes={selectedNodes}
+          includeNode={(node) => changeSelection(_.concat(selectedNodes, node))}
+          removeNode={(node) => changeSelection(_.reject(selectedNodes, { id: node.id }))}
+        />
+      );
+    };
+
+    const getButton = (name) => screen.getByRole('button', { name });
+    const pressWithEnter = async (name) => {
+      getButton(name).focus();
+      await user.keyboard('[Enter]');
+    };
+
+    it('should move focus to the next include button after including a node', async () => {
+      render(<Picker subtree={[qldNode, cbrNode, saNode]} />);
+
+      await pressWithEnter('Include Queensland');
+      expect(screen.queryByRole('button', { name: 'Include Queensland' })).not.toBeInTheDocument();
+      expect(getButton('Remove Queensland')).toBeInTheDocument();
+      expect(getButton('Include Canberra')).toHaveFocus();
+    });
+
+    it('should move focus to the previous include button after including the last node', async () => {
+      render(<Picker subtree={[qldNode, cbrNode, saNode]} />);
+
+      await pressWithEnter('Include South Australia');
+      expect(getButton('Include Canberra')).toHaveFocus();
+    });
+
+    it('should move focus to the available list after including its only node', async () => {
+      render(<Picker subtree={[qldNode]} />);
+      expect(getGrid('available')).not.toHaveAttribute('tabindex');
+
+      await pressWithEnter('Include Queensland');
+      expect(screen.getByText('Begin searching.')).toBeInTheDocument();
+      expect(getGrid('available')).toHaveAttribute('tabindex', '-1');
+      expect(getGrid('available')).toHaveFocus();
+    });
+
+    it('should move focus to the next remove button after removing a node', async () => {
+      render(<Picker subtree={[qldNode, saNode, ntNode]} initialSelectedNodes={[qldNode, saNode, ntNode]} />);
+
+      await pressWithEnter('Remove Queensland');
+      expect(getButton('Include Queensland')).toBeInTheDocument();
+      expect(getButton('Remove South Australia')).toHaveFocus();
+    });
+
+    it('should move focus to the previous remove button after removing the last node', async () => {
+      render(<Picker subtree={[qldNode, saNode, ntNode]} initialSelectedNodes={[qldNode, saNode, ntNode]} />);
+
+      await pressWithEnter('Remove Northern Territory');
+      expect(getButton('Remove South Australia')).toHaveFocus();
+    });
+
+    it('should move focus to the selected list after removing its only node', async () => {
+      render(<Picker subtree={[qldNode]} initialSelectedNodes={[qldNode]} />);
+      expect(getGrid('selected')).not.toHaveAttribute('tabindex');
+
+      await pressWithEnter('Remove Queensland');
+      expect(screen.getByText('Nothing selected.')).toBeInTheDocument();
+      expect(getGrid('selected')).toHaveFocus();
+    });
+
+    it('should skip disabled remove buttons when choosing the next one', async () => {
+      render(<Picker subtree={[]} initialSelectedNodes={[saNode, qldNode, actNode, ntNode, cbrNode]} />);
+
+      await pressWithEnter('Remove Queensland');
+      expect(getButton('Remove Australian Capital Territory')).toBeDisabled();
+      expect(getButton('Remove Northern Territory')).toHaveFocus();
+    });
+
+    it('should skip disabled include buttons when choosing the previous one', async () => {
+      render(<Picker subtree={[saNode, qldNode, actNode, ntNode]} />);
+
+      await pressWithEnter('Include Northern Territory');
+      expect(getButton('Include Australian Capital Territory')).toBeDisabled();
+      expect(getButton('Include Queensland')).toHaveFocus();
+    });
+
+    it('should move focus to the first focusable node when no include button is enabled', async () => {
+      const expandableActNode = _.assign({}, actNode, { isExpandable: true });
+      render(<Picker subtree={[qldNode, expandableActNode]} />);
+
+      await pressWithEnter('Include Queensland');
+      const actRow = screen.getByDts(`${_.kebabCase(itemType)}-${actNode.id}`);
+      expect(getButton('Include Australian Capital Territory')).toBeDisabled();
+      expect(within(actRow).getByDts('label')).toHaveFocus();
+    });
+
+    it('should keep focus on the include button when the node stays listed', async () => {
+      const RejectingPicker = () => {
+        const [, setAttempts] = React.useState(0);
+        return (
+          <TreePickerSimplePure
+            {...props}
+            subtree={[qldNode, saNode]}
+            selectedNodes={[]}
+            includeNode={() => setAttempts((attempts) => attempts + 1)}
+          />
+        );
+      };
+      render(<RejectingPicker />);
+
+      await pressWithEnter('Include Queensland');
+      await user.keyboard('[Enter]');
+      expect(getButton('Include Queensland')).toHaveFocus();
+    });
+
+    it('should leave focus where the user moved it while the change was pending', async () => {
+      render(
+        <>
+          <Picker
+            subtree={[qldNode, saNode]}
+            onSelectionChange={(apply) => {
+              applyChange = apply;
+            }}
+          />
+          <button>Outside</button>
+        </>
+      );
+
+      await pressWithEnter('Include Queensland');
+      getButton('Outside').focus();
+
+      act(() => applyChange());
+      expect(screen.queryByRole('button', { name: 'Include Queensland' })).not.toBeInTheDocument();
+      expect(getButton('Outside')).toHaveFocus();
+    });
+
+    it('should not move focus into the list when the include button did not have focus', () => {
+      render(<Picker subtree={[qldNode, saNode]} />);
+
+      act(() => getButton('Include Queensland').click());
+      expect(screen.queryByRole('button', { name: 'Include Queensland' })).not.toBeInTheDocument();
       expect(document.body).toHaveFocus();
     });
   });
