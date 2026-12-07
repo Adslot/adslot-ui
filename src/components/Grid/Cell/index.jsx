@@ -12,6 +12,7 @@ const GridCell = ({
   dts,
   addonClassNames = [],
   'aria-label': ariaLabel,
+  'aria-hidden': ariaHidden,
 }) => {
   const componentClass = 'grid-component-cell';
   const classesList = classSuffixHelper({
@@ -23,7 +24,7 @@ const GridCell = ({
     componentClass,
   });
   const className = classnames(`${componentClass}${classesList}`, ...addonClassNames);
-  const buttonProps = getButtonProps(onClick, ariaLabel);
+  const buttonProps = ariaHidden ? { 'aria-hidden': true } : getButtonProps(onClick, ariaLabel);
   const extraProps = onClick ? { onClick } : {};
 
   return (
@@ -38,6 +39,10 @@ GridCell.propTypes = {
    * list of addOn classNames as array of strings
    */
   addonClassNames: PropTypes.arrayOf(PropTypes.string),
+  /**
+   * hides the gridCell from assistive technology; a clickable gridCell then stays mouse-only and is not focusable
+   */
+  'aria-hidden': PropTypes.bool,
   /**
    * accessible name of the gridCell when it is clickable
    */

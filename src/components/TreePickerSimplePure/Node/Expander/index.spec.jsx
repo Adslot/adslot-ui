@@ -14,9 +14,14 @@ it('should render with default isLoading false', async () => {
   expect(onClickMock).toHaveBeenCalledTimes(1);
 });
 
-it('should expose the expander as a button named Expand', () => {
+it('should hide the expander from assistive technology', () => {
   render(<TreePickerNodeExpander onClick={jest.fn()} />);
-  expect(screen.getByRole('button', { name: 'Expand' })).toBeInTheDocument();
+
+  const expander = screen.getByTestId('grid-cell-wrapper');
+  expect(expander).toHaveAttribute('aria-hidden', 'true');
+  expect(expander).not.toHaveAttribute('role');
+  expect(expander).not.toHaveAttribute('aria-label');
+  expect(screen.queryByRole('button', { hidden: true })).not.toBeInTheDocument();
 });
 
 it('should render with isLoading true', async () => {
@@ -43,11 +48,18 @@ it('should not be a tab stop or respond to Enter when disabled', async () => {
   expect(onClickMock).toHaveBeenCalledTimes(0);
 });
 
-it('should respond to Enter when enabled', async () => {
+it('should stay mouse-only when enabled', async () => {
   const onClickMock = jest.fn();
   render(<TreePickerNodeExpander onClick={onClickMock} />);
 
+  const expander = screen.getByTestId('grid-cell-wrapper');
+  expect(expander).not.toHaveAttribute('tabindex');
+
   await user.tab();
+  expect(expander).not.toHaveFocus();
   await user.keyboard('[Enter]');
+  expect(onClickMock).toHaveBeenCalledTimes(0);
+
+  await user.click(expander);
   expect(onClickMock).toHaveBeenCalledTimes(1);
 });

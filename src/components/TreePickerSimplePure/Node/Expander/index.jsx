@@ -6,7 +6,7 @@ import Spinner from '../../../Spinner';
 const TreePickerNodeExpander = ({ disabled = false, isLoading = false, onClick }) => {
   const props = {
     dts: 'expander',
-    'aria-label': 'Expand',
+    'aria-hidden': true,
     onClick: isLoading || disabled ? null : onClick,
   };
 

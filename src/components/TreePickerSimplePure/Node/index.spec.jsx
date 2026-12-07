@@ -246,12 +246,57 @@ it('should fire expandNode when clicking on the label cell', async () => {
   expect(mockExpand).toHaveBeenCalledTimes(1);
 });
 
-it.each(['label', 'expander'])('should expand from the keyboard on the %s cell', async (dts) => {
+it.each(['[Enter]', '[Space]'])('should expand from the keyboard with %s on the label cell', async (key) => {
   const mockExpand = jest.fn();
   render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
 
-  screen.getByDts(dts).focus();
-  await user.keyboard('[Enter]');
+  screen.getByDts('label').focus();
+  await user.keyboard(key);
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+  expect(mockExpand).toHaveBeenCalledWith(cbrNode);
+});
+
+it('should give an expandable node a single tab stop for expanding', async () => {
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />);
+
+  const expanderCell = screen.getByDts('expander');
+  expect(expanderCell).toHaveAttribute('aria-hidden', 'true');
+  expect(expanderCell).not.toHaveAttribute('role');
+  expect(expanderCell).not.toHaveAttribute('tabindex');
+  expect(screen.queryByRole('button', { name: 'Expand' })).not.toBeInTheDocument();
+
+  await user.tab();
+  expect(screen.getByDts('label')).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'Include Canberra' })).toHaveFocus();
+  await user.tab();
+  expect(document.body).toHaveFocus();
+});
+
+it('should name the expand control after the node it shows', () => {
+  const view = render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />
+  );
+
+  expect(screen.getByRole('button', { name: /^Canberra.*ACT, AU/ })).toBe(screen.getByDts('label'));
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+
+  view.rerender(
+    <TreePickerNode
+      itemType={itemType}
+      node={{ ...maleNode, isExpandable: true }}
+      expandNode={jest.fn()}
+      includeNode={jest.fn()}
+    />
+  );
+  expect(screen.getByRole('button', { name: 'Males' })).toBe(screen.getByDts('label'));
+});
+
+it('should still expand when the expander is clicked', async () => {
+  const mockExpand = jest.fn();
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
+
+  await user.click(screen.getByDts('expander'));
   expect(mockExpand).toHaveBeenCalledTimes(1);
   expect(mockExpand).toHaveBeenCalledWith(cbrNode);
 });

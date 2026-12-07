@@ -78,6 +78,31 @@ it('should not render aria-label or role when onClick is not passed', () => {
   expect(wrapper).not.toHaveAttribute('role');
 });
 
+it('should stay clickable but hidden and unfocusable when aria-hidden is passed with onClick', async () => {
+  const onClick = jest.fn();
+  render(<GridCell onClick={onClick} aria-hidden aria-label="Expand" />);
+
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).toHaveAttribute('aria-hidden', 'true');
+  expect(wrapper).toHaveClass(getClassNames(['clickable']));
+  expect(wrapper).not.toHaveAttribute('role');
+  expect(wrapper).not.toHaveAttribute('tabindex');
+  expect(wrapper).not.toHaveAttribute('aria-label');
+
+  await user.tab();
+  expect(wrapper).not.toHaveFocus();
+  await user.keyboard('[Enter][Space]');
+  expect(onClick).not.toHaveBeenCalled();
+
+  await user.click(wrapper);
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should not render aria-hidden unless it is passed', () => {
+  render(<GridCell onClick={jest.fn()} />);
+  expect(screen.getByTestId('grid-cell-wrapper')).not.toHaveAttribute('aria-hidden');
+});
+
 it('should ignore key events from child elements', async () => {
   const onClick = jest.fn();
   render(
