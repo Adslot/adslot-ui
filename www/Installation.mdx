@@ -21,6 +21,16 @@ npm install adslot-ui
 - [react-dom](https://github.com/facebook/react/tree/master/packages/react-dom) >= 18.0
 - [lodash](https://github.com/lodash/lodash) >= 4.0
 
+### Testing with Jest
+
+`lexical`, `@lexical/*` and `@preact/signals-core` are published as ES modules only. Jest must transform them when your tests load the CommonJS entry, otherwise it fails with "Cannot use import statement outside a module". Add this to your Jest config:
+
+```js
+transformIgnorePatterns: [
+  '[/\\\\]node_modules[/\\\\](?!(lexical|@lexical|@preact/signals-core)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$',
+],
+```
+
 ### Quick Start
 
 You can use any of the components as demonstrated in this documentation. Please refer to each component item to see how they are used.
