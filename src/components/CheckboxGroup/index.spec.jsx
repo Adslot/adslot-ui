@@ -676,3 +676,16 @@ it('should disable checkbox group all within the render that mounts its disabled
 
   act(() => root.unmount());
 });
+
+it('should point the deprecated inline prop to the horizontal orientation', () => {
+  render(
+    <CheckboxGroup {...props} value={['checkbox-value-1']} inline>
+      <CheckboxGroup.Item value="checkbox-value-1" label="Checkbox 1" />
+    </CheckboxGroup>
+  );
+
+  expect(invariant).toHaveBeenCalledWith(
+    false,
+    'CheckboxGroup: the inline prop has been replaced by orientation="horizontal"'
+  );
+});

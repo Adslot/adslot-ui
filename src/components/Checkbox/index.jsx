@@ -144,8 +144,8 @@ Checkbox.propTypes = {
   name: PropTypes.string,
   variant: PropTypes.oneOf(['default', 'box']),
   /**
-   * @function onChange called when checkBox onChange event is fired
-   * @param {string|boolean} nextState - the checked state
+   * Called with the next checked state, `name` and `value` when the checkbox is toggled.
+   * @param {boolean} nextState - the checked state
    * @param {string} name - the checkbox name
    * @param {string|number} value - the checkbox value
    */
@@ -156,11 +156,11 @@ Checkbox.propTypes = {
    */
   checked: PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['partial'])]),
   /**
-   * @deprecated
+   * @deprecated no longer supported
    */
   size: PropTypes.number,
   /**
-   * @deprecated
+   * @deprecated use orientation="horizontal" on the CheckboxGroup instead
    */
   inline: PropTypes.bool,
 };

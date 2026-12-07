@@ -91,7 +91,7 @@ const CheckboxGroup = ({
   const isNested = !_.isEmpty(parentCtx);
 
   invariant(isNested || Array.isArray(value), 'CheckboxGroup: must have an array as value');
-  invariant(!inline, 'CheckboxGroup: the inline prop has been replaced by orientation="vertical"');
+  invariant(!inline, 'CheckboxGroup: the inline prop has been replaced by orientation="horizontal"');
 
   return (
     <CheckboxGroupProvider name={name} value={value} onChange={onChange} getIsChecked={getIsChecked} variant={variant}>
@@ -116,14 +116,14 @@ CheckboxGroup.propTypes = {
   value: PropTypes.array,
   name: PropTypes.string,
   /**
-   * @function onChange
+   * Called with the group's new value and `name` when a checkbox in the group is toggled.
    * @param {array} newValue - the new checkboxGroup value
    * @param {string} name - the checkbox name
    * @param {string|number} value - the changed checkbox's value
    */
   onChange: PropTypes.func,
   /**
-   * @function getIsChecked overrides the default checked state behaviour
+   * Overrides how the group decides whether a checkbox is checked.
    * @param {string|number} itemValue - the checkbox's value
    * @param {array} value - the checkbox group's value
    */

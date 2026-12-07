@@ -136,7 +136,7 @@ Radio.propTypes = {
    */
   disabled: PropTypes.bool,
   /**
-   * @function onChange called when radio onChange event is fired
+   * Called with the radio's `value` when it is selected. Inside a RadioGroup, use the group's `onChange` instead.
    * @param {string|number} value - the radio value
    */
   onChange: PropTypes.func,
@@ -145,7 +145,7 @@ Radio.propTypes = {
    */
   checked: PropTypes.bool,
   /**
-   * @deprecated
+   * @deprecated use orientation="horizontal" on the RadioGroup instead
    */
   inline: PropTypes.bool,
 };

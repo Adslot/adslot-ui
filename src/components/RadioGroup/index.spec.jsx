@@ -174,3 +174,15 @@ it('should work with vertical orientation', async () => {
   await user.keyboard('[ArrowLeft][ArrowRight]');
   expect(props.onChange).toHaveBeenCalledTimes(4);
 });
+
+it('should point the deprecated inline prop to the horizontal orientation', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+
+  expect(() =>
+    render(
+      <RadioGroup name="hobbies" value="swimming" onChange={jest.fn()} inline>
+        <Radio label="Swimming" value="swimming" />
+      </RadioGroup>
+    )
+  ).toThrow('RadioGroup: the inline prop has been replaced by orientation="horizontal"');
+});
