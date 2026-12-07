@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
 import cc from 'classnames';
@@ -33,7 +34,7 @@ const TextInput = React.forwardRef(function TextInput(
 
   const [internalValue, setInternalValue] = React.useState(() => defaultValue || '');
 
-  const getValue = () => `${value || internalValue}`;
+  const getValue = () => `${_.isNil(value) ? internalValue : value}`;
 
   return (
     <div

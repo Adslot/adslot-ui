@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
@@ -10,15 +11,16 @@ const itemClass = 'aui--radio';
 
 const RadioGroupContext = React.createContext({});
 
-const RadioGroupProvider = ({ children, value, onChange, variant, name }) => {
+const RadioGroupProvider = ({ children, value, onChange, variant, name, registerValue }) => {
   const context = React.useMemo(
     () => ({
       value,
       onChange,
       variant,
       name,
+      registerValue,
     }),
-    [value, onChange, variant, name]
+    [value, onChange, variant, name, registerValue]
   );
   return <RadioGroupContext.Provider value={context}>{children}</RadioGroupContext.Provider>;
 };
@@ -40,17 +42,24 @@ const RadioGroup = ({
   invariant(!inline, 'RadioGroup: the inline prop has been replaced by orientation="vertical"');
 
   const ref = React.useRef();
+  const itemValuesRef = React.useRef(new Map());
+
+  const registerValue = React.useCallback((itemValue) => {
+    itemValuesRef.current.set(_.toString(itemValue), itemValue);
+    return () => itemValuesRef.current.delete(_.toString(itemValue));
+  }, []);
 
   useArrowFocus({
     ref,
-    onFocus: (el) => onChange(el.dataset.auiValue),
+    // dataset values are always strings, so map back to the registered value to keep numeric values
+    onFocus: (el) => onChange(itemValuesRef.current.get(el.dataset.auiValue) ?? el.dataset.auiValue),
     selector: `.${itemClass}[role=radio]`,
     loop: true,
     orientation,
   });
 
   return (
-    <RadioGroupProvider value={value} onChange={onChange} variant={variant} name={name}>
+    <RadioGroupProvider value={value} onChange={onChange} variant={variant} name={name} registerValue={registerValue}>
       <div
         {...rest}
         data-testid="radio-group-wrapper"

@@ -159,6 +159,44 @@ it('should disable apply button for empty selection if `allowEmptySelection` is 
   expect(screen.getByText('Apply').parentElement).toBeDisabled();
 });
 
+it('should disable apply button when the last item is deselected if `allowEmptySelection` is false', async () => {
+  const props = { allowEmptySelection: false, initialSelection: getInitialSelection(), items: users, labelFormatter };
+  render(<ListPicker {...props} show modalApply={jest.fn()} modalClose={jest.fn()} />);
+
+  expect(screen.getByText('Apply').parentElement).toBeEnabled();
+
+  await user.click(screen.getAllByTestId('checkbox-input')[1]);
+  expect(screen.getAllByTestId('checkbox-input')[1]).not.toBeChecked();
+  expect(screen.getByText('Apply').parentElement).toBeDisabled();
+
+  await user.click(screen.getAllByTestId('checkbox-input')[0]);
+  expect(screen.getByText('Apply').parentElement).toBeEnabled();
+});
+
+it('should update the apply button when `allowEmptySelection` changes', () => {
+  const props = { items: users, show: true, modalApply: jest.fn(), modalClose: jest.fn() };
+  const view = render(<ListPicker {...props} allowEmptySelection />);
+  expect(screen.getByText('Apply').parentElement).toBeEnabled();
+
+  view.rerender(<ListPicker {...props} allowEmptySelection={false} />);
+  expect(screen.getByText('Apply').parentElement).toBeDisabled();
+
+  view.rerender(<ListPicker {...props} allowEmptySelection />);
+  expect(screen.getByText('Apply').parentElement).toBeEnabled();
+});
+
+it('should enable the apply button again when Cancel restores the initial selection', async () => {
+  const props = { allowEmptySelection: false, initialSelection: getInitialSelection(), items: users, labelFormatter };
+  render(<ListPicker {...props} show modalApply={jest.fn()} modalClose={jest.fn()} />);
+
+  await user.click(screen.getAllByTestId('checkbox-input')[1]);
+  expect(screen.getByText('Apply').parentElement).toBeDisabled();
+
+  await user.click(screen.getByText('Cancel').parentElement);
+  expect(screen.getAllByTestId('checkbox-input')[1]).toBeChecked();
+  expect(screen.getByText('Apply').parentElement).toBeEnabled();
+});
+
 it('should change `selectedItems` state after a `selectItem` action', async () => {
   const props = { initialSelection: getInitialSelection(), labelFormatter, items: users };
   render(<ListPicker {...props} show modalApply={jest.fn()} modalClose={jest.fn()} />);
