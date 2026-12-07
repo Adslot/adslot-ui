@@ -39,9 +39,9 @@ const DatePicker = ({
 
   const isDate = selected instanceof Date;
   const handleChange = React.useCallback(
-    (newDate) => {
+    (newDate, event) => {
       const convertDate = (date) => (isDate || !date ? date : moment(date));
-      onChange?.(_.isArray(newDate) ? _.map(newDate, convertDate) : convertDate(newDate));
+      onChange?.(_.isArray(newDate) ? _.map(newDate, convertDate) : convertDate(newDate), event);
     },
     [isDate, onChange]
   );
@@ -74,6 +74,11 @@ DatePicker.propTypes = {
   disableMomentFormat: PropTypes.bool,
   dateFormat: PropTypes.string,
   dts: PropTypes.string,
+  /**
+   * Called when the date changes.
+   * @param {object|array|null} date - a moment, or a `Date` when `selected` is a `Date`; an array of them with `selectsRange` or `selectsMultiple`
+   * @param {object} [event] - the change, click or keyboard event from react-datepicker; `undefined` for time selection and when `adjustDateOnChange` changes the date during calendar navigation
+   */
   onChange: PropTypes.func.isRequired,
   selected: PropTypes.object,
   startDate: PropTypes.object,

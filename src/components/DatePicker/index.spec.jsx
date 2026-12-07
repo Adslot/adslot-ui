@@ -174,3 +174,135 @@ it('should pass an array of moments to onChange when multiple dates are selected
   await user.click(screen.getByClass('react-datepicker__day--015'));
   expect(_.map(onChange.mock.lastCall[0], (date) => date.format('YYYY-MM-DD'))).toEqual(['2026-12-20']);
 });
+
+it('should pass the click event to onChange when a day is clicked', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} openToDate={new Date(2026, 11, 1)} />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByClass('react-datepicker__day--015'));
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(moment.isMoment(newDate)).toBe(true);
+  expect(newDate.format('YYYY-MM-DD')).toBe('2026-12-15');
+  expect(event).toEqual(expect.objectContaining({ type: 'click' }));
+});
+
+it('should pass the change event to onChange when a date is typed', async () => {
+  const onChange = jest.fn();
+  render(<DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} selected={new Date(2020, 9, 11)} />);
+
+  const datePickerInput = screen.getByClass('test');
+  await user.clear(datePickerInput);
+  await user.keyboard('15 Oct 2020');
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate).toBeInstanceOf(Date);
+  expect(newDate.getDate()).toBe(15);
+  expect(event).toEqual(expect.objectContaining({ type: 'change', target: datePickerInput }));
+});
+
+it('should pass the click event to onChange when a range is selected', async () => {
+  const onChange = jest.fn();
+  const RangeDatePicker = () => {
+    const [range, setRange] = React.useState([null, null]);
+    return (
+      <DatePicker
+        className="test"
+        dateFormat="DD MMM YYYY"
+        selectsRange
+        startDate={range[0]}
+        endDate={range[1]}
+        openToDate={new Date(2026, 11, 1)}
+        onChange={(newRange, event) => {
+          onChange(newRange, event);
+          setRange(newRange);
+        }}
+      />
+    );
+  };
+  render(<RangeDatePicker />);
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByClass('react-datepicker__day--015'));
+  await user.click(screen.getByClass('react-datepicker__day--020'));
+
+  const [newRange, event] = onChange.mock.lastCall;
+  expect(_.map(newRange, (date) => date.format('YYYY-MM-DD'))).toEqual(['2026-12-15', '2026-12-20']);
+  expect(event).toEqual(expect.objectContaining({ type: 'click' }));
+});
+
+it('should pass the keyboard event to onChange when a day is selected with the keyboard', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} openToDate={new Date(2026, 11, 1)} />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.keyboard('{ArrowDown}{ArrowRight}{Enter}');
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate.format('YYYY-MM-DD')).toBe('2026-12-02');
+  expect(event).toEqual(expect.objectContaining({ type: 'keydown', key: 'Enter' }));
+});
+
+it('should pass the click event to onChange when the date is cleared', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      selected={moment('2026-12-15')}
+      isClearable
+    />
+  );
+
+  await user.click(screen.getByClass('react-datepicker__close-icon'));
+
+  expect(onChange).toHaveBeenLastCalledWith(null, expect.objectContaining({ type: 'click' }));
+});
+
+it('should pass no event to onChange when a time is selected', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY HH:mm"
+      onChange={onChange}
+      selected={moment('2026-12-15 10:00')}
+      showTimeSelect
+      timeFormat="HH:mm"
+    />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByText('11:00'));
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate.format('YYYY-MM-DD HH:mm')).toBe('2026-12-15 11:00');
+  expect(event).toBeUndefined();
+});
+
+it('should update a state setter passed as onChange', async () => {
+  const StateDatePicker = () => {
+    const [date, setDate] = React.useState(null);
+    return (
+      <DatePicker
+        className="test"
+        dateFormat="DD MMM YYYY"
+        selected={date}
+        onChange={setDate}
+        openToDate={new Date(2026, 11, 1)}
+      />
+    );
+  };
+  render(<StateDatePicker />);
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByClass('react-datepicker__day--015'));
+
+  expect(screen.getByClass('test')).toHaveValue('15 Dec 2026');
+});
