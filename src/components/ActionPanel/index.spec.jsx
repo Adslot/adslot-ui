@@ -50,6 +50,26 @@ it('should not render modal when isModal is false', () => {
   expect(view.baseElement).not.toHaveClass('modal-open');
 });
 
+it('should keep the modal-open class until every modal panel is closed', () => {
+  const { unmount: unmountFirst } = render(<ActionPanel {...makeProps({ isModal: true })} />);
+  const { unmount: unmountSecond } = render(<ActionPanel {...makeProps({ isModal: true })} />);
+  expect(document.body).toHaveClass('modal-open');
+
+  unmountSecond();
+  expect(document.body).toHaveClass('modal-open');
+
+  unmountFirst();
+  expect(document.body).not.toHaveClass('modal-open');
+});
+
+it('should remove the modal-open class when unmounted while visuallyHidden', () => {
+  const view = render(<ActionPanel {...makeProps({ isModal: true, visuallyHidden: true })} />);
+  expect(view.baseElement).toHaveClass('modal-open');
+
+  view.unmount();
+  expect(view.baseElement).not.toHaveClass('modal-open');
+});
+
 it('should hide the modal with the visuallyHidden prop', () => {
   render(<ActionPanel {...makeProps({ isModal: true, visuallyHidden: true })} />);
 

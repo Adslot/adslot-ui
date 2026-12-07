@@ -57,15 +57,32 @@ const RichTextEditor = ({
     const id = _.uniqueId('file_');
     setFiles((prevState) => ({ ...prevState, [id]: { id, name: file.name, path: '', isUploading: true } }));
 
-    const path = await onFileSelect(file, id);
+    try {
+      const path = await onFileSelect(file, id);
 
-    if (path) {
-      setFiles((prevState) => ({ ...prevState, [id]: { id, name: file.name, path, isUploading: false } }));
+      if (path) {
+        setFiles((prevState) =>
+          _.has(prevState, id) ? { ...prevState, [id]: { id, name: file.name, path, isUploading: false } } : prevState
+        );
+      }
+    } catch (error) {
+      setFiles((prevState) => {
+        const nextState = { ...prevState };
+        delete nextState[id];
+        return nextState;
+      });
+      console.error(error);
     }
   };
 
   const handleFileRemove = async (file) => {
-    await onFileRemove(file);
+    try {
+      await onFileRemove(file);
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+
     setFiles((prevState) => {
       const nextState = { ...prevState };
       delete nextState[file.id];
