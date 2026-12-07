@@ -66,6 +66,13 @@ it('should call breadcrumbOnClick when clicked on breadcrumbs node', async () =>
   expect(props.breadcrumbOnClick).toHaveBeenCalledTimes(1);
 });
 
+it('should not crash when a breadcrumb node is clicked without breadcrumbOnClick', async () => {
+  render(<TreePickerNav {...mockProps({ breadcrumbOnClick: undefined })} />);
+
+  await user.click(screen.queryAllByTestId('breadcrumb-node-wrapper')[0]);
+  expect(screen.getByTestId('breadcrumb-wrapper')).toBeInTheDocument();
+});
+
 it('should hide the search when showSearch is false', () => {
   render(<TreePickerNav {...mockProps({ showSearch: false })} />);
   expect(screen.queryByTestId('search-wrapper')).not.toBeInTheDocument();

@@ -53,3 +53,11 @@ it('should pass next state value to the onChange function', async () => {
   expect(handleChange).toHaveBeenCalledTimes(3);
   expect(handleChange).toHaveBeenCalledWith(false, 'name', 'value');
 });
+
+it('should not throw on click or Space when onChange is not provided', async () => {
+  render(<Checkbox checked label="x" />);
+  await user.click(screen.getByTestId('checkbox-input'));
+  screen.getByTestId('checkbox').focus();
+  await user.keyboard('[Space]');
+  expect(screen.getByTestId('checkbox')).toBeChecked();
+});

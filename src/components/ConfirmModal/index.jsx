@@ -14,12 +14,12 @@ const ConfirmModal = ({
   dts,
 }) => {
   const cancelAction = () => {
-    modalClose();
+    modalClose?.();
   };
 
   const applyAction = () => {
     modalApply();
-    modalClose();
+    modalClose?.();
   };
 
   return (

@@ -6,7 +6,7 @@ import './styles.css';
 
 const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title, animate = true }) => {
   const onHeaderClick = () => {
-    onClick(id);
+    onClick?.(id);
   };
 
   const { height, containerRef, transitionState } = useCollapse({

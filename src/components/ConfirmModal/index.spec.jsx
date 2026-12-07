@@ -69,3 +69,18 @@ it('should call `modalClose` when we click Cancel', async () => {
   await user.click(screen.getByText('Cancel'));
   expect(closeMock).toHaveBeenCalledTimes(1);
 });
+
+it('should not throw when we click Cancel without `modalClose`', async () => {
+  render(<ConfirmModal show modalApply={jest.fn()} />);
+
+  await user.click(screen.getByText('Cancel'));
+  expect(screen.getByTestId('action-panel-wrapper')).toBeInTheDocument();
+});
+
+it('should call `modalApply` and not throw when we click Apply without `modalClose`', async () => {
+  const applyMock = jest.fn();
+  render(<ConfirmModal show modalApply={applyMock} />);
+
+  await user.click(screen.getByTestId('confirm-modal-confirm'));
+  expect(applyMock).toHaveBeenCalledTimes(1);
+});

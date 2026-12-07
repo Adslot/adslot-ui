@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import Card from '../Card';
 import Panel from '../Panel';
 import invariant from '../../invariant';
+import getValidChildren from '../../getValidChildren';
 
 const Accordion = ({ dts, children, maxExpand = 'max', defaultActivePanelIds = [], onPanelClick }) => {
   const [activePanelIds, setActivePanelIds] = React.useState(() => {
@@ -48,9 +49,11 @@ const Accordion = ({ dts, children, maxExpand = 'max', defaultActivePanelIds = [
     "maxExpand must be a positive number or 'max'"
   );
 
+  const panels = getValidChildren(children);
+
   return (
     <Card.Container dts={dts}>
-      <Card.Content fill>{React.Children.map(children, renderPanelFromChildren)}</Card.Content>
+      <Card.Content fill>{_.map(panels, renderPanelFromChildren)}</Card.Content>
     </Card.Container>
   );
 };

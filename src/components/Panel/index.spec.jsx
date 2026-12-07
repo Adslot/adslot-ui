@@ -53,3 +53,9 @@ it('should trigger onClick when clicking header', async () => {
   expect(callback).toHaveBeenCalledTimes(1);
   expect(callback).toHaveBeenCalledWith('3');
 });
+
+it('should not throw when clicking header without onClick', async () => {
+  render(<Panel id="1" title="Panel 1" />);
+  await user.click(screen.getByTestId('panel-header'));
+  expect(screen.getByTestId('panel-header')).toBeInTheDocument();
+});
