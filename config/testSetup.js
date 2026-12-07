@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import failOnConsole from 'jest-fail-on-console'; // https://github.com/jestjs/jest/issues/14352
+import '../src/polyfills';
 
 // for slick-carousel, date picker
 Object.defineProperty(window, 'matchMedia', {

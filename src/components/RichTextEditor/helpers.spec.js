@@ -1,15 +1,4 @@
-import { isValidLinkUrl, plainTextFromHTML } from './helpers';
-
-it('isValidLinkUrl accepts https/mailto', () => {
-  expect(isValidLinkUrl('https://a.com')).toBe(true);
-  expect(isValidLinkUrl('mailto:a@b.com')).toBe(true);
-});
-
-it('isValidLinkUrl rejects unsafe schemes and empty input', () => {
-  expect(isValidLinkUrl(`java${'script'}:alert(1)`)).toBe(false);
-  expect(isValidLinkUrl('data:text/html,<script>')).toBe(false);
-  expect(isValidLinkUrl('')).toBe(false);
-});
+import { plainTextFromHTML } from './helpers';
 
 it('plainTextFromHTML returns empty for nullish / empty input', () => {
   expect(plainTextFromHTML('')).toBe('');

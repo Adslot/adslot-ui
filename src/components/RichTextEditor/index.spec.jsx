@@ -2,10 +2,12 @@ import React from 'react';
 import _ from 'lodash';
 import { screen, render, user, waitFor, renderHook, act, fireEvent } from 'testing';
 import { $createParagraphNode, $createTextNode, $getRoot, $setSelection } from 'lexical';
+import { $createAutoLinkNode, $isAutoLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import invariant from '../../invariant';
 import RichTextEditor from '.';
 import { MentionNode, $isMentionNode } from './MentionNode';
 import { onError } from './helpers';
+import { SafeAutoLinkNode } from './SafeLinkNode';
 import ToolbarButton from './ToolbarButton';
 import FileUploadAction from './FileUploadAction';
 
@@ -531,6 +533,11 @@ describe('<RichTextEditor />', () => {
       expect(RichTextEditor.stateToHTML(state)).toContain('parsed');
     });
 
+    it('should parse a string returned by a custom parser', () => {
+      const state = RichTextEditor.stateFromHTML('<p>parsed</p>', { parser: (html) => html });
+      expect(RichTextEditor.stateToHTML(state)).toContain('parsed');
+    });
+
     it('should report the total character count', () => {
       expect(truncate('<p>abc</p><p>de</p>').totalCharCount).toEqual(5);
     });
@@ -728,6 +735,229 @@ describe('<RichTextEditor />', () => {
       expect(html).toContain('<table');
       expect(html).toContain('a');
       expect(html).toContain('b');
+    });
+  });
+
+  describe('link hardening', () => {
+    const roundTrip = (html) => RichTextEditor.stateToHTML(RichTextEditor.stateFromHTML(html));
+    const queryAnchors = (html) => {
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      return container.querySelectorAll('a');
+    };
+    const roundTripAnchor = (html) => queryAnchors(roundTrip(html))[0];
+
+    it('forces rel="noopener noreferrer" when target="_blank" is set', () => {
+      const anchor = roundTripAnchor('<p><a href="https://example.com" target="_blank" rel="opener">x</a></p>');
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('keeps existing rel tokens other than opener when target="_blank" is set', () => {
+      const anchor = roundTripAnchor(
+        '<p><a href="https://example.com" target="_blank" rel="nofollow opener UGC">x</a></p>'
+      );
+      expect(anchor).toHaveAttribute('rel', 'nofollow ugc noopener noreferrer');
+    });
+
+    it('keeps target="_self" and forces the safe rel', () => {
+      const anchor = roundTripAnchor('<p><a href="https://example.com" target="_self" rel="opener">x</a></p>');
+      expect(anchor).toHaveAttribute('target', '_self');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it.each(['_top', '_parent', 'frame-name'])('drops target="%s"', (target) => {
+      const anchor = roundTripAnchor(`<p><a href="https://example.com" target="${target}">x</a></p>`);
+      expect(anchor).not.toHaveAttribute('target');
+    });
+
+    it.each(['//evil.example', '/\\evil.example', '/&#9;/evil.example', 'tel:1', 'sms:+123'])(
+      'rewrites %s to about:blank',
+      (href) => {
+        const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
+        expect(anchor).toHaveAttribute('href', 'about:blank');
+      }
+    );
+
+    it.each(['https://a.com', 'mailto:a@b.c', '/relative', '#frag'])('keeps %s unchanged', (href) => {
+      const anchor = roundTripAnchor(`<p><a href="${href}">x</a></p>`);
+      expect(anchor).toHaveAttribute('href', href);
+    });
+
+    it('keeps ordinary link markup byte-identical', () => {
+      expect(roundTrip('<p><a href="https://example.com" title="Example">link</a></p>')).toEqual(
+        '<p><a href="https://example.com" title="Example"><span style="white-space: pre-wrap;">link</span></a></p>'
+      );
+    });
+
+    it('hardens links in the HTML emitted through onChange', async () => {
+      const onChange = jest.fn();
+      await renderEditor(
+        <RichTextEditor
+          value={
+            '<p><a href="https://example.com" target="_blank" rel="opener">a</a>' +
+            '<a href="https://example.com" target="_top">b</a>' +
+            '<a href="//evil.example">c</a>' +
+            '<a href="tel:1">d</a>' +
+            '<a href="https://a.com">e</a>' +
+            '<a href="mailto:a@b.c">f</a>' +
+            '<a href="/relative">g</a>' +
+            '<a href="#frag">h</a></p>'
+          }
+          onChange={onChange}
+        />
+      );
+      updateEditor(() => {
+        $getRoot().append($createParagraphNode());
+      });
+      const html = onChange.mock.calls.at(-1)[0];
+      const anchors = queryAnchors(html);
+      expect(anchors[0]).toHaveAttribute('target', '_blank');
+      expect(anchors[0]).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(anchors[1]).not.toHaveAttribute('target');
+      expect(anchors[2]).toHaveAttribute('href', 'about:blank');
+      expect(anchors[3]).toHaveAttribute('href', 'about:blank');
+      expect(anchors[4]).toHaveAttribute('href', 'https://a.com');
+      expect(anchors[5]).toHaveAttribute('href', 'mailto:a@b.c');
+      expect(anchors[6]).toHaveAttribute('href', '/relative');
+      expect(anchors[7]).toHaveAttribute('href', '#frag');
+    });
+
+    it('hardens links created through TOGGLE_LINK_COMMAND', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor initialValue="link me" onChange={onChange} />);
+      updateEditor(() => {
+        const textNode = $getRoot().getFirstChild().getFirstChild();
+        textNode.select(0, textNode.getTextContentSize());
+      });
+      await act(async () => {
+        getEditorInstance().dispatchCommand(TOGGLE_LINK_COMMAND, {
+          url: 'https://example.com',
+          target: '_blank',
+          rel: 'opener',
+        });
+      });
+      const html = onChange.mock.calls.at(-1)[0];
+      const anchor = queryAnchors(html)[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('preserves link hardening through truncation', () => {
+      const editorState = RichTextEditor.stateFromHTML(
+        '<p><a href="https://example.com" target="_blank" rel="opener">abcdefghij</a>klmnop</p>'
+      );
+      const { result } = renderHook(() =>
+        RichTextEditor.useTruncateState({ editorState, briefCharCount: 10, truncateString: '...' })
+      );
+      const html = RichTextEditor.stateToHTML(result.current.truncatedState);
+      const anchor = queryAnchors(html)[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('should still render auto-links', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      updateEditor(() => {
+        const paragraph = $createParagraphNode();
+        const autoLink = $createAutoLinkNode('https://auto.example.com');
+        autoLink.append($createTextNode('https://auto.example.com'));
+        paragraph.append(autoLink);
+        $getRoot().append(paragraph);
+      });
+      const anchor = getEditor().querySelector('a');
+      expect(anchor).toHaveAttribute('href', 'https://auto.example.com');
+      expect(anchor).toHaveTextContent('https://auto.example.com');
+    });
+
+    it('hardens auto-link target and rel', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com', { target: '_blank', rel: 'opener' });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      const anchor = queryAnchors(onChange.mock.calls.at(-1)[0])[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('hardens auto-links pasted as Lexical clipboard data', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        $getRoot().selectStart();
+      });
+      const url = 'https://example.com';
+      const payload = {
+        namespace: 'AdslotRichTextEditor',
+        nodes: [
+          {
+            type: 'autolink',
+            version: 1,
+            url,
+            target: '_blank',
+            rel: 'opener',
+            title: null,
+            isUnlinked: false,
+            direction: null,
+            format: '',
+            indent: 0,
+            children: [{ type: 'text', version: 1, text: url, detail: 0, format: 0, mode: 'normal', style: '' }],
+          },
+        ],
+      };
+      fireEvent.paste(getEditor(), {
+        clipboardData: {
+          getData: (type) => (type === 'application/x-lexical-editor' ? JSON.stringify(payload) : ''),
+          types: ['application/x-lexical-editor'],
+          files: [],
+        },
+      });
+      await waitFor(() => {
+        expect(getEditor().querySelector('a')).toBeInTheDocument();
+      });
+      const anchor = queryAnchors(onChange.mock.calls.at(-1)[0])[0];
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    it('drops disallowed auto-link targets', async () => {
+      const onChange = jest.fn();
+      await renderEditor(<RichTextEditor onChange={onChange} />);
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com', { target: '_top' });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      expect(queryAnchors(onChange.mock.calls.at(-1)[0])[0]).not.toHaveAttribute('target');
+    });
+
+    it('keeps an unlinked auto-link as plain text when it updates', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      let autoLink;
+      updateEditor(() => {
+        autoLink = $createAutoLinkNode('https://auto.example.com', { isUnlinked: true });
+        autoLink.append($createTextNode('https://auto.example.com'));
+        $getRoot().append($createParagraphNode().append(autoLink));
+      });
+      updateEditor(() => {
+        autoLink.setTarget('_blank');
+      });
+      expect(getEditor()).toHaveTextContent('https://auto.example.com');
+      expect(getEditor().querySelector('a')).not.toBeInTheDocument();
+      expect(getEditor().querySelector('[target]')).not.toBeInTheDocument();
+    });
+
+    it('creates auto-links as SafeAutoLinkNode', async () => {
+      await renderEditor(<RichTextEditor onChange={jest.fn()} />);
+      let probe;
+      updateEditor(() => {
+        const autoLink = $createAutoLinkNode('https://auto.example.com');
+        probe = { isSafe: autoLink instanceof SafeAutoLinkNode, isAuto: $isAutoLinkNode(autoLink) };
+      });
+      expect(probe).toEqual({ isSafe: true, isAuto: true });
     });
   });
 

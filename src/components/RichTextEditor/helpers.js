@@ -2,12 +2,11 @@ import _ from 'lodash';
 import { $generateNodesFromDOM } from '@lexical/html';
 import { ListNode, ListItemNode } from '@lexical/list';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import { LinkNode, AutoLinkNode } from '@lexical/link';
 import { TableNode, TableCellNode, TableRowNode } from '@lexical/table';
 import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { $createParagraphNode, $getRoot, $isElementNode, $isParagraphNode } from 'lexical';
 import { MentionNode } from './MentionNode';
-import sanitizeUrl from './sanitizeUrl';
+import { SafeLinkNode, SafeAutoLinkNode, linkNodeReplacement, autoLinkNodeReplacement } from './SafeLinkNode';
 
 const DISCRETE = { discrete: true };
 
@@ -133,8 +132,10 @@ export const buildInitialConfig = ({ value, initialValue, disabled }) => {
       MentionNode,
       HeadingNode,
       QuoteNode,
-      LinkNode,
-      AutoLinkNode,
+      SafeLinkNode,
+      linkNodeReplacement,
+      SafeAutoLinkNode,
+      autoLinkNodeReplacement,
       TableNode,
       TableCellNode,
       TableRowNode,
@@ -160,10 +161,6 @@ export const isEditorEmpty = () => {
   const [first] = children;
   return $isParagraphNode(first) && _.isEqual(first.getTextContent(), '');
 };
-
-// LinkPlugin's validateUrl gate — rejects anything sanitizeUrl strips
-// (i.e. only http/https/mailto survive).
-export const isValidLinkUrl = (url) => !_.isEqual(sanitizeUrl(url), '');
 
 const BLOCK_SELECTOR = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th';
 

@@ -8,17 +8,6 @@ import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { buildInitialConfig } from './helpers';
 import PlainTextPastePlugin from './PlainTextPastePlugin';
 
-// jsdom defines neither DragEvent nor ClipboardEvent; @lexical/rich-text's
-// paste handler probes both via `instanceof` when no plugin claims the paste,
-// which crashes the deferred-paste test below. Minimal Event subclasses
-// satisfy the checks.
-if (typeof globalThis.DragEvent === 'undefined') {
-  globalThis.DragEvent = class DragEvent extends Event {};
-}
-if (typeof globalThis.ClipboardEvent === 'undefined') {
-  globalThis.ClipboardEvent = class ClipboardEvent extends Event {};
-}
-
 const renderPaste = async () => {
   const utils = render(
     <LexicalComposer initialConfig={buildInitialConfig({ initialValue: '', disabled: false })}>

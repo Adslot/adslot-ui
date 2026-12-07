@@ -93,9 +93,7 @@ const ReadMoreProdiver = ({ children, value }) => {
 const useReadMoreCtx = () => React.useContext(ReadMoreContext);
 
 const HTML = ({ dts, truncated, content, briefCharCount = 240, truncateString = '...', parser }) => {
-  const editorState = RichTextEditor.stateFromHTML(content, {
-    parser,
-  });
+  const editorState = React.useMemo(() => RichTextEditor.stateFromHTML(content, { parser }), [content, parser]);
   const { collapsed, collapsedHeightExceeded, hideReadMoreRef } = useReadMoreCtx();
   const isInReadMore = !!hideReadMoreRef;
   const { truncatedState, totalCharCount } = RichTextEditor.useTruncateState({
