@@ -10,6 +10,8 @@ it('should render with defaults', () => {
   expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('placeholder', 'No file selected');
   expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('title', '');
   expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.getByTestId('file-picker-form-control')).toBeDisabled();
+  expect(screen.getByTestId('file-picker-form-control')).not.toHaveClass('aui-clickable');
 
   expect(screen.getByTestId('file-picker-input-button')).toBeEnabled();
   expect(screen.getByTestId('file-picker-input-button-label')).toHaveTextContent('Select');
@@ -40,12 +42,14 @@ it('should render a custom label and placeholder', () => {
 
 it('should do nothing when a change fires with an empty file list', () => {
   const onSelect = jest.fn();
-  render(<FilePicker onSelect={onSelect} />);
+  const onChange = jest.fn();
+  render(<FilePicker onSelect={onSelect} onChange={onChange} />);
 
   const fileInput = screen.getByTestId('file-picker-input-button-input');
   expect(() => fireEvent.change(fileInput, { target: { files: [] } })).not.toThrow();
 
   expect(onSelect).not.toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
   expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
   expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
 });
@@ -181,4 +185,191 @@ it('should not render the file input inside the select button', () => {
   expect(screen.getByTestId('file-picker-input-button')).not.toContainElement(
     screen.getByTestId('file-picker-input-button-input')
   );
+});
+
+it('should call `onChange` with the file name when a file is selected and with an empty string when removed', async () => {
+  const onChange = jest.fn();
+  render(<FilePicker onSelect={jest.fn()} onChange={onChange} />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenLastCalledWith('test.png');
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(onChange).toHaveBeenCalledTimes(2);
+  expect(onChange).toHaveBeenLastCalledWith('');
+});
+
+it('should show `value` as the file name, with the remove button and the select button disabled', () => {
+  render(<FilePicker onSelect={jest.fn()} value="report.pdf" />);
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('report.pdf');
+  expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('title', 'report.pdf');
+  expect(screen.getByTestId('file-picker-remove-button')).toBeInTheDocument();
+  expect(screen.getByTestId('file-picker-input-button')).toBeDisabled();
+});
+
+it('should show the placeholder and enable selecting when `value` is an empty string', () => {
+  render(<FilePicker onSelect={jest.fn()} value="" />);
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('placeholder', 'No file selected');
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByTestId('file-picker-input-button')).toBeEnabled();
+});
+
+it('should show the selected file name when `value` is null', async () => {
+  render(<FilePicker onSelect={jest.fn()} value={null} />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('test.png');
+});
+
+it('should keep showing `value` until the parent changes it', async () => {
+  const onSelect = jest.fn();
+  const onChange = jest.fn();
+  const onRemove = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={onSelect} onChange={onChange} onRemove={onRemove} value="" />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(onSelect).toHaveBeenCalledWith(file);
+  expect(onChange).toHaveBeenLastCalledWith('test.png');
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+
+  rerender(<FilePicker onSelect={onSelect} onChange={onChange} onRemove={onRemove} value="renamed.png" />);
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('renamed.png');
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(onChange).toHaveBeenLastCalledWith('');
+  expect(onRemove).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('renamed.png');
+});
+
+it('should accept another file when the parent keeps `value` empty', async () => {
+  const onSelect = jest.fn();
+  render(<FilePicker onSelect={onSelect} value="" />);
+
+  const firstFile = new File(['first'], 'first.exe', { type: 'application/octet-stream' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), firstFile);
+  expect(screen.getByTestId('file-picker-input-button')).toBeEnabled();
+
+  const secondFile = new File(['second'], 'second.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), secondFile);
+  expect(onSelect).toHaveBeenCalledTimes(2);
+  expect(onSelect).toHaveBeenLastCalledWith(secondFile);
+});
+
+it('should ignore another selection while `value` shows a file name', async () => {
+  const onSelect = jest.fn();
+  const onChange = jest.fn();
+  render(<FilePicker onSelect={onSelect} onChange={onChange} value="report.pdf" />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+
+  expect(onSelect).not.toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('report.pdf');
+});
+
+it('should accept the same file again while the parent keeps `value` empty', async () => {
+  const onSelect = jest.fn();
+  render(<FilePicker onSelect={onSelect} value="" />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(onSelect).toHaveBeenCalledTimes(2);
+});
+
+it('should accept the same file again after the parent clears `value`', async () => {
+  const onSelect = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={onSelect} value="" />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  rerender(<FilePicker onSelect={onSelect} value="test.png" />);
+  rerender(<FilePicker onSelect={onSelect} value="" />);
+
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(onSelect).toHaveBeenCalledTimes(2);
+});
+
+it('should not show a file the parent left out of `value` after `value` is unset', async () => {
+  const onSelect = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={onSelect} value="" />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  rerender(<FilePicker onSelect={onSelect} />);
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByTestId('file-picker-input-button')).toBeEnabled();
+});
+
+it('should call `onClick` when the file name is clicked', async () => {
+  const onClick = jest.fn();
+  render(<FilePicker onSelect={jest.fn()} onClick={onClick} value="report.pdf" />);
+
+  expect(screen.getByTestId('file-picker-form-control')).toBeEnabled();
+  expect(screen.getByTestId('file-picker-form-control')).toHaveClass('aui-file-input aui-clickable');
+  expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('type', 'button');
+  expect(screen.getByTestId('file-picker-form-control')).toHaveAttribute('title', 'report.pdf');
+
+  await user.click(screen.getByTestId('file-picker-form-control'));
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should let keyboard users focus and activate the file name', async () => {
+  const onClick = jest.fn();
+  render(<FilePicker onSelect={jest.fn()} onClick={onClick} value="report.pdf" />);
+
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'report.pdf' })).toHaveFocus();
+
+  await user.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should keep the file name a disabled field when `onClick` is not set', async () => {
+  render(<FilePicker onSelect={jest.fn()} />);
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  expect(screen.getByTestId('file-picker-form-control')).toBeDisabled();
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('test.png');
+  expect(screen.getByTestId('file-picker-form-control')).not.toHaveClass('aui-clickable');
+});
+
+it('should make the selected file name clickable when the picker is disabled', async () => {
+  const onClick = jest.fn();
+  render(<FilePicker onSelect={jest.fn()} onClick={onClick} value="report.pdf" disabled />);
+
+  await user.click(screen.getByTestId('file-picker-form-control'));
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should not call `onClick` when no file name is shown', async () => {
+  const onClick = jest.fn();
+  render(<FilePicker onSelect={jest.fn()} onClick={onClick} />);
+
+  expect(screen.getByTestId('file-picker-form-control')).toBeDisabled();
+  expect(screen.getByTestId('file-picker-form-control')).not.toHaveClass('aui-clickable');
+
+  await user.click(screen.getByTestId('file-picker-form-control'));
+  expect(onClick).not.toHaveBeenCalled();
+
+  const file = new File(['test'], 'test.png', { type: 'image/png' });
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
+  await user.click(screen.getByTestId('file-picker-form-control'));
+  expect(onClick).toHaveBeenCalledTimes(1);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  await user.click(screen.getByTestId('file-picker-form-control'));
+  expect(onClick).toHaveBeenCalledTimes(1);
 });

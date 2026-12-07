@@ -13,21 +13,31 @@ const FilePicker = ({
   filter,
   isHighlighted = false,
   label = 'Select',
+  onChange,
+  onClick,
   onRemove,
   onSelect,
   placeholder = 'No file selected',
+  value,
 }) => {
   const fileInputRef = React.useRef();
-  const [fileName, setFileName] = React.useState('');
+  const [selectedFileName, setSelectedFileName] = React.useState('');
+  const isControlled = !_.isNil(value);
+  const fileName = isControlled ? value : selectedFileName;
   const isFileSelected = !_.isEmpty(fileName);
 
-  const onChange = (changeEvent) => {
+  const selectFile = (changeEvent) => {
     const file = _.first(changeEvent.target.files);
     if (isFileSelected || _.isNil(file)) {
       return;
     }
-    setFileName(file.name);
+    if (isControlled) {
+      fileInputRef.current.value = '';
+    } else {
+      setSelectedFileName(file.name);
+    }
     onSelect(file);
+    onChange?.(file.name);
   };
 
   const onUploadBtnClick = () => {
@@ -36,22 +46,35 @@ const FilePicker = ({
 
   const removeFile = () => {
     fileInputRef.current.value = '';
-    setFileName('');
+    setSelectedFileName('');
+    onChange?.('');
     onRemove?.();
   };
 
   return (
     <div data-testid="file-picker-wrapper" className={classNames(baseClass, isHighlighted && `${baseClass}-highlight`)}>
-      <input
-        data-testid="file-picker-form-control"
-        className="aui-file-input"
-        type="text"
-        disabled
-        placeholder={placeholder}
-        readOnly="readonly"
-        value={fileName}
-        title={fileName}
-      />
+      {isFileSelected && _.isFunction(onClick) ? (
+        <button
+          data-testid="file-picker-form-control"
+          className="aui-file-input aui-clickable"
+          type="button"
+          title={fileName}
+          onClick={onClick}
+        >
+          {fileName}
+        </button>
+      ) : (
+        <input
+          data-testid="file-picker-form-control"
+          className="aui-file-input"
+          type="text"
+          disabled
+          placeholder={placeholder}
+          readOnly="readonly"
+          value={fileName}
+          title={fileName}
+        />
+      )}
       <div className="input-group-btn">
         {isFileSelected ? (
           <Button
@@ -76,7 +99,7 @@ const FilePicker = ({
           className="hidden-input"
           ref={fileInputRef}
           type="file"
-          onChange={onChange}
+          onChange={selectFile}
           accept={filter}
           disabled={disabled}
           data-test-selector={dts}
@@ -108,6 +131,14 @@ FilePicker.propTypes = {
    */
   label: PropTypes.string,
   /**
+   * function called with the file name when a file is selected, and with an empty string when it is removed
+   */
+  onChange: PropTypes.func,
+  /**
+   * function called when the file name is clicked; the file name is clickable only while one is shown
+   */
+  onClick: PropTypes.func,
+  /**
    * function called when onRemove event is fired
    */
   onRemove: PropTypes.func,
@@ -119,6 +150,10 @@ FilePicker.propTypes = {
    * determines the placeholder when no file is selected
    */
   placeholder: PropTypes.string,
+  /**
+   * the file name to show; set it to control the file name, or leave it unset to show the selected file's name
+   */
+  value: PropTypes.string,
 };
 
 export default FilePicker;
