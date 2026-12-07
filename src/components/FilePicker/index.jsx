@@ -21,6 +21,8 @@ const FilePicker = ({
   value,
 }) => {
   const fileInputRef = React.useRef();
+  const selectLabelRef = React.useRef();
+  const focusSelectOnRemoveRef = React.useRef(false);
   const [selectedFileName, setSelectedFileName] = React.useState('');
   const isControlled = !_.isNil(value);
   const fileName = isControlled ? value : selectedFileName;
@@ -44,12 +46,21 @@ const FilePicker = ({
     fileInputRef.current.click();
   };
 
-  const removeFile = () => {
+  const removeFile = (event) => {
+    focusSelectOnRemoveRef.current = event.currentTarget === document.activeElement;
     fileInputRef.current.value = '';
     setSelectedFileName('');
     onChange?.('');
     onRemove?.();
   };
+
+  React.useLayoutEffect(() => {
+    if (isFileSelected || !focusSelectOnRemoveRef.current) return;
+    focusSelectOnRemoveRef.current = false;
+    if (document.activeElement === document.body) {
+      selectLabelRef.current.closest('button').focus();
+    }
+  }, [isFileSelected]);
 
   return (
     <div data-testid="file-picker-wrapper" className={classNames(baseClass, isHighlighted && `${baseClass}-highlight`)}>
@@ -80,8 +91,11 @@ const FilePicker = ({
           <Button
             data-testid="file-picker-remove-button"
             className="remove-file"
-            aria-label="Remove file"
+            aria-label={`Remove ${fileName}`}
             onClick={removeFile}
+            onBlur={() => {
+              focusSelectOnRemoveRef.current = false;
+            }}
           >
             ×
           </Button>
@@ -92,7 +106,9 @@ const FilePicker = ({
           onClick={onUploadBtnClick}
           disabled={disabled || isFileSelected}
         >
-          <span data-testid="file-picker-input-button-label">{label}</span>
+          <span data-testid="file-picker-input-button-label" ref={selectLabelRef}>
+            {label}
+          </span>
         </Button>
         <input
           data-testid="file-picker-input-button-input"

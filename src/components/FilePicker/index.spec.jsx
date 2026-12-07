@@ -2,6 +2,18 @@ import React from 'react';
 import { fireEvent, render, screen, user } from 'testing';
 import FilePicker from '.';
 
+const ControlledFilePicker = ({ initialValue }) => {
+  const [value, setValue] = React.useState(initialValue);
+  return (
+    <>
+      <FilePicker onSelect={jest.fn()} onChange={setValue} value={value} />
+      <button type="button" onClick={() => setValue('')}>
+        Clear
+      </button>
+    </>
+  );
+};
+
 it('should render with defaults', () => {
   render(<FilePicker onSelect={jest.fn()} />);
   expect(screen.getByTestId('file-picker-wrapper')).toHaveClass('filepicker-component');
@@ -171,13 +183,182 @@ it('should render with `dts` and `isHighlighted`', () => {
   expect(screen.getByDts('test-file-picker-input')).toBe(screen.getByTestId('file-picker-input-button-input'));
 });
 
-it('should give the remove button an accessible name', async () => {
+it('should name the remove button after the selected file', async () => {
   render(<FilePicker onSelect={jest.fn()} />);
 
   const file = new File(['test'], 'test.png', { type: 'image/png' });
   await user.upload(screen.getByTestId('file-picker-input-button-input'), file);
 
-  expect(screen.getByRole('button', { name: 'Remove file' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove test.png' })).toBeInTheDocument();
+});
+
+it('should rename the remove button after another file is selected', async () => {
+  render(<FilePicker onSelect={jest.fn()} />);
+
+  const fileInput = screen.getByTestId('file-picker-input-button-input');
+  await user.upload(fileInput, new File(['test'], 'test.png', { type: 'image/png' }));
+  await user.click(screen.getByRole('button', { name: 'Remove test.png' }));
+  await user.upload(fileInput, new File(['other'], 'other.png', { type: 'image/png' }));
+
+  expect(screen.getByRole('button', { name: 'Remove other.png' })).toBeInTheDocument();
+});
+
+it('should name the remove button after `value`', () => {
+  render(<FilePicker onSelect={jest.fn()} value="contract.pdf" />);
+  expect(screen.getByRole('button', { name: 'Remove contract.pdf' })).toBeInTheDocument();
+});
+
+it('should move focus to the select button when the file is removed by click', async () => {
+  render(<FilePicker onSelect={jest.fn()} />);
+
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), new File(['test'], 'test.png'));
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByTestId('file-picker-input-button')).toHaveFocus();
+});
+
+it.each(['{Enter}', ' '])('should move focus to the select button when the file is removed with %p', async (key) => {
+  render(<ControlledFilePicker initialValue="report.pdf" />);
+
+  await user.tab();
+  expect(screen.getByTestId('file-picker-remove-button')).toHaveFocus();
+
+  await user.keyboard(key);
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.getByTestId('file-picker-input-button')).toHaveFocus();
+});
+
+it('should move focus to the select button when the parent clears `value` on change', async () => {
+  render(<ControlledFilePicker initialValue="report.pdf" />);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(screen.getByTestId('file-picker-input-button')).toHaveFocus();
+});
+
+it('should move focus to the select button when the parent clears `value` after the removal', async () => {
+  const onChange = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={jest.fn()} onChange={onChange} value="report.pdf" />);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(onChange).toHaveBeenLastCalledWith('');
+  expect(screen.getByTestId('file-picker-remove-button')).toHaveFocus();
+
+  rerender(<FilePicker onSelect={jest.fn()} onChange={onChange} value="" />);
+
+  expect(screen.getByTestId('file-picker-input-button')).toHaveFocus();
+});
+
+it('should not move focus when the parent clears `value` with nothing focused', () => {
+  const { rerender } = render(<FilePicker onSelect={jest.fn()} value="report.pdf" />);
+  expect(document.body).toHaveFocus();
+
+  rerender(<FilePicker onSelect={jest.fn()} value="" />);
+
+  expect(screen.getByTestId('file-picker-input-button')).toBeEnabled();
+  expect(document.body).toHaveFocus();
+});
+
+it('should keep focus on the control that cleared `value`', async () => {
+  render(<ControlledFilePicker initialValue="report.pdf" />);
+
+  await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus();
+});
+
+it('should not move focus when the file is removed while focus is elsewhere', async () => {
+  const onRemove = jest.fn();
+  render(
+    <>
+      <FilePicker onSelect={jest.fn()} onRemove={onRemove} />
+      <button type="button">Other</button>
+    </>
+  );
+
+  await user.upload(screen.getByTestId('file-picker-input-button-input'), new File(['test'], 'test.png'));
+  screen.getByRole('button', { name: 'Other' }).focus();
+  fireEvent.click(screen.getByTestId('file-picker-remove-button'));
+
+  expect(onRemove).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus();
+});
+
+it('should not move focus when the file is removed with nothing focused', () => {
+  render(<ControlledFilePicker initialValue="report.pdf" />);
+
+  fireEvent.click(screen.getByTestId('file-picker-remove-button'));
+
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('');
+  expect(document.body).toHaveFocus();
+});
+
+it('should move focus only once per removal', async () => {
+  const onChange = jest.fn();
+  const { rerender } = render(<FilePicker onSelect={jest.fn()} onChange={onChange} value="report.pdf" />);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  rerender(<FilePicker onSelect={jest.fn()} onChange={onChange} value="" />);
+  expect(screen.getByTestId('file-picker-input-button')).toHaveFocus();
+
+  screen.getByTestId('file-picker-input-button').blur();
+  rerender(<FilePicker onSelect={jest.fn()} onChange={onChange} value="other.pdf" />);
+  rerender(<FilePicker onSelect={jest.fn()} onChange={onChange} value="" />);
+
+  expect(document.body).toHaveFocus();
+});
+
+it('should not move focus when the parent clears `value` after focus left a rejected removal', async () => {
+  const renderPicker = (value) => (
+    <>
+      <FilePicker onSelect={jest.fn()} onChange={jest.fn()} value={value} />
+      <button type="button">Other</button>
+    </>
+  );
+  const { rerender } = render(renderPicker('report.pdf'));
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(screen.getByTestId('file-picker-form-control')).toHaveValue('report.pdf');
+
+  await user.click(screen.getByRole('button', { name: 'Other' }));
+  rerender(renderPicker(''));
+
+  expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus();
+});
+
+it('should not move focus when the parent clears `value` after focus left a rejected removal for the page', async () => {
+  const { rerender } = render(<FilePicker onSelect={jest.fn()} onChange={jest.fn()} value="report.pdf" />);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+  expect(screen.getByTestId('file-picker-remove-button')).toHaveFocus();
+
+  await user.click(document.body);
+  rerender(<FilePicker onSelect={jest.fn()} onChange={jest.fn()} value="" />);
+
+  expect(document.body).toHaveFocus();
+});
+
+it('should not move focus when another control takes it as the file is removed', async () => {
+  const FilePickerWithNotes = () => {
+    const [value, setValue] = React.useState('report.pdf');
+    return (
+      <>
+        {value === '' && <input aria-label="Notes" autoFocus />}
+        <FilePicker onSelect={jest.fn()} onChange={setValue} value={value} />
+      </>
+    );
+  };
+  render(<FilePickerWithNotes />);
+
+  await user.click(screen.getByTestId('file-picker-remove-button'));
+
+  expect(screen.queryByTestId('file-picker-remove-button')).not.toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveFocus();
 });
 
 it('should not render the file input inside the select button', () => {
