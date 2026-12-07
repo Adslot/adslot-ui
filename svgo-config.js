@@ -21,9 +21,10 @@ export default {
     {
       name: 'removeAttrs',
       params: {
-        attrs: ['id'],
+        attrs: ['class'],
       },
     },
     { name: 'removeDimensions' },
+    { name: 'prefixIds' },
   ],
 };
