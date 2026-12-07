@@ -103,6 +103,34 @@ it('should not render aria-hidden unless it is passed', () => {
   expect(screen.getByTestId('grid-cell-wrapper')).not.toHaveAttribute('aria-hidden');
 });
 
+it('should stay a focusable button without the clickable class when aria-busy and aria-disabled are passed', async () => {
+  const onClick = jest.fn();
+  render(<GridCell onClick={onClick} aria-busy aria-disabled aria-label="Expand" />);
+
+  const wrapper = screen.getByRole('button', { name: 'Expand' });
+  expect(wrapper).toHaveAttribute('aria-busy', 'true');
+  expect(wrapper).toHaveAttribute('aria-disabled', 'true');
+  expect(wrapper).toHaveAttribute('tabindex', '0');
+  expect(wrapper).not.toHaveClass(getClassNames(['clickable']));
+
+  await user.tab();
+  expect(wrapper).toHaveFocus();
+  await user.keyboard('[Enter]');
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should not render aria-busy or aria-disabled unless they are true', () => {
+  const view = render(<GridCell onClick={jest.fn()} />);
+  const wrapper = screen.getByTestId('grid-cell-wrapper');
+  expect(wrapper).not.toHaveAttribute('aria-busy');
+  expect(wrapper).not.toHaveAttribute('aria-disabled');
+
+  view.rerender(<GridCell onClick={jest.fn()} aria-busy={false} aria-disabled={false} />);
+  expect(wrapper).not.toHaveAttribute('aria-busy');
+  expect(wrapper).not.toHaveAttribute('aria-disabled');
+  expect(wrapper).toHaveClass(getClassNames(['clickable']));
+});
+
 it('should ignore key events from child elements', async () => {
   const onClick = jest.fn();
   render(

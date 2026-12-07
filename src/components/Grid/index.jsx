@@ -3,11 +3,11 @@ import PropTypes from 'prop-types';
 import { expandDts } from '../../utils';
 import './styles.css';
 
-const Grid = ({ children, dts }) => (
-  <div data-testid="grid-wrapper" className="grid-component" {...expandDts(dts)}>
+const Grid = React.forwardRef(({ children, dts }, ref) => (
+  <div ref={ref} data-testid="grid-wrapper" className="grid-component" {...expandDts(dts)}>
     {children}
   </div>
-);
+));
 
 Grid.propTypes = {
   /**

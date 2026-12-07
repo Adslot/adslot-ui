@@ -1,10 +1,10 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, user } from 'testing';
+import { render, screen, user, within, act } from 'testing';
 import TreePickerSimplePure, { removeSelected } from '.';
 import TreePickerMocks from './mocks';
 
-const { actNode, initialSelection, itemType, ntNode, qldNode, saNode } = TreePickerMocks;
+const { actNode, cbrNode, initialSelection, itemType, ntNode, qldNode, saNode } = TreePickerMocks;
 const svgSymbol = <div className="testing-svg-symbol" />;
 
 const props = {
@@ -133,6 +133,123 @@ describe('keyboard', () => {
     getLabelCell().focus();
     await user.keyboard('[Enter]');
     expect(includeProps.expandNode).toHaveBeenCalledWith(expandableNode);
+  });
+
+  describe('drill-down', () => {
+    const expandableChild = _.assign({}, qldNode, { isExpandable: true });
+    let showChildren;
+    let restoreList;
+
+    const loadingState = { isLoading: true, subtree: [] };
+
+    const DrillDown = ({ childNodes, pendingState }) => {
+      const [state, setState] = React.useState({ breadcrumbNodes: [], isLoading: false, subtree: [expandableNode] });
+      const expandNode = (node) => {
+        showChildren = () => setState({ breadcrumbNodes: [node], isLoading: false, subtree: childNodes });
+        restoreList = () => setState(state);
+        if (pendingState) setState(_.assign({}, state, pendingState));
+        else showChildren();
+      };
+
+      return <TreePickerSimplePure {...props} {...state} expandNode={expandNode} />;
+    };
+
+    const getRow = (node) => screen.queryByDts(`${_.kebabCase(itemType)}-${node.id}`);
+    const expandWithEnter = async () => {
+      within(getRow(expandableNode)).getByDts('label').focus();
+      await user.keyboard('[Enter]');
+    };
+
+    it('should move focus to the first node of the new list after expanding with Enter', async () => {
+      render(<DrillDown childNodes={[expandableChild, cbrNode]} />);
+
+      await expandWithEnter();
+      expect(getRow(expandableNode)).not.toBeInTheDocument();
+      expect(screen.getAllByTestId('breadcrumb-node-wrapper')).toHaveLength(2);
+      expect(within(getRow(expandableChild)).getByDts('label')).toHaveFocus();
+    });
+
+    it('should focus the include button when the first new node cannot be expanded', async () => {
+      render(<DrillDown childNodes={[qldNode, cbrNode]} />);
+
+      await expandWithEnter();
+      expect(screen.getByRole('button', { name: 'Include Queensland' })).toHaveFocus();
+    });
+
+    it('should keep focus on the expanding node until it leaves the list', async () => {
+      render(<DrillDown childNodes={[expandableChild]} pendingState={{ breadcrumbNodes: [expandableNode] }} />);
+
+      await expandWithEnter();
+      const expandingLabelCell = within(getRow(expandableNode)).getByDts('label');
+      expect(screen.getAllByTestId('breadcrumb-node-wrapper')).toHaveLength(2);
+      expect(expandingLabelCell).toHaveAttribute('aria-busy', 'true');
+      expect(expandingLabelCell).toHaveFocus();
+
+      act(() => showChildren());
+      expect(within(getRow(expandableChild)).getByDts('label')).toHaveFocus();
+    });
+
+    it('should move focus to the first new node once the loading list is replaced', async () => {
+      render(<DrillDown childNodes={[expandableChild]} pendingState={loadingState} />);
+
+      await expandWithEnter();
+      expect(screen.getByText('Loading…')).toBeInTheDocument();
+
+      act(() => showChildren());
+      expect(within(getRow(expandableChild)).getByDts('label')).toHaveFocus();
+    });
+
+    it('should skip disabled include buttons when choosing where to move focus', async () => {
+      render(<DrillDown childNodes={[_.assign({}, qldNode, { isSelectable: false }), cbrNode]} />);
+
+      await expandWithEnter();
+      expect(screen.getByRole('button', { name: 'Include Queensland' })).toBeDisabled();
+      expect(within(getRow(cbrNode)).getByDts('label')).toHaveFocus();
+    });
+
+    it('should not move focus later when loading ends with the expanding node still listed', async () => {
+      render(<DrillDown childNodes={[expandableChild]} pendingState={loadingState} />);
+
+      await expandWithEnter();
+      act(() => restoreList());
+      expect(getRow(expandableNode)).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+
+      act(() => showChildren());
+      expect(getRow(expandableChild)).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should leave focus where the user moved it while the list was loading', async () => {
+      render(
+        <>
+          <DrillDown childNodes={[expandableChild]} pendingState={loadingState} />
+          <button>Outside</button>
+        </>
+      );
+
+      await expandWithEnter();
+      screen.getByRole('button', { name: 'Outside' }).focus();
+
+      act(() => showChildren());
+      expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+    });
+
+    it('should not move focus into the list when a node is expanded with the mouse from outside it', async () => {
+      render(<DrillDown childNodes={[expandableChild]} />);
+
+      await user.click(within(getRow(expandableNode)).getByDts('expander'));
+      expect(getRow(expandableChild)).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should leave focus on the page when the new list has nothing to focus', async () => {
+      render(<DrillDown childNodes={[]} />);
+
+      await expandWithEnter();
+      expect(screen.getByText('Begin searching.')).toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
   });
 });
 

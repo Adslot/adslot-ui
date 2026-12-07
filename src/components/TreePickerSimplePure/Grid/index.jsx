@@ -9,6 +9,8 @@ import Spinner from '../../Spinner';
 import { TreePickerPropTypesNode } from '../../../prop-types/TreePickerPropTypes';
 import './styles.css';
 
+const FOCUSABLE_SELECTOR = 'a[href], button:not(:disabled), [tabindex="0"]';
+
 const TreePickerGrid = ({
   disabled = false,
   disableExpand = false,
@@ -29,11 +31,37 @@ const TreePickerGrid = ({
   addNodePopoverInfoProps,
   removeNodePopoverInfoProps,
 }) => {
+  const gridRef = React.useRef(null);
+  const expandedNodeRef = React.useRef(null);
+  const wasLoadingRef = React.useRef(isLoading);
   const nodesByGroupLabel = _.groupBy(nodes, groupFormatter);
   const emptySvgIcon = hideIcon ? null : emptySvgSymbol;
 
+  const expandNodeFromGrid = React.useCallback(
+    (node) => {
+      expandedNodeRef.current = gridRef.current.contains(document.activeElement) ? node : null;
+      expandNode(node);
+    },
+    [expandNode]
+  );
+
+  React.useEffect(() => {
+    const expandedNode = expandedNodeRef.current;
+    const hasLoadingEnded = wasLoadingRef.current && !isLoading;
+    wasLoadingRef.current = isLoading;
+    if (!expandedNode || isLoading) return;
+
+    const isExpandedNodeListed = _.some(nodes, { id: expandedNode.id });
+    if (isExpandedNodeListed && !hasLoadingEnded) return;
+
+    expandedNodeRef.current = null;
+    if (!isExpandedNodeListed && document.activeElement === document.body) {
+      gridRef.current.querySelector(FOCUSABLE_SELECTOR)?.focus();
+    }
+  }, [nodes, isLoading]);
+
   return (
-    <Grid>
+    <Grid ref={gridRef}>
       {isLoading ? (
         <div className="loading-nodes-container">
           <Spinner />
@@ -57,7 +85,7 @@ const TreePickerGrid = ({
                 {...{
                   disabled,
                   disableExpand,
-                  expandNode,
+                  expandNode: expandNode && expandNodeFromGrid,
                   includeNode,
                   itemType,
                   node,

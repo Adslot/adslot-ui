@@ -35,6 +35,7 @@ class TreePickerNode extends React.PureComponent {
   }
 
   setLoadingAndExpandNode = () => {
+    if (this.state.isLoading) return;
     this.setState({ isLoading: true }, () => this.props.expandNode(this.props.node));
   };
 
@@ -65,7 +66,13 @@ class TreePickerNode extends React.PureComponent {
     ) : null;
 
     const labelCellProps =
-      isExpandable && !disableExpand && !this.state.isLoading ? { onClick: this.setLoadingAndExpandNode } : {};
+      isExpandable && !disableExpand
+        ? {
+            onClick: this.setLoadingAndExpandNode,
+            'aria-busy': this.state.isLoading,
+            'aria-disabled': this.state.isLoading,
+          }
+        : {};
 
     const classNames = classnames(baseClass, {
       'child-node': isChildNode,

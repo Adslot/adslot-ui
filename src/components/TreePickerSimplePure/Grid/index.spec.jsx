@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import TreePickerGrid from '.';
 import TreePickerMocks from '../mocks';
 
@@ -173,4 +173,18 @@ it('should hide the emptySvgSymbol of the tree picker grid as expected', () => {
   view.rerender(<TreePickerGrid {...props} hideIcon />);
 
   expect(screen.queryByTestId('testing-svg-symbol')).not.toBeInTheDocument();
+});
+
+it('should only make nodes expandable when expandNode is given', async () => {
+  const expandNode = jest.fn();
+  const expandableNode = _.assign({}, qldNode, { isExpandable: true });
+  const props = { emptyText: 'Empty!', includeNode: jest.fn(), itemType, nodes: [expandableNode], selected: false };
+
+  const view = render(<TreePickerGrid {...props} />);
+  expect(screen.queryByDts('expander')).not.toBeInTheDocument();
+  expect(screen.getByDts('label')).not.toHaveAttribute('role');
+
+  view.rerender(<TreePickerGrid {...props} expandNode={expandNode} />);
+  await user.click(screen.getByDts('label'));
+  expect(expandNode).toHaveBeenCalledWith(expandableNode);
 });

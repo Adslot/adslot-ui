@@ -13,13 +13,15 @@ const GridCell = ({
   addonClassNames = [],
   'aria-label': ariaLabel,
   'aria-hidden': ariaHidden,
+  'aria-busy': ariaBusy,
+  'aria-disabled': ariaDisabled,
 }) => {
   const componentClass = 'grid-component-cell';
   const classesList = classSuffixHelper({
     classSuffixes,
     suffixOptions: {
       stretch,
-      clickable: onClick,
+      clickable: onClick && !ariaDisabled,
     },
     componentClass,
   });
@@ -28,7 +30,15 @@ const GridCell = ({
   const extraProps = onClick ? { onClick } : {};
 
   return (
-    <div data-testid="grid-cell-wrapper" className={className} {...extraProps} {...buttonProps} {...expandDts(dts)}>
+    <div
+      data-testid="grid-cell-wrapper"
+      className={className}
+      aria-busy={ariaBusy || undefined}
+      aria-disabled={ariaDisabled || undefined}
+      {...extraProps}
+      {...buttonProps}
+      {...expandDts(dts)}
+    >
       {children}
     </div>
   );
@@ -47,6 +57,14 @@ GridCell.propTypes = {
    * accessible name of the gridCell when it is clickable
    */
   'aria-label': PropTypes.string,
+  /**
+   * marks the gridCell as busy while what it controls is loading
+   */
+  'aria-busy': PropTypes.bool,
+  /**
+   * marks a clickable gridCell as unavailable while keeping it focusable; onClick still decides whether to act
+   */
+  'aria-disabled': PropTypes.bool,
   /**
    * the children to be rendered
    */

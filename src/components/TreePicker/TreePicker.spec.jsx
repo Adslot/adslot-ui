@@ -515,3 +515,32 @@ it('should do nothing when expand resolveNodes() is not provided', async () => {
 
   expect(_.map(nodesContent, (n) => n.textContent).sort()).toEqual(['Audience', 'Site', 'Geo'].sort());
 });
+
+it('should name the expand and add buttons after their node', async () => {
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+          <TreePicker.Node.Add onAdd={_.noop} />
+          <TreePicker.Node.Expand
+            resolveNodes={() => audSegmentNodes}
+            {...(node.id === 'geo' ? { 'aria-label': 'Open Geo' } : {})}
+          />
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+
+  const audienceRow = (await screen.findByText('Audience')).closest('.aui--tree-picker-row');
+  expect(within(audienceRow).getByRole('button', { name: 'Expand Audience' })).toHaveClass(
+    'aui--tree-picker-node-expand'
+  );
+  expect(within(audienceRow).getByRole('button', { name: 'Add Audience' })).toHaveClass('aui--tree-picker-node-add');
+  expect(screen.getByRole('button', { name: 'Expand Site' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Open Geo' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Expand' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
+});
