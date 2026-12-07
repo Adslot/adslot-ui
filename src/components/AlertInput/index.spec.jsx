@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderToString } from 'react-dom/server.node';
 import { render, screen, user } from 'testing';
 import AlertInput from '.';
 
@@ -213,5 +214,41 @@ describe('accessibility', () => {
     const input = screen.getByClass('aui--alert-input__input');
     expect(input).not.toHaveAttribute('aria-invalid');
     expect(input).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('should hydrate server markup without an id mismatch', () => {
+    const element = <AlertInput alertStatus="error" alertMessage="Required" />;
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(element);
+    document.body.appendChild(container);
+
+    render(element, { container, hydrate: true });
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAccessibleDescription('Required');
+  });
+
+  it('should give each instance its own alert message id', () => {
+    render(
+      <>
+        <AlertInput alertMessage="First" placeholder="first" />
+        <AlertInput alertMessage="Second" placeholder="second" />
+      </>
+    );
+
+    const first = screen.getByPlaceholderText('first');
+    const second = screen.getByPlaceholderText('second');
+    expect(first).toHaveAccessibleDescription('First');
+    expect(second).toHaveAccessibleDescription('Second');
+    expect(first.getAttribute('aria-describedby')).not.toBe(second.getAttribute('aria-describedby'));
+  });
+});
+
+describe('ref', () => {
+  it('should resolve to the AlertInput instance', () => {
+    const ref = React.createRef();
+    render(<AlertInput ref={ref} alertMessage="Hello" />);
+
+    expect(ref.current).toBeInstanceOf(AlertInput);
+    expect(ref.current.componentRef.current).toBe(screen.getByTestId('alert-input-wrapper'));
   });
 });

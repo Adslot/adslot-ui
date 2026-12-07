@@ -8,6 +8,30 @@ import './styles.css';
 
 export const baseClass = 'aui--alert-input';
 
+const AlertInputControl = ({ alertMessage, 'aria-describedby': ariaDescribedBy, ...rest }) => {
+  const alertMessageId = React.useId();
+
+  return (
+    <>
+      <input
+        {...rest}
+        aria-describedby={alertMessage ? _.join(_.compact([ariaDescribedBy, alertMessageId]), ' ') : ariaDescribedBy}
+      />
+
+      {alertMessage ? (
+        <span id={alertMessageId} className="sr-only">
+          {alertMessage}
+        </span>
+      ) : null}
+    </>
+  );
+};
+
+AlertInputControl.propTypes = {
+  alertMessage: PropTypes.string,
+  'aria-describedby': PropTypes.string,
+};
+
 class AlertInput extends React.PureComponent {
   state = {
     isFocused: false,
@@ -15,8 +39,6 @@ class AlertInput extends React.PureComponent {
   };
 
   componentRef = React.createRef();
-
-  alertMessageId = _.uniqueId(`${baseClass}-message-`);
 
   handleMouseEnter = () => {
     if (this.props.alertMessage) {
@@ -66,10 +88,6 @@ class AlertInput extends React.PureComponent {
     );
     const theme = alertStatus === 'warning' ? 'warn' : alertStatus;
     const shouldPopoverOpen = this.state.isPopoverVisible && !_.isEmpty(alertMessage);
-    const consumerAriaDescribedBy = this.props['aria-describedby'];
-    const ariaDescribedBy = alertMessage
-      ? _.join(_.compact([consumerAriaDescribedBy, this.alertMessageId]), ' ')
-      : consumerAriaDescribedBy;
 
     const inputProps = _.omit(this.props, [
       'dts',
@@ -93,7 +111,7 @@ class AlertInput extends React.PureComponent {
         >
           {prefixAddon ? <span className={`${baseClass}__addon`}>{prefixAddon}</span> : null}
 
-          <input
+          <AlertInputControl
             {...{
               ...inputProps,
               className: `${baseClass}__input`,
@@ -101,15 +119,9 @@ class AlertInput extends React.PureComponent {
               onFocus: this.handleInputFocus,
               onBlur: this.handleInputBlur,
               'aria-invalid': alertStatus === 'error' ? 'true' : this.props['aria-invalid'],
-              'aria-describedby': ariaDescribedBy,
+              alertMessage,
             }}
           />
-
-          {alertMessage ? (
-            <span id={this.alertMessageId} className="sr-only">
-              {alertMessage}
-            </span>
-          ) : null}
 
           {suffixAddon ? <span className={`${baseClass}__addon`}>{suffixAddon}</span> : null}
         </div>
