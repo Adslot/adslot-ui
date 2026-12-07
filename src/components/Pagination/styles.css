@@ -5,43 +5,47 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 2px;
 }
 
 .aui--pagination-separator {
-  width: 12.5px;
-  height: 24px;
-  margin: 0 5px;
+  color: $color-grey-500;
 }
 
-.aui--pagination-sides .previous-icon {
-  width: 16px;
-  height: 16px;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url('../../styles/icons/point-left.svg');
-}
+.aui--pagination-sides {
+  &:disabled {
+    visibility: hidden;
+  }
 
-.aui--pagination-sides .next-icon {
-  width: 16px;
-  height: 16px;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-image: url('../../styles/icons/point-right.svg');
+  & .previous-icon,
+  & .next-icon {
+    width: 16px;
+    height: 16px;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+
+  & .previous-icon {
+    background-image: url('../../styles/icons/point-left.svg');
+  }
+
+  & .next-icon {
+    background-image: url('../../styles/icons/point-right.svg');
+  }
 }
 
 .aui--pagination-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 24px;
-  width: 24px;
-}
+  user-select: none;
+  height: 30px;
+  width: 30px;
+  margin: 0;
+  font-weight: $font-weight-normal;
 
-.aui--pagination-item.btn-borderless:not([disabled]):hover,
-.aui--pagination-item.btn-borderless:not([disabled]):active {
-  box-shadow: none;
-}
-
-.aui--pagination-item.btn-inverse:not([disabled]):focus {
-  background-color: $color-white;
+  &.active {
+    background-color: $color-grey-100;
+    font-weight: $font-weight-bold;
+  }
 }
