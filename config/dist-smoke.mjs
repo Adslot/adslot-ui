@@ -64,6 +64,7 @@ const expectedExports = [
   'Spinner',
   'SplitPane',
   'Statistic',
+  'Stepper',
   'SvgSymbol',
   'Switch',
   'Tab',
