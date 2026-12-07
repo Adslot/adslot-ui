@@ -65,6 +65,24 @@ it('should remove href when disabled', () => {
   expect(screen.getByTestId('anchor-wrapper')).toHaveClass('aui--anchor aui-default disabled');
 });
 
+it('should expose a disabled anchor as a disabled link', () => {
+  render(
+    <Anchor href="#" disabled>
+      Go
+    </Anchor>
+  );
+  const link = screen.getByRole('link', { name: 'Go' });
+  expect(link).toHaveAttribute('aria-disabled', 'true');
+  expect(link).not.toHaveAttribute('href');
+});
+
+it('should not mark an enabled anchor as disabled', () => {
+  render(<Anchor {...props}>Go</Anchor>);
+  const link = screen.getByRole('link', { name: 'Go' });
+  expect(link).toHaveAttribute('href', 'www.some.url.com');
+  expect(link).not.toHaveAttribute('aria-disabled');
+});
+
 it('should apply round anchor when icon exists and no child', () => {
   render(<Anchor {...props} color="primary" aria-label="icon" round icon={<div>icon</div>} />);
   expect(screen.getByTestId('anchor-wrapper')).toHaveClass('aui--anchor aui-primary aui-round');

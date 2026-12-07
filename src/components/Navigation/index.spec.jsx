@@ -76,6 +76,111 @@ describe('<NavItem />', () => {
     expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
   });
 
+  it('should mark only the active link as the current page', () => {
+    const view = render(<NavItem activeKey={0} eventKey={0} href="#reports" />);
+    expect(screen.getByRole('link')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('aria-current');
+
+    view.rerender(<NavItem activeKey={1} eventKey={0} href="#reports" />);
+    expect(screen.getByRole('link')).not.toHaveAttribute('aria-current');
+  });
+
+  it('should mark only the active item as current when not given `href`', () => {
+    const onSelect = jest.fn();
+    const view = render(<NavItem activeKey={0} eventKey={0} onSelect={onSelect} />);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-current', 'true');
+
+    view.rerender(<NavItem activeKey={1} eventKey={0} onSelect={onSelect} />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-current');
+  });
+
+  it('should not follow the link of a disabled item on click or Enter', async () => {
+    window.location.hash = '';
+    render(
+      <NavItem activeKey={0} eventKey={1} disabled href="#invoicing">
+        Invoicing
+      </NavItem>
+    );
+    const link = screen.getByRole('link', { name: 'Invoicing' });
+    expect(link).toHaveAttribute('href', '#invoicing');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(link);
+    expect(window.location.hash).toBe('');
+
+    link.focus();
+    await user.keyboard('[Enter]');
+    expect(window.location.hash).toBe('');
+  });
+
+  it('should not open the link of a disabled item from a modified or middle click', async () => {
+    window.location.hash = '';
+    const getAuxClickPrevented = jest.fn((event) => event.defaultPrevented);
+    document.addEventListener('auxclick', getAuxClickPrevented);
+    render(
+      <NavItem activeKey={0} eventKey={1} disabled href="#invoicing">
+        Invoicing
+      </NavItem>
+    );
+    const link = screen.getByRole('link', { name: 'Invoicing' });
+
+    await user.keyboard('{Control>}');
+    await user.click(link);
+    await user.keyboard('{/Control}');
+    expect(window.location.hash).toBe('');
+
+    await user.pointer({ keys: '[MouseMiddle]', target: link });
+    document.removeEventListener('auxclick', getAuxClickPrevented);
+    expect(getAuxClickPrevented).toHaveReturnedWith(true);
+  });
+
+  it('should leave a middle click on an enabled link to the browser', async () => {
+    const getAuxClickPrevented = jest.fn((event) => event.defaultPrevented);
+    document.addEventListener('auxclick', getAuxClickPrevented);
+    render(
+      <NavItem activeKey={0} eventKey={1} href="#reports">
+        Reports
+      </NavItem>
+    );
+
+    await user.pointer({ keys: '[MouseMiddle]', target: screen.getByRole('link', { name: 'Reports' }) });
+    document.removeEventListener('auxclick', getAuxClickPrevented);
+    expect(getAuxClickPrevented).toHaveReturnedWith(false);
+  });
+
+  it('should take the link of a disabled item out of the tab order', async () => {
+    render(
+      <NavItem activeKey={0} eventKey={1} disabled href="#invoicing">
+        Invoicing
+      </NavItem>
+    );
+    const link = screen.getByRole('link', { name: 'Invoicing' });
+    expect(link).toHaveAttribute('tabindex', '-1');
+
+    await user.tab();
+    expect(link).not.toHaveFocus();
+  });
+
+  it('should follow the link of an enabled item from the keyboard', async () => {
+    window.location.hash = '';
+    const onSelect = jest.fn();
+    render(
+      <NavItem activeKey={0} eventKey={1} href="#reports" onSelect={onSelect}>
+        Reports
+      </NavItem>
+    );
+    const link = screen.getByRole('link', { name: 'Reports' });
+    expect(link).not.toHaveAttribute('aria-disabled');
+    expect(link).not.toHaveAttribute('tabindex');
+
+    await user.tab();
+    expect(link).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(window.location.hash).toBe('#reports');
+    expect(onSelect).toHaveBeenCalledWith(1);
+  });
+
   it('should render disabled nav item', async () => {
     const onSelect = jest.fn();
     const setActiveKey = jest.fn();
@@ -176,6 +281,26 @@ describe('<Nav />', () => {
 
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith(1);
+  });
+
+  it('should mark only the active item as current', () => {
+    render(
+      <Nav activeKey={1} onSelect={jest.fn()}>
+        <NavItem key={0} eventKey={0}>
+          Dashboard
+        </NavItem>
+        <NavItem key={1} eventKey={1}>
+          Reports
+        </NavItem>
+        <NavItem key={2} eventKey={2} href="#invoicing">
+          Invoicing
+        </NavItem>
+      </Nav>
+    );
+
+    expect(screen.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Invoicing' })).not.toHaveAttribute('aria-current');
   });
 
   it('should render only valid children', () => {

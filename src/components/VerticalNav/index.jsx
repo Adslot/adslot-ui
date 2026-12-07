@@ -64,7 +64,8 @@ class VerticalNav extends React.Component {
           key={child.key}
           className={classNames}
           onClick={child.props.onClick}
-          {...getButtonProps(child.props.onClick)}
+          aria-current={index === activeTabIndex ? 'true' : undefined}
+          {...getButtonProps(child.props.onClick, child.props['aria-label'])}
         >
           {child.props.content({ isCollapsed })}
         </div>
@@ -117,6 +118,33 @@ class VerticalNav extends React.Component {
     );
   }
 }
+
+MenuItem.propTypes = {
+  /**
+   * render function for the menu entry, called with `{ isCollapsed }`
+   */
+  content: PropTypes.func.isRequired,
+  /**
+   * accessible name of the menu entry when it is clickable, e.g. when `content` renders only an icon while collapsed
+   */
+  'aria-label': PropTypes.string,
+  /**
+   * event handler for clicking on the menu entry
+   */
+  onClick: PropTypes.func,
+  /**
+   * mark this item as the active one; the first item is active when none is
+   */
+  isActive: PropTypes.bool,
+  /**
+   * render `data-test-selector` onto the item's content panel. It can be useful for testing.
+   */
+  dts: PropTypes.string,
+  /**
+   * the panel content shown when this item is active
+   */
+  children: PropTypes.node,
+};
 
 VerticalNav.MenuItem = MenuItem;
 

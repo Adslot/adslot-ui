@@ -49,6 +49,8 @@ const Anchor = (props) => {
     <a
       data-testid="anchor-wrapper"
       href={disabled ? undefined : href}
+      role={disabled ? 'link' : undefined}
+      aria-disabled={disabled || undefined}
       className={classes}
       {...expandDts(dts)}
       {...rest}

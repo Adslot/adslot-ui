@@ -22,8 +22,14 @@ const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'b
 };
 
 export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSelect, children }) => {
+  const isActive = activeKey === eventKey;
+
   const onItemClick = () => {
     onSelect?.(eventKey);
+  };
+
+  const onDisabledLinkClick = (event) => {
+    event.preventDefault();
   };
 
   const itemButtonProps = getButtonProps(!href && !disabled && _.isFunction(onSelect) ? onItemClick : undefined);
@@ -32,12 +38,21 @@ export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSele
     <li
       data-testid="nav-item-component"
       role="presentation"
-      className={classnames('aui--nav-item', { active: activeKey === eventKey, disabled }, className)}
+      className={classnames('aui--nav-item', { active: isActive, disabled }, className)}
       onClick={disabled ? _.noop : onItemClick}
+      aria-current={isActive && !href ? 'true' : undefined}
       {...itemButtonProps}
     >
       {href ? (
-        <a data-testid="nav-item-anchor" href={href}>
+        <a
+          data-testid="nav-item-anchor"
+          href={href}
+          aria-current={isActive ? 'page' : undefined}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : undefined}
+          onClick={disabled ? onDisabledLinkClick : undefined}
+          onAuxClick={disabled ? onDisabledLinkClick : undefined}
+        >
           {children}
         </a>
       ) : (

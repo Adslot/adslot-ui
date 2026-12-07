@@ -202,6 +202,86 @@ it('should not set aria-expanded on the collapse item when onClick is not given'
   expect(collapseItem).not.toHaveAttribute('role');
 });
 
+it('should mark only the active menu item as current', () => {
+  const menuLabel1 = () => <div>Tab 1</div>;
+  const menuLabel2 = () => <div>Tab 2</div>;
+  const getTree = (activeIndex) => (
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel1, isActive: activeIndex === 0 })}>
+        Content 1
+      </VerticalNav.MenuItem>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content: menuLabel2, isActive: activeIndex === 1 })}>
+        Content 2
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+  const view = render(getTree(1));
+
+  expect(screen.getByRole('button', { name: 'Tab 1' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByRole('button', { name: 'Tab 2' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Toggle menu' })).not.toHaveAttribute('aria-current');
+
+  view.rerender(getTree(-1));
+  expect(screen.getByRole('button', { name: 'Tab 1' })).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Tab 2' })).not.toHaveAttribute('aria-current');
+});
+
+it('should name a menu item from its aria-label when its content is icon-only', () => {
+  const content = ({ isCollapsed }) => (isCollapsed ? <span className="icon" /> : <span>Product details</span>);
+  render(
+    <VerticalNav {...makeProps({ isCollapsed: true })}>
+      <VerticalNav.MenuItem {...makeMenuItemProps({ content, 'aria-label': 'Product details' })}>
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(screen.getByRole('button', { name: 'Product details' })).toBe(getMenuItems()[0]);
+});
+
+it('should not set aria-label on a menu item that is not clickable', () => {
+  render(
+    <VerticalNav {...makeProps()}>
+      <VerticalNav.MenuItem
+        {...makeMenuItemProps({ content: () => <div>Tab 1</div>, onClick: undefined, 'aria-label': 'Tab one' })}
+      >
+        Content 1
+      </VerticalNav.MenuItem>
+    </VerticalNav>
+  );
+
+  expect(getMenuItems()[0]).not.toHaveAttribute('aria-label');
+});
+
+it('should report a prop type error when a menu item is given invalid props', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+  const invalidProps = { content: 'Tab 1', onClick: 'click', isActive: 'yes', dts: 1, 'aria-label': 1 };
+
+  render(<VerticalNav.MenuItem {...invalidProps}>Content 1</VerticalNav.MenuItem>);
+
+  _.forEach(_.keys(invalidProps), (propName) => {
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('Failed %s type'),
+      'prop',
+      expect.stringContaining(`Invalid prop \`${propName}\``),
+      expect.any(String)
+    );
+  });
+});
+
+it('should report a prop type error when a menu item has no content', () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+
+  render(<VerticalNav.MenuItem>Content 1</VerticalNav.MenuItem>);
+
+  expect(console.error).toHaveBeenCalledWith(
+    expect.stringContaining('Failed %s type'),
+    'prop',
+    expect.stringContaining('The prop `content` is marked as required'),
+    expect.any(String)
+  );
+});
+
 it('should update the menu and content when isCollapsed changes', () => {
   const menuLabel1 = () => <div>Tab 1</div>;
   const menuLabel2 = () => <div>Tab 2</div>;
