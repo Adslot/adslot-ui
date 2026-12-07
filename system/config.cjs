@@ -1,5 +1,5 @@
-require('./scripts/register');
-const tokens = require('./src');
+require('./scripts/register.cjs');
+const tokens = require('./src/index.cjs');
 const distFolderName = 'tokens';
 
 module.exports = {
