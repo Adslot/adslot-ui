@@ -172,3 +172,46 @@ describe('render()', () => {
     expect(screen.getByTestId('popover-wrapper')).toHaveAttribute('placement', 'left');
   });
 });
+
+describe('accessibility', () => {
+  it('should set aria-invalid and describe the input with the alert message when alertStatus is error', () => {
+    render(<AlertInput alertStatus="error" alertMessage="something is wrong" />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('something is wrong');
+  });
+
+  it('should describe the input without marking it invalid when alertStatus is warning', () => {
+    render(<AlertInput alertStatus="warning" alertMessage="check this" />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).toHaveAccessibleDescription('check this');
+  });
+
+  it('should merge a consumer aria-describedby with the alert message id', () => {
+    render(
+      <>
+        <span id="consumer-id">Hint</span>
+        <AlertInput alertStatus="error" alertMessage="something is wrong" aria-describedby="consumer-id" />
+      </>
+    );
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAccessibleDescription('Hint something is wrong');
+  });
+
+  it('should keep a consumer aria-invalid when alertStatus is not error', () => {
+    render(<AlertInput alertStatus="warning" aria-invalid="true" />);
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('should not set aria-invalid or aria-describedby without an error status or alert message', () => {
+    render(<AlertInput />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).not.toHaveAttribute('aria-describedby');
+  });
+});

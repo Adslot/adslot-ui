@@ -378,3 +378,43 @@ it('should not throw when All is clicked with a full selection and no onChange',
   await user.click(within(screen.getByDts('target')).getByTestId('checkbox-input'));
   expect(screen.getByTestId('checkbox-group')).toBeInTheDocument();
 });
+
+it('should not trigger `props.onChange` when a disabled item is toggled via keyboard', async () => {
+  render(
+    <CheckboxGroup {...props} value={['checkbox-value-1']}>
+      <CheckboxGroup.Item value="checkbox-value-1" label="Checkbox 1" dts="test-1" />
+      <CheckboxGroup.Item value="checkbox-value-2" label="Checkbox 2" dts="test-2" disabled />
+    </CheckboxGroup>
+  );
+
+  screen.getByDts('test-2').focus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+
+it('should toggle All via keyboard only when it is enabled', async () => {
+  const values = ['checkbox-value-1', 'checkbox-value-2'];
+  const view = render(
+    <CheckboxGroup {...props} value={[]}>
+      <CheckboxGroup.All dts="target" values={values} disabled />
+      <CheckboxGroup.Item value="checkbox-value-1" label="Checkbox 1" />
+      <CheckboxGroup.Item value="checkbox-value-2" label="Checkbox 2" />
+    </CheckboxGroup>
+  );
+
+  screen.getByDts('target').focus();
+  await user.keyboard('[Space][Enter]');
+  expect(props.onChange).not.toHaveBeenCalled();
+
+  view.rerender(
+    <CheckboxGroup {...props} value={[]}>
+      <CheckboxGroup.All dts="target" values={values} />
+      <CheckboxGroup.Item value="checkbox-value-1" label="Checkbox 1" />
+      <CheckboxGroup.Item value="checkbox-value-2" label="Checkbox 2" />
+    </CheckboxGroup>
+  );
+
+  screen.getByDts('target').focus();
+  await user.keyboard('[Space]');
+  expect(props.onChange).toHaveBeenCalledWith(values, 'checkbox-group-name');
+});

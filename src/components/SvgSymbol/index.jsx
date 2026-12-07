@@ -28,7 +28,7 @@ const SvgSymbol = ({ classSuffixes = [], href = '', onClick, isCircle = false })
 
   const symbol = isEncoded ? (
     <div data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>
-      <img data-testid="svg-symbol-img" src={href} alt="svg-symbol" />
+      <img data-testid="svg-symbol-img" src={href} alt="" />
     </div>
   ) : (
     <svg data-testid="svg-symbol-wrapper" className={symbolClassesList} onClick={onClick}>

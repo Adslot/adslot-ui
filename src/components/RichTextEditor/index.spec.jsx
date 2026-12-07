@@ -127,6 +127,30 @@ describe('<RichTextEditor />', () => {
       });
       expect(screen.getByTestId('rich-text-editor-block-type')).toHaveAttribute('title', 'Text style');
     });
+
+    it('should name toolbar buttons on the button, not on the icon', async () => {
+      await renderEditor(<RichTextEditor />);
+      const iconTestIds = [
+        'bold',
+        'italics',
+        'underline',
+        'strikethrough',
+        'undo',
+        'redo',
+        'align',
+        'indent',
+        'outdent',
+        'link',
+        'insert-table',
+      ];
+      _.forEach(iconTestIds, (testId) => {
+        const icon = screen.getByTestId(testId);
+        const button = icon.closest('button');
+        expect(icon).not.toHaveAttribute('alt');
+        expect(icon).not.toHaveAttribute('aria-label');
+        expect(button).toHaveAccessibleName(button.dataset.tooltip);
+      });
+    });
   });
 
   describe('invariant warning', () => {
@@ -622,20 +646,22 @@ describe('<RichTextEditor />', () => {
       expect(onFileSelect).toHaveBeenCalledTimes(1);
     });
 
-    it('should render the file preview and a close button on hover after upload', async () => {
+    it('should remove the file with the keyboard through a labelled close button', async () => {
+      const onFileRemove = jest.fn();
       await renderEditor(
-        <RichTextEditor onFileSelect={jest.fn(() => 'fake-path')} onFileRemove={jest.fn()} onChange={jest.fn()} />
+        <RichTextEditor onFileSelect={jest.fn(() => 'fake-path')} onFileRemove={onFileRemove} onChange={jest.fn()} />
       );
 
       await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'file.pdf'));
       const preview = await screen.findByTestId('file-preview-list');
-      expect(preview).toBeInTheDocument();
 
-      await user.hover(screen.getByTestId('file-sticker'));
-      expect(screen.getByTestId('file-sticker-close-button')).toBeInTheDocument();
+      const closeButton = screen.getByRole('button', { name: 'Remove file' });
+      expect(closeButton).toHaveAttribute('type', 'button');
 
-      await user.unhover(screen.getByTestId('file-sticker'));
-      expect(screen.queryByTestId('file-sticker-close-button')).not.toBeInTheDocument();
+      closeButton.focus();
+      await user.keyboard('[Enter]');
+      expect(onFileRemove).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(preview).not.toBeInTheDocument());
     });
 
     it('should remove the file sticker when the close button is clicked', async () => {
@@ -765,6 +791,21 @@ describe('<RichTextEditor />', () => {
       await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'test.png'));
       const image = await screen.findByTestId('file-sticker-image');
       expect(image).toHaveAttribute('src', 'fake-image-upload.png');
+      expect(image).toHaveAccessibleName('test.png');
+    });
+
+    it('should render an image preview for gif files', async () => {
+      await renderEditor(
+        <RichTextEditor
+          onFileSelect={jest.fn(() => 'fake-image-upload.gif')}
+          onFileRemove={jest.fn()}
+          onChange={jest.fn()}
+        />
+      );
+      await user.upload(screen.getByTestId('file-upload-input'), new File(['test'], 'test.gif'));
+      const image = await screen.findByTestId('file-sticker-image');
+      expect(image).toHaveAttribute('src', 'fake-image-upload.gif');
+      expect(image).toHaveAccessibleName('test.gif');
     });
 
     it('should disable the file upload input when disabled', async () => {

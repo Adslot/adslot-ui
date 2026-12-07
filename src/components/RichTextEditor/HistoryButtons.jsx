@@ -12,13 +12,13 @@ const HistoryButtons = ({ disabled }) => {
   return (
     <>
       <ToolbarButton
-        label={<div className="undo-icon" data-testid="undo" alt="icon" />}
+        label={<div className="undo-icon" data-testid="undo" />}
         onToggle={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
         aria-label="Undo"
         disabled={disabled || !canUndo}
       />
       <ToolbarButton
-        label={<div className="redo-icon" data-testid="redo" alt="icon" />}
+        label={<div className="redo-icon" data-testid="redo" />}
         onToggle={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
         aria-label="Redo"
         disabled={disabled || !canRedo}

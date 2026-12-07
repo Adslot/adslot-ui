@@ -32,8 +32,9 @@ it('should allow imgLink prop', () => {
   render(<Tile {...makeProps({ imgLink: 'fake-url' })} />);
 
   expect(screen.getByClass('aui--tile-logo')).toBeInTheDocument();
-  expect(screen.getByAltText('tile-logo', screen.getByClass('aui--tile-logo'))).toBeInTheDocument();
-  expect(screen.getByAltText('tile-logo')).toHaveAttribute('src', 'fake-url');
+  const logo = screen.getByClass('aui--tile-logo').querySelector('img');
+  expect(logo).toHaveAttribute('src', 'fake-url');
+  expect(logo).toHaveAttribute('alt', '');
 });
 
 it('should allow className prop', () => {

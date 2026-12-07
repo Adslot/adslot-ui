@@ -35,6 +35,7 @@ const Checkbox = ({
   invariant(!((icon || text) && variant !== 'box'), 'Checkbox with icon or text must use box variant.');
 
   const handleChange = () => {
+    if (disabled) return;
     onChange?.(getNextState(checked), name, value);
   };
 
