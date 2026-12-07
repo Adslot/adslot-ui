@@ -47,6 +47,30 @@ it('should render a link node as a focusable button', () => {
   expect(wrapper).toHaveAttribute('role', 'button');
   expect(wrapper).toHaveAttribute('tabindex', '0');
   expect(wrapper).not.toHaveAttribute('aria-current');
+  expect(wrapper).not.toHaveAttribute('aria-disabled');
+});
+
+it('should render a disabled link node as a disabled button outside the tab order', async () => {
+  render(<BreadcrumbNode isLast={false} onClick={onClick} node={node} disabled />);
+
+  const wrapper = screen.getByRole('button', { name: 'Canada' });
+  expect(wrapper).toHaveAttribute('aria-disabled', 'true');
+  expect(wrapper).not.toHaveAttribute('tabindex');
+
+  await user.tab();
+  expect(wrapper).not.toHaveFocus();
+
+  await user.click(wrapper);
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it('should render a disabled last node as the current page and not as a button', () => {
+  render(<BreadcrumbNode isLast onClick={onClick} node={node} disabled />);
+
+  const wrapper = screen.getByTestId('breadcrumb-node-wrapper');
+  expect(wrapper).toHaveAttribute('aria-current', 'page');
+  expect(wrapper).not.toHaveAttribute('role');
+  expect(wrapper).not.toHaveAttribute('aria-disabled');
 });
 
 it('should trigger onClick when pressing Enter or Space on a link node', async () => {

@@ -57,21 +57,26 @@ describe('disabled', () => {
 
   it('should not trigger onclick', async () => {
     const onClick = jest.fn();
-    render(<Breadcrumb onClick={jest.fn()} nodes={nodes} disabled />);
+    render(<Breadcrumb onClick={onClick} nodes={nodes} disabled />);
     await user.click(screen.queryAllByTestId('breadcrumb-node-wrapper')[0]);
     expect(onClick).toHaveBeenCalledTimes(0);
   });
 
-  it('should not render link nodes as buttons or call onClick on Enter', async () => {
+  it('should render link nodes as disabled buttons outside the tab order that ignore Enter', async () => {
     const onClick = jest.fn();
     render(<Breadcrumb onClick={onClick} nodes={nodes} disabled />);
 
-    _.forEach(screen.getAllByTestId('breadcrumb-node-wrapper'), (node) => {
-      expect(node).not.toHaveAttribute('role');
+    const linkNodes = screen.getAllByRole('button');
+    expect(_.map(linkNodes, 'textContent')).toEqual(['All', 'Canada', 'British Columbia']);
+    _.forEach(linkNodes, (node) => {
+      expect(node).toHaveAttribute('aria-disabled', 'true');
       expect(node).not.toHaveAttribute('tabindex');
     });
+    expect(screen.getByText('Victoria')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Victoria')).not.toHaveAttribute('aria-disabled');
 
     await user.tab();
+    expect(document.body).toHaveFocus();
     await user.keyboard('[Enter]');
     expect(onClick).toHaveBeenCalledTimes(0);
   });

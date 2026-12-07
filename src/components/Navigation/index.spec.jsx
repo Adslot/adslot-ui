@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import Nav, { NavItem } from '.';
@@ -68,12 +69,43 @@ describe('<NavItem />', () => {
     const onSelect = jest.fn();
     const view = render(<NavItem activeKey={0} eventKey={0} disabled onSelect={onSelect} />);
 
-    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'button');
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
 
     view.rerender(<NavItem activeKey={0} eventKey={0} href="#" onSelect={onSelect} />);
     expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
     expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('tabindex');
+  });
+
+  it('should expose a disabled item as a disabled button that cannot be focused or selected', async () => {
+    const onSelect = jest.fn();
+    render(
+      <NavItem activeKey={0} eventKey={1} disabled onSelect={onSelect}>
+        Invoicing
+      </NavItem>
+    );
+
+    const item = screen.getByRole('button', { name: 'Invoicing' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+
+    await user.tab();
+    expect(item).not.toHaveFocus();
+
+    await user.click(item);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('should not expose a disabled item as a button when it is not selectable', () => {
+    render(
+      <NavItem activeKey={0} eventKey={1} disabled>
+        Invoicing
+      </NavItem>
+    );
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByTestId('nav-item-component')).toHaveAttribute('role', 'presentation');
+    expect(screen.getByTestId('nav-item-component')).not.toHaveAttribute('aria-disabled');
   });
 
   it('should mark only the active link as the current page', () => {
@@ -301,6 +333,53 @@ describe('<Nav />', () => {
     expect(screen.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-current', 'true');
     expect(screen.getByRole('button', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Invoicing' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('should not mark any item as active or current when no keys are given', () => {
+    render(
+      <Nav onSelect={jest.fn()}>
+        <NavItem>Dashboard</NavItem>
+        <NavItem>Reports</NavItem>
+        <NavItem href="#invoicing">Invoicing</NavItem>
+      </Nav>
+    );
+
+    _.forEach(screen.getAllByTestId('nav-item-component'), (item) => {
+      expect(item).not.toHaveClass('active');
+      expect(item).not.toHaveAttribute('aria-current');
+    });
+    expect(screen.getByRole('link', { name: 'Invoicing' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('should not mark any item as active or current when the keys are null', () => {
+    render(
+      <Nav activeKey={null} onSelect={jest.fn()}>
+        <NavItem eventKey={null}>Dashboard</NavItem>
+        <NavItem eventKey={null} href="#invoicing">
+          Invoicing
+        </NavItem>
+      </Nav>
+    );
+
+    _.forEach(screen.getAllByTestId('nav-item-component'), (item) => {
+      expect(item).not.toHaveClass('active');
+      expect(item).not.toHaveAttribute('aria-current');
+    });
+    expect(screen.getByRole('link', { name: 'Invoicing' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('should not mark an item without a key as current when an active key is given', () => {
+    render(
+      <Nav activeKey={0} onSelect={jest.fn()}>
+        <NavItem eventKey={0}>Dashboard</NavItem>
+        <NavItem>Help</NavItem>
+      </Nav>
+    );
+
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveClass('active');
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'Help' })).not.toHaveClass('active');
+    expect(screen.getByRole('button', { name: 'Help' })).not.toHaveAttribute('aria-current');
   });
 
   it('should render only valid children', () => {

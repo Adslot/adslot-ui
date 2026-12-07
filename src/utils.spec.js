@@ -3,8 +3,8 @@ import { render, screen, user } from 'testing';
 import { getButtonProps } from './utils';
 
 describe('getButtonProps()', () => {
-  const Component = ({ onClick, ariaLabel, children }) => (
-    <div data-testid="target" {...getButtonProps(onClick, ariaLabel)}>
+  const Component = ({ onClick, ariaLabel, disabled, children }) => (
+    <div data-testid="target" {...getButtonProps(onClick, ariaLabel, disabled)}>
       {children}
     </div>
   );
@@ -32,6 +32,31 @@ describe('getButtonProps()', () => {
 
   it('should return no props at all, including the label, when onClick is not a function', () => {
     expect(getButtonProps(undefined, 'Do it')).toEqual({});
+  });
+
+  it('should render a labelled disabled button outside the tab order when disabled', async () => {
+    render(<Component onClick={jest.fn()} ariaLabel="Do it" disabled />);
+
+    const target = screen.getByRole('button', { name: 'Do it' });
+    expect(target).toHaveAttribute('aria-disabled', 'true');
+    expect(target).not.toHaveAttribute('tabindex');
+
+    await user.tab();
+    expect(target).not.toHaveFocus();
+  });
+
+  it('should return only the button role and disabled state when disabled without a label', () => {
+    expect(getButtonProps(jest.fn(), undefined, true)).toStrictEqual({ role: 'button', 'aria-disabled': true });
+  });
+
+  it('should return no props at all when disabled and onClick is not a function', () => {
+    expect(getButtonProps(undefined, 'Do it', true)).toEqual({});
+  });
+
+  it('should not mark an enabled button as disabled', () => {
+    render(<Component onClick={jest.fn()} disabled={false} />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '0');
   });
 
   it('should call onClick when pressing Enter or Space', async () => {

@@ -22,7 +22,7 @@ const Nav = ({ stacked = false, className, onSelect, activeKey, barPosition = 'b
 };
 
 export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSelect, children }) => {
-  const isActive = activeKey === eventKey;
+  const isActive = !_.isNil(eventKey) && activeKey === eventKey;
 
   const onItemClick = () => {
     onSelect?.(eventKey);
@@ -32,7 +32,11 @@ export const NavItem = ({ className, disabled, activeKey, eventKey, href, onSele
     event.preventDefault();
   };
 
-  const itemButtonProps = getButtonProps(!href && !disabled && _.isFunction(onSelect) ? onItemClick : undefined);
+  const itemButtonProps = getButtonProps(
+    !href && _.isFunction(onSelect) ? onItemClick : undefined,
+    undefined,
+    disabled
+  );
 
   return (
     <li

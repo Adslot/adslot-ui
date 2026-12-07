@@ -24,8 +24,9 @@ export const classSuffixHelper = ({ classSuffixes, suffixOptions, componentClass
 // expandDts converts a string to an object for ES6 expansion as <img {...expandDts(dtsString)} />
 export const expandDts = (dtsString) => (dtsString ? { 'data-test-selector': dtsString } : {});
 
-export const getButtonProps = (onClick, ariaLabel) => {
+export const getButtonProps = (onClick, ariaLabel, disabled) => {
   if (!_.isFunction(onClick)) return {};
+  if (disabled) return _.omitBy({ role: 'button', 'aria-disabled': true, 'aria-label': ariaLabel }, _.isUndefined);
 
   const onKeyDown = (event) => {
     // ignore key events from child elements so nested controls don't re-trigger the parent

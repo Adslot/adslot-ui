@@ -11,7 +11,7 @@ const BreadcrumbNode = ({ disabled = false, isLast, node, onClick }) => {
     if (!isLast && !disabled) onClick(node.id);
   };
 
-  const buttonProps = getButtonProps(isLast || disabled ? undefined : onClickNode);
+  const buttonProps = getButtonProps(isLast ? undefined : onClickNode, undefined, disabled);
 
   return (
     <div
