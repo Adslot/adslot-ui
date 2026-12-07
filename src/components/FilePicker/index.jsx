@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -6,83 +7,84 @@ import './styles.css';
 
 const baseClass = 'filepicker-component';
 
-class FilePicker extends React.PureComponent {
-  constructor(props) {
-    super(props);
+const FilePicker = ({
+  disabled = false,
+  dts,
+  filter,
+  isHighlighted = false,
+  label = 'Select',
+  onRemove,
+  onSelect,
+  placeholder = 'No file selected',
+}) => {
+  const fileInputRef = React.useRef();
+  const [fileName, setFileName] = React.useState('');
+  const isFileSelected = !_.isEmpty(fileName);
 
-    this.fileInput = React.createRef();
-  }
-
-  state = {
-    isFileSelected: false,
-    fileName: '',
-  };
-
-  onChange = (changeEvent) => {
-    if (!this.state.isFileSelected) {
-      this.setState({ isFileSelected: true, fileName: changeEvent.target.files[0].name });
-      this.props.onSelect(changeEvent.target.files[0]);
+  const onChange = (changeEvent) => {
+    const file = _.first(changeEvent.target.files);
+    if (isFileSelected || _.isNil(file)) {
+      return;
     }
+    setFileName(file.name);
+    onSelect(file);
   };
 
-  onUploadBtnClick = () => {
-    this.fileInput.current.click();
+  const onUploadBtnClick = () => {
+    fileInputRef.current.click();
   };
 
-  removeFile = () => {
-    this.fileInput.current.value = '';
-    this.setState({ isFileSelected: false, fileName: '' });
-    if (this.props.onRemove) {
-      this.props.onRemove();
-    }
+  const removeFile = () => {
+    fileInputRef.current.value = '';
+    setFileName('');
+    onRemove?.();
   };
 
-  render() {
-    const { isFileSelected, fileName } = this.state;
-
-    return (
-      <div
-        data-testid="file-picker-wrapper"
-        className={classNames(baseClass, this.props.isHighlighted && `${baseClass}-highlight`)}
-      >
-        <input
-          data-testid="file-picker-form-control"
-          className="aui-file-input"
-          type="text"
-          disabled
-          placeholder={this.props.placeholder}
-          readOnly="readonly"
-          value={fileName}
-          title={fileName}
-        />
-        <div className="input-group-btn">
-          {isFileSelected ? (
-            <Button data-testid="file-picker-remove-button" className="remove-file" onClick={this.removeFile}>
-              ×
-            </Button>
-          ) : null}
+  return (
+    <div data-testid="file-picker-wrapper" className={classNames(baseClass, isHighlighted && `${baseClass}-highlight`)}>
+      <input
+        data-testid="file-picker-form-control"
+        className="aui-file-input"
+        type="text"
+        disabled
+        placeholder={placeholder}
+        readOnly="readonly"
+        value={fileName}
+        title={fileName}
+      />
+      <div className="input-group-btn">
+        {isFileSelected ? (
           <Button
-            data-testid="file-picker-input-button"
-            variant="inverse"
-            onClick={this.onUploadBtnClick}
-            disabled={this.props.disabled || isFileSelected}
+            data-testid="file-picker-remove-button"
+            className="remove-file"
+            aria-label="Remove file"
+            onClick={removeFile}
           >
-            <span data-testid="file-picker-input-button-label">{this.props.label}</span>
-            <input
-              data-testid="file-picker-input-button-input"
-              className="hidden-input"
-              ref={this.fileInput}
-              type="file"
-              onChange={this.onChange}
-              accept={this.props.filter}
-              data-test-selector={this.props.dts}
-            />
+            ×
           </Button>
-        </div>
+        ) : null}
+        <Button
+          data-testid="file-picker-input-button"
+          variant="inverse"
+          onClick={onUploadBtnClick}
+          disabled={disabled || isFileSelected}
+        >
+          <span data-testid="file-picker-input-button-label">{label}</span>
+        </Button>
+        <input
+          data-testid="file-picker-input-button-input"
+          className="hidden-input"
+          ref={fileInputRef}
+          type="file"
+          onChange={onChange}
+          accept={filter}
+          disabled={disabled}
+          data-test-selector={dts}
+        />
       </div>
-    );
-  }
-}
+    </div>
+  );
+};
 
 FilePicker.propTypes = {
   /**
@@ -114,16 +116,9 @@ FilePicker.propTypes = {
    */
   onSelect: PropTypes.func.isRequired,
   /**
-   * determines the placeholder when no date is selected
+   * determines the placeholder when no file is selected
    */
   placeholder: PropTypes.string,
-};
-
-FilePicker.defaultProps = {
-  isHighlighted: false,
-  label: 'Select',
-  placeholder: 'No file selected',
-  disabled: false,
 };
 
 export default FilePicker;
