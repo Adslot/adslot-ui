@@ -26,8 +26,9 @@ const DatePicker = ({
 }) => {
   const datePickerProps = disableInlineEditing
     ? {
-        onChangeRaw: (event) => {
-          event.preventDefault();
+        onChangeRaw: (event, ...args) => {
+          event?.preventDefault();
+          rest.onChangeRaw?.(event, ...args);
         },
       }
     : {};
@@ -80,6 +81,12 @@ DatePicker.propTypes = {
    * @param {object} [event] - the change, click or keyboard event from react-datepicker; `undefined` for time selection and when `adjustDateOnChange` changes the date during calendar navigation
    */
   onChange: PropTypes.func.isRequired,
+  /**
+   * Called with react-datepicker's raw input change or calendar selection.
+   * @param {object} [event] - the input or calendar event; already default-prevented when `disableInlineEditing`, and `undefined` when `adjustDateOnChange` changes the date during calendar navigation
+   * @param {object} [selectionMeta] - `{ date, formattedDate }` for a calendar selection; `date` is always a `Date`
+   */
+  onChangeRaw: PropTypes.func,
   selected: PropTypes.object,
   startDate: PropTypes.object,
   endDate: PropTypes.object,

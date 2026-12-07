@@ -45,6 +45,143 @@ it('should prevent inline editing when `disableInlineEditing`', async () => {
   expect(datePickerInput).toHaveValue('11 Oct 2020');
 });
 
+it('should pass the prevented change event to onChangeRaw when `disableInlineEditing`', async () => {
+  const onChange = jest.fn();
+  const onChangeRaw = jest.fn((event) => event.isDefaultPrevented());
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      onChangeRaw={onChangeRaw}
+      selected={moment('2020-10-11')}
+      disableInlineEditing
+    />
+  );
+
+  const datePickerInput = screen.getByClass('test');
+  await user.click(datePickerInput);
+  await user.keyboard('1');
+
+  expect(onChangeRaw).toHaveBeenCalledTimes(1);
+  expect(onChangeRaw).toHaveBeenCalledWith(expect.objectContaining({ type: 'change', target: datePickerInput }));
+  expect(onChangeRaw).toHaveReturnedWith(true);
+  expect(datePickerInput).toHaveValue('11 Oct 2020');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it('should pass the selected date to onChangeRaw when a day is clicked with `disableInlineEditing`', async () => {
+  const onChange = jest.fn();
+  const onChangeRaw = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      onChangeRaw={onChangeRaw}
+      openToDate={new Date(2026, 11, 1)}
+      disableInlineEditing
+    />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByClass('react-datepicker__day--015'));
+
+  expect(onChangeRaw).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }), {
+    date: new Date(2026, 11, 15),
+    formattedDate: '15 Dec 2026',
+  });
+  expect(onChange.mock.lastCall[0].format('YYYY-MM-DD')).toBe('2026-12-15');
+});
+
+it('should pass the change event to onChangeRaw without preventing it', async () => {
+  const onChange = jest.fn();
+  const onChangeRaw = jest.fn((event) => event.isDefaultPrevented());
+  render(<DatePicker className="test" dateFormat="DD MMM YYYY" onChange={onChange} onChangeRaw={onChangeRaw} />);
+
+  const datePickerInput = screen.getByClass('test');
+  await user.click(datePickerInput);
+  await user.keyboard('11 Oct 2021');
+
+  expect(onChangeRaw).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'change', target: datePickerInput }));
+  expect(onChangeRaw).not.toHaveReturnedWith(true);
+  expect(datePickerInput).toHaveValue('11 Oct 2021');
+  expect(onChange.mock.lastCall[0].format('YYYY-MM-DD')).toBe('2021-10-11');
+});
+
+it('should change the month from the month dropdown with `disableInlineEditing` and `adjustDateOnChange`', async () => {
+  const onChange = jest.fn();
+  const onChangeRaw = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      onChangeRaw={onChangeRaw}
+      selected={moment('2020-10-11')}
+      showMonthDropdown
+      dropdownMode="select"
+      adjustDateOnChange
+      disableInlineEditing
+    />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.selectOptions(screen.getByClass('react-datepicker__month-select'), 'December');
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate.format('YYYY-MM-DD')).toBe('2020-12-11');
+  expect(event).toBeUndefined();
+  expect(onChangeRaw).toHaveBeenCalledWith(undefined, {
+    date: new Date(2020, 11, 11),
+    formattedDate: '11 Dec 2020',
+  });
+});
+
+it('should change the year from the year dropdown with `disableInlineEditing` and `adjustDateOnChange`', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      selected={moment('2020-10-11')}
+      showYearDropdown
+      dropdownMode="select"
+      adjustDateOnChange
+      disableInlineEditing
+    />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.selectOptions(screen.getByClass('react-datepicker__year-select'), '2021');
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate.format('YYYY-MM-DD')).toBe('2021-10-11');
+  expect(event).toBeUndefined();
+});
+
+it('should move to the next month with `disableInlineEditing` and `adjustDateOnChange`', async () => {
+  const onChange = jest.fn();
+  render(
+    <DatePicker
+      className="test"
+      dateFormat="DD MMM YYYY"
+      onChange={onChange}
+      selected={moment('2020-10-11')}
+      adjustDateOnChange
+      disableInlineEditing
+    />
+  );
+
+  await user.click(screen.getByClass('test'));
+  await user.click(screen.getByClass('react-datepicker__navigation--next'));
+
+  const [newDate, event] = onChange.mock.lastCall;
+  expect(newDate.format('YYYY-MM-DD')).toBe('2020-11-11');
+  expect(event).toBeUndefined();
+});
+
 it('should support Date object value', async () => {
   const onChange = jest.fn();
   render(
