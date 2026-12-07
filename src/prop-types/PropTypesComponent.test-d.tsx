@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import type { PropTypesComponent } from './PropTypesComponent';
 
 const Item = ({ label, ...rest }) => <span {...rest}>{label}</span>;
-Item.propTypes = { label: PropTypes.string };
+Item.propTypes = { label: PropTypes.string.isRequired };
 
 const List = ({ count, title, ...rest }) => (
   <div title={title} {...rest}>
@@ -33,6 +33,7 @@ const TypedLabelled: PropTypesComponent<typeof Labelled> = Labelled;
 export const cases = (
   <>
     <TypedList count={1} title={2} id="list" />
+    <TypedList count={null} />
     {/* @ts-expect-error */}
     <TypedList count="1" />
     {/* @ts-expect-error */}
@@ -42,6 +43,10 @@ export const cases = (
     <TypedList.Item label="item" />
     {/* @ts-expect-error */}
     <TypedList.Item label={1} />
+    {/* @ts-expect-error */}
+    <TypedList.Item />
+    {/* @ts-expect-error */}
+    <TypedList.Item label={null} />
     <TypedToggle checked />
     {/* @ts-expect-error */}
     <TypedToggle checked="yes" />

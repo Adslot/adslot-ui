@@ -32,5 +32,6 @@ const Demo = (props) => {
 };
 
 export const Default: Story = {
+  args: { onChange: () => {} },
   render: () => <Demo />,
 };

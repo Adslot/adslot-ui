@@ -66,10 +66,10 @@ const Render = (args) => {
     <div>
       <ListPicker
         {...(showInfoPane ? { itemInfo } : {})}
+        {...args}
         modalClose={toggleListPickerModal}
         modalApply={toggleListPickerModal}
         show={showModal}
-        {...args}
       />
       <div style={{ display: 'flex', width: '320px', alignItems: 'center', justifyContent: 'space-between' }}>
         <Button color="primary" variant="inverse" onClick={toggleListPickerModal}>
@@ -94,5 +94,7 @@ export const Default: Story = {
     modalFootnote: 'You can select one user.',
     modalTitle: 'Select User',
     itemType: 'user',
+    modalApply: () => {},
+    modalClose: () => {},
   },
 };

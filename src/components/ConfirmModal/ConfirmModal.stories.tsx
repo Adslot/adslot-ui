@@ -28,17 +28,12 @@ export const Default: Story = {
   render: ({ ...args }, ctx) => {
     return (
       <>
-        <ConfirmModal
-          modalApply={() => ctx.setShow(false)}
-          modalClose={() => ctx.setShow(false)}
-          show={ctx.show}
-          {...args}
-        />
+        <ConfirmModal modalClose={() => ctx.setShow(false)} show={ctx.show} {...args} />
         <Button color="primary" onClick={() => ctx.setShow(true)}>
           Sign Off
         </Button>
       </>
     );
   },
-  args: {},
+  args: { modalApply: () => {} },
 };

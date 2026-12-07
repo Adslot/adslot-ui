@@ -20,5 +20,6 @@ export const Default: Story = {
     pageCount: 10,
     next: true,
     prev: true,
+    onSelect: () => {},
   },
 };

@@ -25,5 +25,7 @@ export const Default: Story = {
   args: {
     items: listPickerItems,
     labelFormatter: (item) => `${item.givenName} ${item.surname}`,
+    selectItem: () => {},
+    deselectItem: () => {},
   },
 };

@@ -113,6 +113,6 @@ const DefaultComponent = () => {
 };
 
 export const Default: Story = {
-  args: {},
+  args: { selectedNodes: [] },
   render: () => DefaultComponent(),
 };

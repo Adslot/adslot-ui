@@ -27,6 +27,7 @@ const meta = {
   title: 'Components/FormField',
   component: FormField,
   tags: ['autodocs'],
+  args: { children: <TextInput /> },
   argTypes: {
     children: {
       control: false,
@@ -93,7 +94,7 @@ const FormFieldDemo = (props) => {
       </FormField>
 
       <FormField label="Gender" {...props}>
-        <RadioGroup value={gender} onChange={setGender}>
+        <RadioGroup name="gender" value={gender} onChange={setGender}>
           <Radio value="male" label="Male" />
           <Radio value="female" label="Female" />
         </RadioGroup>

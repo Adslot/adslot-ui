@@ -40,6 +40,7 @@ export const Default: Story = {
       { id: '3', classSuffix: 'tech', maxWidth: 200, title: 'Technology & Computing' },
     ],
     distributed: true,
+    onItemClick: () => {},
   },
   decorators: [
     (StoryInst) => (

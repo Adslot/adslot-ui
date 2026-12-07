@@ -13,6 +13,7 @@
     "moduleDetection": "force",
     "jsx": "react-jsx",
     "allowJs": true,
+    "strictNullChecks": true,
 
     "noEmit": true,
     "allowImportingTsExtensions": true,
