@@ -77,6 +77,34 @@ it('should throw for deprecated inverse props', () => {
   );
 });
 
+it('should render the icon after the children with iconPosition="right"', () => {
+  render(
+    <Button icon={<div>icon</div>} iconPosition="right">
+      Test
+    </Button>
+  );
+  expect(screen.getByTestId('button-wrapper').firstElementChild).toHaveClass('aui-children-container');
+  expect(screen.getByTestId('button-wrapper').lastElementChild).toBe(screen.getByClass('aui-icon-container'));
+});
+
+it('should forward its ref to the button element', () => {
+  const ref = React.createRef();
+  render(<Button ref={ref}>Test</Button>);
+  expect(ref.current).toBe(screen.getByTestId('button-wrapper'));
+});
+
+it('should keep its name in prop type warnings', () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  render(<Button iconPosition="middle">Test</Button>);
+  expect(console.error).toHaveBeenCalledWith(
+    expect.any(String),
+    'prop',
+    expect.stringContaining('supplied to `Button`'),
+    expect.any(String)
+  );
+  console.error.mockRestore();
+});
+
 it('should apply icon', () => {
   render(<Button icon={<div data-testid="icon-content">icon</div>}>Test</Button>);
   expect(within(screen.getByClass('aui-icon-container')).getByTestId('icon-content')).toBeInTheDocument();

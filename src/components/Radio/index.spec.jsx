@@ -27,6 +27,11 @@ it('should render with props', () => {
   expect(screen.getByTestId('radio-input')).toBeChecked();
 });
 
+it('should let the role be overridden', () => {
+  render(<Radio {...props} role="menuitemradio" />);
+  expect(screen.getByRole('menuitemradio')).toBe(screen.getByTestId('radio-wrapper'));
+});
+
 it('should not render label if props.label is undefined', () => {
   delete props.label;
   render(<Radio {...props} />);

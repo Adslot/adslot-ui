@@ -31,6 +31,7 @@ const expectedExports = [
   'ConfirmModal',
   'CountBadge',
   'DatePicker',
+  'DropdownMenu',
   'Empty',
   'FilePicker',
   'FlexibleSpacer',

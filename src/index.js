@@ -21,6 +21,7 @@ import { useCheckboxGroup } from './components/CheckboxGroup/CheckboxGroupContex
 import ConfirmModal from './components/ConfirmModal';
 import CountBadge from './components/CountBadge';
 import DatePicker from './components/DatePicker';
+import DropdownMenu from './components/DropdownMenu';
 import Empty from './components/Empty';
 import FilePicker from './components/FilePicker';
 import FlexibleSpacer from './components/FlexibleSpacer';
@@ -102,6 +103,7 @@ export {
   CountBadge,
   DatePicker,
   registerLocale,
+  DropdownMenu,
   Empty,
   FilePicker,
   FlexibleSpacer,

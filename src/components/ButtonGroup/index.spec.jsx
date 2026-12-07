@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from 'testing';
 import ButtonGroup from './';
 import Button from '../Button';
+import DropdownMenu from '../DropdownMenu';
 
 it('should render Button Group', () => {
   render(
@@ -57,6 +58,22 @@ it('should not inject props into a consumer component named Button', () => {
     </ButtonGroup>
   );
   expect(screen.getByRole('button')).toBeEnabled();
+});
+
+it('should inject props into a DropdownMenu trigger', () => {
+  render(
+    <ButtonGroup color="success" size="large" disabled>
+      <Button>Approve</Button>
+      <DropdownMenu>
+        <DropdownMenu.Trigger aria-label="More actions" />
+        <DropdownMenu.Content>
+          <DropdownMenu.Item>Option</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu>
+    </ButtonGroup>
+  );
+  expect(screen.getByRole('button', { name: 'More actions' })).toHaveClass('aui-success aui-large');
+  expect(screen.getByRole('button', { name: 'More actions' })).toBeDisabled();
 });
 
 it('should not crash when child is null', () => {

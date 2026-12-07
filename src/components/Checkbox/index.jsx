@@ -50,9 +50,9 @@ const Checkbox = ({
 
   return (
     <div
+      role="checkbox"
       {...rest}
       data-testid="checkbox"
-      role="checkbox"
       aria-disabled={disabled ? 'true' : undefined}
       aria-checked={checked === 'partial' ? 'mixed' : ariaChecked}
       className={classnames(
