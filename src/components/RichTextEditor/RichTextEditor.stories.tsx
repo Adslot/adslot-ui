@@ -1,7 +1,10 @@
 import React, { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import RichTextEditor from './index';
+import UntypedRichTextEditor from './index';
+
+const RichTextEditor: PropTypesComponent<typeof UntypedRichTextEditor> = UntypedRichTextEditor;
 
 const meta = {
   title: 'Pending Review/RichTextEditor',

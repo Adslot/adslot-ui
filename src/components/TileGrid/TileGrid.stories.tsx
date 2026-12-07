@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import TileGrid from './index';
+import UntypedTileGrid from './index';
+
+const TileGrid: PropTypesComponent<typeof UntypedTileGrid> = UntypedTileGrid;
 
 const meta = {
   title: 'Pending Review/TileGrid',

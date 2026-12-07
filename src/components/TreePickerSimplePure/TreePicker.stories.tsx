@@ -1,10 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import _ from 'lodash';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import TreePicker from './index';
-import SvgSymbol from '../SvgSymbol';
+import UntypedTreePicker from './index';
+import UntypedSvgSymbol from '../SvgSymbol';
 import Search from '../Search';
+
+const TreePicker: PropTypesComponent<typeof UntypedTreePicker> = UntypedTreePicker;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Pending Review/TreePicker',
@@ -94,7 +98,7 @@ const DefaultComponent = () => {
         }
         searchValue={pickerSearchValue}
         onChange={setPickerSearchValue}
-        searchOnClear={() => setPickerSearchValue('')}
+        onClear={() => setPickerSearchValue('')}
         includeNode={(node) => setSelectedNodes(_.concat([], selectedNodes, node))}
         removeNode={(node) => setSelectedNodes(_.reject(selectedNodes, { id: node.id }))}
         additionalClassNames={pickerSearchValue ? undefined : ['background-highlighted', 'test-class']}

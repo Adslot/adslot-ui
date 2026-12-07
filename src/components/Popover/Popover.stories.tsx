@@ -1,8 +1,12 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Popover from './index';
-import Button from '../Button';
+import UntypedPopover from './index';
+import UntypedButton from '../Button';
+
+const Popover: PropTypesComponent<typeof UntypedPopover> = UntypedPopover;
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
 
 const meta = {
   title: 'Pending Review/Popover',

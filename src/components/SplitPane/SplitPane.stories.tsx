@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import SplitPane from './index';
+import UntypedSplitPane from './index';
+
+const SplitPane: PropTypesComponent<typeof UntypedSplitPane> = UntypedSplitPane;
 
 const meta = {
   title: 'Pending Review/SplitPane',

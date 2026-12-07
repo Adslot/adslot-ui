@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Paragraph from './index';
+import UntypedParagraph from './index';
+
+const Paragraph: PropTypesComponent<typeof UntypedParagraph> = UntypedParagraph;
 
 const meta = {
   title: 'Pending Review/Paragraph',

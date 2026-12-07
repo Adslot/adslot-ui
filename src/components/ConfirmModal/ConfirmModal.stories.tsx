@@ -1,8 +1,12 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import ConfirmModal from './index';
-import Button from '../Button';
+import UntypedConfirmModal from './index';
+import UntypedButton from '../Button';
+
+const ConfirmModal: PropTypesComponent<typeof UntypedConfirmModal> = UntypedConfirmModal;
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
 
 const meta = {
   title: 'Pending Review/ConfirmModal',
@@ -36,7 +40,5 @@ export const Default: Story = {
       </>
     );
   },
-  args: {
-    children: 'Default',
-  },
+  args: {},
 };

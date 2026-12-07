@@ -1,6 +1,9 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import TreePicker from './index';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
+import UntypedTreePicker from './index';
+
+const TreePicker: PropTypesComponent<typeof UntypedTreePicker> = UntypedTreePicker;
 
 const meta = {
   title: 'Components/TreePicker',

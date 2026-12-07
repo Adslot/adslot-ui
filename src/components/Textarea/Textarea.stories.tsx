@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Textarea from './index';
+import UntypedTextarea from './index';
+
+const Textarea: PropTypesComponent<typeof UntypedTextarea> = UntypedTextarea;
 
 const meta = {
   title: 'Pending Review/Textarea',

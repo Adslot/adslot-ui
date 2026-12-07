@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Switch from './index';
+import UntypedSwitch from './index';
+
+const Switch: PropTypesComponent<typeof UntypedSwitch> = UntypedSwitch;
 
 const meta = {
   title: 'Pending Review/Switch',

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import AlertInput from './index';
+import UntypedAlertInput from './index';
+
+const AlertInput: PropTypesComponent<typeof UntypedAlertInput> = UntypedAlertInput;
 
 const meta = {
   title: 'Pending Review/AlertInput',

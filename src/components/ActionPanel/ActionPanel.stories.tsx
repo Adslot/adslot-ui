@@ -1,8 +1,11 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
 import ActionPanel from './index';
-import Button from '../Button';
+import UntypedButton from '../Button';
+
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
 
 const meta = {
   title: 'Pending Review/ActionPanel',
@@ -30,5 +33,6 @@ export const Default: Story = {
     size: 'medium',
     children: `Native mammals include the dingoes or wild dogs, numbats, quolls, and Tasmanian devils. Dingoes are the largest carnivorous mammals that populate the wilds of mainland Australia. But the smaller numbats and Tasmanian devils, which are house cat-like size can be seen only in wildlife parks. You can also spot them in the wilds of Tasmania.`,
     isModal: false,
+    onClose: () => {},
   },
 };

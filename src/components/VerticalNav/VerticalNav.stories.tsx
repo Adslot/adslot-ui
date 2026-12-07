@@ -1,8 +1,22 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import VerticalNav from './index';
-import SvgSymbol from '../SvgSymbol';
+import UntypedVerticalNav from './index';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+interface MenuItemProps {
+  children: React.ReactNode;
+  onClick?: () => void;
+  isActive?: boolean;
+  content: (state: { isCollapsed: boolean }) => React.ReactNode;
+  dts?: string;
+}
+
+const VerticalNav: PropTypesComponent<typeof UntypedVerticalNav> & {
+  MenuItem: React.FunctionComponent<MenuItemProps>;
+} = UntypedVerticalNav;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Pending Review/VerticalNav',

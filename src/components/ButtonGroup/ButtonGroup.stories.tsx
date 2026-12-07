@@ -1,10 +1,16 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import ButtonGroup from './index';
-import Button from '../Button';
-import Popover from '../Popover';
-import SvgSymbol from '../SvgSymbol';
+import UntypedButtonGroup from './index';
+import UntypedButton from '../Button';
+import UntypedPopover from '../Popover';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const ButtonGroup: PropTypesComponent<typeof UntypedButtonGroup> = UntypedButtonGroup;
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
+const Popover: PropTypesComponent<typeof UntypedPopover> = UntypedPopover;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Pending Review/ButtonGroup',

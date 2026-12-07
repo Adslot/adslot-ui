@@ -17,5 +17,6 @@ export const Default: Story = {
     src: 'tileGrid/example-image.jpg',
     height: 400,
     onCancel: () => {},
+    onCrop: () => {},
   },
 };

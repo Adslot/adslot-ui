@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import PageTitle from './index';
+import UntypedPageTitle from './index';
+
+const PageTitle: PropTypesComponent<typeof UntypedPageTitle> = UntypedPageTitle;
 
 const meta = {
   title: 'Pending Review/PageTitle',

@@ -1,8 +1,12 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Toast from './index';
-import Button from '../Button';
+import UntypedToast from './index';
+import UntypedButton from '../Button';
+
+const Toast: PropTypesComponent<typeof UntypedToast> = UntypedToast;
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
 
 const meta = {
   title: 'Pending Review/Toast',

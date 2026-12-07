@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Button from '../Button';
-import Checkbox from '../Checkbox';
-import ListPicker from './index';
+import UntypedButton from '../Button';
+import UntypedCheckbox from '../Checkbox';
+import UntypedListPicker from './index';
+
+const Button: PropTypesComponent<typeof UntypedButton, React.ComponentPropsWithoutRef<'button'>> = UntypedButton;
+const Checkbox: PropTypesComponent<typeof UntypedCheckbox> = UntypedCheckbox;
+const ListPicker: PropTypesComponent<typeof UntypedListPicker> = UntypedListPicker;
 
 const meta = {
   title: 'Pending Review/ListPicker',

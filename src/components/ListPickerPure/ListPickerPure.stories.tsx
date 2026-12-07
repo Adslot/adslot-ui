@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import ListPickerPure from './index';
+import UntypedListPickerPure from './index';
+
+const ListPickerPure: PropTypesComponent<typeof UntypedListPickerPure> = UntypedListPickerPure;
 
 const meta = {
   title: 'Pending Review/ListPickerPure',

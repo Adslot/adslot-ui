@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import DatePicker from './index';
+import UntypedDatePicker from './index';
+
+const DatePicker: PropTypesComponent<typeof UntypedDatePicker> = UntypedDatePicker;
 
 const meta = {
   title: 'Pending Review/DatePicker',

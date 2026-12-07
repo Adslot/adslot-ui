@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Accordion from './index';
+import UntypedAccordion from './index';
+
+const Accordion: PropTypesComponent<typeof UntypedAccordion> = UntypedAccordion;
 
 const meta = {
   title: 'Pending Review/Accordion',

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Radio from './index';
+import UntypedRadio from './index';
+
+const Radio: PropTypesComponent<typeof UntypedRadio> = UntypedRadio;
 
 const meta = {
   title: 'Components/Radio',

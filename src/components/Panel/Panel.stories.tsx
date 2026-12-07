@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Panel from './index';
+import UntypedPanel from './index';
+
+const Panel: PropTypesComponent<typeof UntypedPanel> = UntypedPanel;
 
 const meta = {
   title: 'Pending Review/Panel',

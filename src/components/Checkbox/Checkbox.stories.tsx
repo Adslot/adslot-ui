@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Checkbox from './index';
+import UntypedCheckbox from './index';
+
+const Checkbox: PropTypesComponent<typeof UntypedCheckbox> = UntypedCheckbox;
 
 const meta = {
   title: 'Components/Checkbox',

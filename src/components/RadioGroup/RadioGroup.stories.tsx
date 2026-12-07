@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import RadioGroup from './index';
-import Radio from '../Radio';
-import SvgSymbol from '../SvgSymbol';
+import UntypedRadioGroup from './index';
+import UntypedRadio from '../Radio';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const RadioGroup: PropTypesComponent<typeof UntypedRadioGroup> = UntypedRadioGroup;
+const Radio: PropTypesComponent<typeof UntypedRadio> = UntypedRadio;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Components/RadioGroup',

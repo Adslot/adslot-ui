@@ -1,10 +1,16 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Tabs from './index';
-import Tab from '../Tab';
-import SvgSymbol from '../SvgSymbol';
-import Empty from '../Empty';
+import UntypedTabs from './index';
+import UntypedTab from '../Tab';
+import UntypedSvgSymbol from '../SvgSymbol';
+import UntypedEmpty from '../Empty';
+
+const Tabs: PropTypesComponent<typeof UntypedTabs> = UntypedTabs;
+const Tab: PropTypesComponent<typeof UntypedTab> = UntypedTab;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
+const Empty: PropTypesComponent<typeof UntypedEmpty> = UntypedEmpty;
 
 const meta = {
   title: 'Pending Review/Tabs',
