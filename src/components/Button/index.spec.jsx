@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from 'testing';
+import { render, screen, user, within } from 'testing';
 import Button from './';
 import invariant from '../../invariant';
 
@@ -106,4 +106,61 @@ it('should render Spinner if isLoading is true', () => {
 it('should only allow size medium or small on Spinner', () => {
   render(<Button isLoading size="large" />);
   expect(screen.getByTestId('spinner')).toHaveClass('spinner-medium');
+});
+
+it('should call onClick when clicked', async () => {
+  const onClick = jest.fn();
+  render(<Button onClick={onClick}>Test</Button>);
+  await user.click(screen.getByRole('button', { name: 'Test' }));
+  expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+it('should not call onClick when disabled', async () => {
+  const onClick = jest.fn();
+  render(
+    <Button disabled onClick={onClick}>
+      Test
+    </Button>
+  );
+  await user.click(screen.getByRole('button', { name: 'Test' }));
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it('should disable the button and not call onClick while loading', async () => {
+  const onClick = jest.fn();
+  render(
+    <Button isLoading onClick={onClick}>
+      Test
+    </Button>
+  );
+  expect(screen.getByRole('button', { name: 'Test' })).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Test' }));
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+it('should not submit an enclosing form by default', async () => {
+  const onSubmit = jest.fn((event) => event.preventDefault());
+  render(
+    <form onSubmit={onSubmit}>
+      <Button>Test</Button>
+    </form>
+  );
+  await user.click(screen.getByRole('button', { name: 'Test' }));
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('should submit an enclosing form when type is submit', async () => {
+  const onSubmit = jest.fn((event) => event.preventDefault());
+  render(
+    <form onSubmit={onSubmit}>
+      <Button type="submit">Test</Button>
+    </form>
+  );
+  await user.click(screen.getByRole('button', { name: 'Test' }));
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+it('should throw when given an href', () => {
+  render(<Button href="/home">Test</Button>);
+  expect(invariant).toHaveBeenCalledWith(false, 'Button: should not be used for href links. Use an <Anchor/> instead.');
 });
