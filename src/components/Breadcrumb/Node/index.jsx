@@ -19,6 +19,7 @@ const BreadcrumbNode = ({ disabled = false, isLast, node, onClick }) => {
       className={className}
       onClick={onClickNode}
       aria-current={isLast ? 'page' : undefined}
+      tabIndex={isLast && !disabled ? -1 : undefined}
       {...buttonProps}
     >
       {node.label}

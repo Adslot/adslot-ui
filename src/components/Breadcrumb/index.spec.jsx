@@ -49,6 +49,37 @@ it('should call props.onClick when clicking a node with onClick handler', async 
   expect(onClick).toHaveBeenCalledTimes(1);
 });
 
+it('should keep focus on a node that becomes the current node when it is activated', async () => {
+  const BreadcrumbWithPath = () => {
+    const [path, setPath] = React.useState(nodes);
+    return <Breadcrumb nodes={path} onClick={(id) => setPath(_.take(path, _.findIndex(path, { id }) + 1))} />;
+  };
+  render(<BreadcrumbWithPath />);
+
+  const activated = screen.getByRole('button', { name: 'British Columbia' });
+  activated.focus();
+  await user.keyboard('[Enter]');
+
+  expect(screen.queryByText('Victoria')).not.toBeInTheDocument();
+  expect(activated).toHaveAttribute('aria-current', 'page');
+  expect(activated).toHaveAttribute('tabindex', '-1');
+  expect(activated).toHaveFocus();
+
+  await user.tab({ shift: true });
+  expect(screen.getByRole('button', { name: 'Canada' })).toHaveFocus();
+});
+
+it('should not move focus when the nodes change while another node has focus', () => {
+  const { rerender } = render(<Breadcrumb onClick={jest.fn()} nodes={nodes} />);
+  const focused = screen.getByRole('button', { name: 'Canada' });
+  focused.focus();
+
+  rerender(<Breadcrumb onClick={jest.fn()} nodes={_.take(nodes, 2)} />);
+
+  expect(screen.getByText('British Columbia')).toHaveAttribute('aria-current', 'page');
+  expect(focused).toHaveFocus();
+});
+
 describe('disabled', () => {
   it('should have disabled class', () => {
     render(<Breadcrumb onClick={jest.fn()} nodes={nodes} disabled />);
@@ -74,6 +105,7 @@ describe('disabled', () => {
     });
     expect(screen.getByText('Victoria')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Victoria')).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByText('Victoria')).not.toHaveAttribute('tabindex');
 
     await user.tab();
     expect(document.body).toHaveFocus();

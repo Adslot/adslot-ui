@@ -71,6 +71,7 @@ it('should render a disabled last node as the current page and not as a button',
   expect(wrapper).toHaveAttribute('aria-current', 'page');
   expect(wrapper).not.toHaveAttribute('role');
   expect(wrapper).not.toHaveAttribute('aria-disabled');
+  expect(wrapper).not.toHaveAttribute('tabindex');
 });
 
 it('should trigger onClick when pressing Enter or Space on a link node', async () => {
@@ -88,11 +89,14 @@ it('should trigger onClick when pressing Enter or Space on a link node', async (
   expect(onClick).toHaveBeenCalledWith('a');
 });
 
-it('should render the last node with aria-current and not as a button', () => {
+it('should render the last node with aria-current and not as a button, focusable outside the tab order', async () => {
   render(<BreadcrumbNode isLast onClick={onClick} node={node} />);
 
   const wrapper = screen.getByTestId('breadcrumb-node-wrapper');
   expect(wrapper).toHaveAttribute('aria-current', 'page');
   expect(wrapper).not.toHaveAttribute('role');
-  expect(wrapper).not.toHaveAttribute('tabindex');
+  expect(wrapper).toHaveAttribute('tabindex', '-1');
+
+  await user.tab();
+  expect(wrapper).not.toHaveFocus();
 });

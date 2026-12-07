@@ -216,6 +216,9 @@ it('should display nodes correctly when expanding and navigating', async () => {
   await user.click(navNodes[1]);
   nodes = screen.getAllByClass('aui--tree-picker-row-content');
   expect(nodes).toHaveLength(2); // 2 audSegmentNodes
+  expect(navNodes[1]).toHaveAttribute('aria-current', 'page');
+  expect(navNodes[1]).toHaveAttribute('tabindex', '-1');
+  expect(navNodes[1]).toHaveFocus();
 
   // Clicking All nav node
   await user.click(navNodes[0]);
