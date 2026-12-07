@@ -1,15 +1,16 @@
 import React from 'react';
-import { render, screen, user } from 'testing';
+import { render, screen, user, fireEvent, createEvent } from 'testing';
 import useArrowFocus from './useArrowFocus';
 
 describe('useArrowFocus()', () => {
   let props;
-  const Component = ({ onFocus, refMock, selector = 'li', children }) => {
+  const Component = ({ onFocus, refMock, loop, selector = 'li', children }) => {
     const ref = React.useRef();
     useArrowFocus({
       ref: refMock ? refMock : ref,
       onFocus,
       selector,
+      loop,
     });
     return <ul ref={ref}>{children}</ul>;
   };
@@ -43,6 +44,60 @@ describe('useArrowFocus()', () => {
     await user.keyboard('[ArrowDown][ArrowDown][ArrowDown]');
     expect(props.onFocus).toHaveBeenCalledTimes(7);
     expect(screen.getByText('2')).toHaveFocus();
+  });
+
+  it('should handle prevent default', async () => {
+    render(
+      <Component {...props}>
+        <li tabIndex={0}>1</li>
+        <li tabIndex={0}>2</li>
+      </Component>
+    );
+
+    await user.tab();
+    const event = createEvent.keyDown(screen.getByRole('list'), { key: 'ArrowUp' });
+    event.preventDefault();
+    fireEvent(screen.getByRole('list'), event);
+    expect(props.onFocus).toHaveBeenCalledTimes(0);
+  });
+
+  it('should stop at either end without loop', async () => {
+    render(
+      <Component {...props} loop={false}>
+        <li tabIndex={0}>1</li>
+        <li tabIndex={0}>2</li>
+      </Component>
+    );
+
+    await user.tab();
+    await user.keyboard('[ArrowDown][ArrowDown]');
+    expect(screen.getByText('2')).toHaveFocus();
+    expect(props.onFocus).toHaveBeenCalledTimes(1);
+
+    await user.keyboard('[ArrowUp][ArrowUp]');
+    expect(screen.getByText('1')).toHaveFocus();
+    expect(props.onFocus).toHaveBeenCalledTimes(2);
+  });
+
+  it('should skip hidden items', async () => {
+    render(
+      <Component {...props}>
+        <li tabIndex={0}>1</li>
+        <li tabIndex={0} hidden>
+          2
+        </li>
+        <li tabIndex={0} style={{ display: 'none' }}>
+          3
+        </li>
+        <li tabIndex={0}>4</li>
+      </Component>
+    );
+
+    await user.tab();
+    await user.keyboard('[ArrowDown]');
+    expect(screen.getByText('4')).toHaveFocus();
+    await user.keyboard('[ArrowUp]');
+    expect(screen.getByText('1')).toHaveFocus();
   });
 
   it('should handle no valid children, and ignore other elements', async () => {

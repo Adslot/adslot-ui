@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import ReactDOM from 'react-dom';
+import DismissibleFocusTrap from '../DismissibleFocusTrap';
 import { expandDts } from '../../utils';
 import Button from '../Button';
 import './styles.css';
@@ -15,16 +16,20 @@ const ActionPanel = React.forwardRef(
       title,
       size = 'large',
       onClose,
+      onEscapeClose,
       isModal = false,
       children,
       actionButton = null,
       cancelButton = null,
       visuallyHidden,
+      disableFocusTrap = false,
       className,
       dts,
     },
     ref
   ) => {
+    const titleId = React.useId();
+
     React.useLayoutEffect(() => {
       if (!isModal) return undefined;
 
@@ -36,6 +41,12 @@ const ActionPanel = React.forwardRef(
         if (modalPanelCount === 0) document.body.classList.remove('modal-open');
       };
     }, [isModal]);
+
+    const onEscapeHandler = (event) => {
+      onEscapeClose?.(event);
+      if (event.defaultPrevented) return;
+      onClose?.();
+    };
 
     const defaultCancelButton = (
       <>
@@ -68,25 +79,33 @@ const ActionPanel = React.forwardRef(
           })}
         >
           <div
+            aria-modal={isModal ? 'true' : undefined}
+            aria-labelledby={isModal ? titleId : undefined}
+            role={isModal ? 'dialog' : undefined}
             data-testid="action-panel-wrapper"
             className={classNames('aui--action-panel', `is-${size}`, { 'action-modal': isModal }, className)}
             {...expandDts(dts)}
           >
-            <div
-              data-testid="action-panel-header"
-              className={classNames('aui--action-panel-header', { 'has-actions': actionButton })}
+            <DismissibleFocusTrap
+              disabled={!isModal || disableFocusTrap}
+              onEscape={visuallyHidden ? undefined : onEscapeHandler}
             >
-              <div data-testid="action-panel-title" className="title">
-                {title}
+              <div
+                data-testid="action-panel-header"
+                className={classNames('aui--action-panel-header', { 'has-actions': actionButton })}
+              >
+                <div id={titleId} data-testid="action-panel-title" className="title">
+                  {title}
+                </div>
+                <span className="actions">
+                  {cancelButton ? cancelButton : defaultCancelButton}
+                  {actionButton}
+                </span>
               </div>
-              <span className="actions">
-                {cancelButton ? cancelButton : defaultCancelButton}
-                {actionButton}
-              </span>
-            </div>
-            <div data-testid="action-panel-body" className="aui--action-panel-body">
-              {children}
-            </div>
+              <div data-testid="action-panel-body" className="aui--action-panel-body">
+                {children}
+              </div>
+            </DismissibleFocusTrap>
           </div>
         </div>
       </div>
@@ -107,10 +126,15 @@ ActionPanel.propTypes = {
    */
   size: PropTypes.oneOf(['small', 'medium', 'large']),
   /**
-   * Called when the built-in close button is clicked.
+   * Called when the built-in close button is clicked, or when Escape is pressed in a modal panel.
    * A custom `cancelButton` must handle its own click.
    */
   onClose: PropTypes.func.isRequired,
+  /**
+   * Called with the keydown event when Escape is pressed in a modal panel, before `onClose`.
+   * Call `event.preventDefault()` to keep the panel open.
+   */
+  onEscapeClose: PropTypes.func,
   /**
    * Renders the panel over a backdrop in a portal on `document.body`,
    * and stops the page from scrolling while it is open.
@@ -135,6 +159,11 @@ ActionPanel.propTypes = {
    * from within another ActionPanel.
    */
   visuallyHidden: PropTypes.bool,
+  /**
+   * Stops a modal panel from trapping focus, focusing its first control on open
+   * and closing on Escape.
+   */
+  disableFocusTrap: PropTypes.bool,
   /**
    * Adds additional class names to the panel.
    */

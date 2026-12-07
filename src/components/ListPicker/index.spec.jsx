@@ -252,6 +252,14 @@ it('should call `modalClose` when we click Cancel', async () => {
   expect(closeMock).toHaveBeenCalledTimes(1);
 });
 
+it('should call `modalClose` on Escape', async () => {
+  const closeMock = jest.fn();
+
+  render(<ListPicker modalClose={closeMock} show modalApply={jest.fn()} />);
+  await user.keyboard('[Escape]');
+  expect(closeMock).toHaveBeenCalledTimes(1);
+});
+
 describe('linkButtons', () => {
   const initialSelection = getInitialSelection();
   let props = null;
