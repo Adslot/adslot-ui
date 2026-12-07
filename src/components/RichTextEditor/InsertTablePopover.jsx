@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import usePopoverDismiss from './usePopoverDismiss';
+import { elementPropType } from '../../prop-types/elementPropType';
 
 const MAX_ROWS = 20;
 const MAX_COLUMNS = 10;
@@ -76,7 +77,7 @@ const InsertTablePopover = ({ onInsert, onClose, anchorEl }) => {
 InsertTablePopover.propTypes = {
   onInsert: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
-  anchorEl: PropTypes.instanceOf(HTMLElement),
+  anchorEl: elementPropType,
 };
 
 export default InsertTablePopover;

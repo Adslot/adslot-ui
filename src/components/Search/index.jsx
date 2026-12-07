@@ -12,19 +12,19 @@ const Search = React.forwardRef(
   (
     {
       className,
-      debounceInterval,
-      disabled,
+      debounceInterval = 0,
+      disabled = false,
       dts,
-      icons,
-      isLoading,
+      icons = {},
+      isLoading = false,
       onBlur,
       onChange,
       onClear,
       onSearch,
-      placeholder,
-      searchOnEnter,
-      value,
-      showSearchButton,
+      placeholder = '',
+      searchOnEnter = false,
+      value = '',
+      showSearchButton = true,
     },
     ref
   ) => {
@@ -182,17 +182,6 @@ Search.propTypes = {
    * 	Determines whether displaying the search button or not
    */
   showSearchButton: PropTypes.bool,
-};
-
-Search.defaultProps = {
-  debounceInterval: 0,
-  disabled: false,
-  isLoading: false,
-  searchOnEnter: false,
-  placeholder: '',
-  value: '',
-  icons: {},
-  showSearchButton: true,
 };
 
 export default Search;

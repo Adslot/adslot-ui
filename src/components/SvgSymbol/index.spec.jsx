@@ -63,3 +63,9 @@ it('should not render circle background with false isCircle', () => {
   );
   expect(screen.getByTestId('svg-symbol-use')).toHaveAttribute('href', 'foo#bar');
 });
+
+it('should render without a circle or suffix classes by default', () => {
+  render(<SvgSymbol />);
+  expect(screen.queryByTestId('svg-symbol-is-circle')).not.toBeInTheDocument();
+  expect(screen.getByTestId('svg-symbol-wrapper').getAttribute('class').trim()).toEqual('aui--svg-symbol-component');
+});

@@ -21,7 +21,7 @@ ActionButton.propTypes = {
   actionIcon: PropTypes.node,
 };
 
-const Tag = ({ children, inverse, id, onAction, accent, className, actionIcon, dts: customDts }) => {
+const Tag = ({ children, inverse, id = 'default', onAction, accent, className, actionIcon, dts: customDts }) => {
   const classes = classnames([
     defaultComponentClass,
     {
@@ -76,10 +76,6 @@ Tag.propTypes = {
    * Adds `data-test-selector` to the tag. Defaults to `tag-<id>`.
    */
   dts: PropTypes.string,
-};
-
-Tag.defaultProps = {
-  id: 'default',
 };
 
 export default Tag;

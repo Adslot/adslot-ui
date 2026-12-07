@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import Popper from './Popper';
+import { elementPropType } from '../../prop-types/elementPropType';
 import { themes, popoverPlacements, popoverStrategies } from './constants';
 import './styles.css';
 
@@ -37,7 +38,6 @@ const WithRef = ({
       dts={dts}
       title={title}
       popoverContent={popoverContent}
-      boundariesElement={boundariesElement}
       arrowStyles={arrowStyles}
       placement={placement}
       strategy={strategy}
@@ -49,8 +49,8 @@ const WithRef = ({
 };
 
 WithRef.propTypes = {
-  refElement: PropTypes.instanceOf(HTMLElement),
-  title: PropTypes.string,
+  refElement: elementPropType,
+  title: PropTypes.node,
   theme: PropTypes.oneOf(themes),
   popoverClassNames: PropTypes.string,
   getContainer: PropTypes.func,
