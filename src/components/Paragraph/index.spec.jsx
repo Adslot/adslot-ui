@@ -205,6 +205,27 @@ it('should be able to click read more button to expand paragraph', async () => {
   expect(screen.getByTestId('paragraph-content')).toHaveTextContent(`Lorem ipsum...`);
 });
 
+it('should expose the expanded state on the read more button', () => {
+  render(
+    <Paragraph>
+      <Paragraph.HTML briefCharCount={11} content={htmlText} />
+    </Paragraph>
+  );
+
+  expect(screen.getByRole('button', { name: 'Read More' })).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Read More' }));
+  expect(screen.getByRole('button', { name: 'Read Less' })).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Read Less' }));
+  expect(screen.getByRole('button', { name: 'Read More' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('should mark the read less button as expanded when defaultCollapsed is false', () => {
+  render(<Paragraph defaultCollapsed={false} children={plainText} />);
+  expect(screen.getByRole('button', { name: 'Read Less' })).toHaveAttribute('aria-expanded', 'true');
+});
+
 it('should be usable without ReadMore', () => {
   render(<Paragraph.HTML truncated briefCharCount={20} content={plainText} />);
   expect(screen.getByTestId('paragraph-html-content')).toHaveTextContent(`Lorem ipsum dolor si...`);

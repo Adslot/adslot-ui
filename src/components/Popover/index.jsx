@@ -8,6 +8,10 @@ import './styles.css';
 
 const triggerPropTypes = PropTypes.oneOf(['click', 'hover', 'focus', 'disabled']);
 
+const openPopovers = [];
+
+const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]';
+
 const Popover = ({
   theme = 'light',
   title,
@@ -27,10 +31,12 @@ const Popover = ({
   isOpen = false,
 }) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(isOpen);
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
-  React.useEffect(() => {
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
     setIsPopoverOpen(isOpen);
-  }, [setIsPopoverOpen, isOpen]);
+  }
 
   const closePopover = () => setIsPopoverOpen(false);
 
@@ -44,18 +50,44 @@ const Popover = ({
 
   const onBlur = () => closePopover();
 
-  const onKeyDown = (event) => {
-    if (event.key === 'Escape') closePopover();
-  };
-
   const onMouseOver = () => openPopover();
 
   const onMouseOut = () => closePopover();
 
   const elementClass = classnames('aui--popover-element', className);
   const triggers = _.flattenDeep([triggersProp]);
+  const triggersDisabled = _.includes(triggers, 'disabled');
 
   const [elementRef, setReferenceElement] = useState(null);
+  const popperElementRef = React.useRef(null);
+
+  const onPopperRef = React.useCallback(
+    (element) => {
+      popperElementRef.current = element;
+      popperRef?.(element);
+    },
+    [popperRef]
+  );
+
+  React.useEffect(() => {
+    if (!isPopoverOpen || triggersDisabled) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || _.last(openPopovers) !== onKeyDown) return;
+      if (popperElementRef.current?.contains(document.activeElement)) {
+        (elementRef.querySelector(FOCUSABLE_SELECTOR) || elementRef).focus();
+      }
+      setIsPopoverOpen(false);
+      event.preventDefault();
+    };
+
+    openPopovers.push(onKeyDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      _.pull(openPopovers, onKeyDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isPopoverOpen, triggersDisabled, elementRef]);
 
   return (
     <>
@@ -63,12 +95,12 @@ const Popover = ({
         data-testid="popover-element"
         className={elementClass}
         ref={setReferenceElement}
-        {...(triggers.includes('disabled')
+        {...(triggersDisabled
           ? {}
           : {
               ...(triggers.includes('click') ? { onClick } : {}),
               ...(triggers.includes('hover') ? { onMouseOver, onMouseOut } : {}),
-              ...(triggers.includes('focus') ? { onFocus, onBlur, onKeyDown, tabIndex: -1 } : {}),
+              ...(triggers.includes('focus') ? { onFocus, onBlur, tabIndex: -1 } : {}),
             })}
       >
         {children}
@@ -87,7 +119,7 @@ const Popover = ({
         strategy={strategy}
         modifiers={modifiers}
         isOpen={isPopoverOpen}
-        popperRef={popperRef}
+        popperRef={onPopperRef}
       />
     </>
   );

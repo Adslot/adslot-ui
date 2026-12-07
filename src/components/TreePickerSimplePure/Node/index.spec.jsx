@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, user } from 'testing';
+import { render, screen, user, within } from 'testing';
 import TreePickerNode from '.';
 import invariant from '../../../invariant';
 import TreePickerMocks from '../mocks';
@@ -142,6 +142,36 @@ it('should render the button first when selected is true', () => {
   expect(screen.getAllByTestId('grid-cell-wrapper')[0]).toHaveAttribute('data-test-selector', 'button-remove');
   expect(screen.getByText('−').parentElement.tagName).toBe('BUTTON');
   expect(screen.getByText('−')).toBeInTheDocument();
+});
+
+it('should name the include and remove buttons after the node label', () => {
+  const view = render(
+    <TreePickerNode itemType={itemType} node={cbrNode} includeNode={jest.fn()} removeNode={jest.fn()} />
+  );
+
+  const includeButton = within(screen.getByDts('button-add')).getByRole('button', { name: 'Include Canberra' });
+  expect(includeButton).toHaveTextContent('+');
+
+  view.rerender(
+    <TreePickerNode itemType={itemType} node={cbrNode} selected includeNode={jest.fn()} removeNode={jest.fn()} />
+  );
+
+  const removeButton = within(screen.getByDts('button-remove')).getByRole('button', { name: 'Remove Canberra' });
+  expect(removeButton).toHaveTextContent('−');
+});
+
+it('should name the buttons from the node label when a nodeRenderer is given', () => {
+  render(
+    <TreePickerNode
+      itemType={itemType}
+      node={actNode}
+      nodeRenderer={nodeRenderer}
+      includeNode={jest.fn()}
+      removeNode={jest.fn()}
+    />
+  );
+
+  expect(screen.getByRole('button', { name: 'Include Australian Capital Territory' })).toBeInTheDocument();
 });
 
 it('should render button as disabled when disabled is true', async () => {

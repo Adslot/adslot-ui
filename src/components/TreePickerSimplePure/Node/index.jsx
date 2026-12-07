@@ -84,6 +84,7 @@ class TreePickerNode extends React.PureComponent {
                 <Button
                   className="button-xs"
                   variant="inverse"
+                  aria-label={`Remove ${node.label}`}
                   onClick={this.handleRemove}
                   disabled={disabled || node.isSelectable === false}
                 >
@@ -142,6 +143,7 @@ class TreePickerNode extends React.PureComponent {
                 <Button
                   className="button-xs"
                   variant="inverse"
+                  aria-label={`Include ${node.label}`}
                   onClick={this.handleInclude}
                   disabled={disabled || node.isSelectable === false || this.state.isLoading}
                 >

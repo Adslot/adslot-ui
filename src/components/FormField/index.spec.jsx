@@ -80,6 +80,20 @@ it('should dismiss the label tooltip with Escape and keep focus on the help icon
   expect(screen.getByTestId('help-icon')).toHaveFocus();
 });
 
+it('should dismiss a hovered label tooltip with Escape', async () => {
+  render(
+    <FormField label="Name" labelFor="test" labelTooltip="tooltip">
+      <TextInput id="test" className="test-input" />
+    </FormField>
+  );
+
+  await user.hover(screen.getByTestId('help-icon'));
+  expect(screen.getByText('tooltip')).toBeInTheDocument();
+
+  await user.keyboard('[Escape]');
+  expect(screen.queryByText('tooltip')).not.toBeInTheDocument();
+});
+
 it('should describe the help icon with the label tooltip text', async () => {
   render(
     <FormField label="Name" labelFor="test" labelTooltip="tooltip">

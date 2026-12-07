@@ -38,6 +38,7 @@ const Paragraph = ({ briefMaxHeight = 200, hideReadMore, defaultCollapsed = true
               data-testid="paragraph-read-more-button"
               variant="link"
               className={`${baseClass}-read-more`}
+              aria-expanded={!collapsed}
               onClick={() => setCollapsed(!collapsed)}
             >
               {collapsed ? `Read More` : `Read Less`}

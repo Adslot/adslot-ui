@@ -44,6 +44,16 @@ it('should dismiss the popover with Escape and keep focus on the trigger', async
   expect(screen.getByTestId('help-icon-popover-trigger')).toHaveFocus();
 });
 
+it('should dismiss a hovered popover with Escape', async () => {
+  render(<HelpIconPopover id="tired-help">Have some coffee.</HelpIconPopover>);
+
+  await user.hover(screen.getByTestId('help-icon-popover-trigger'));
+  expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+  await user.keyboard('[Escape]');
+  expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+});
+
 it('should describe the trigger with the tooltip text', async () => {
   render(<HelpIconPopover id="tired-help">Have some coffee.</HelpIconPopover>);
 
