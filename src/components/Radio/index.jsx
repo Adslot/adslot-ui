@@ -46,9 +46,9 @@ const Radio = ({
 
   return (
     <div
+      role="radio"
       {...rest}
       data-testid="radio-wrapper"
-      role="radio"
       aria-disabled={disabled ? 'true' : undefined}
       aria-checked={isChecked ? 'true' : 'false'}
       className={classnames(

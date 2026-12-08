@@ -27,6 +27,11 @@ it('should render with id, className', () => {
   expect(screen.getByTestId('checkbox-input')).toHaveAttribute('id', 'checkboxId');
 });
 
+it('should let the role be overridden', () => {
+  render(<Checkbox role="menuitemcheckbox" label="Label" />);
+  expect(screen.getByRole('menuitemcheckbox', { name: 'Label' })).toBe(screen.getByTestId('checkbox'));
+});
+
 it('should render without a label', () => {
   render(<Checkbox name="movies" value="terminator" />);
   expect(screen.queryByTestId('checkbox-label')).not.toBeInTheDocument();

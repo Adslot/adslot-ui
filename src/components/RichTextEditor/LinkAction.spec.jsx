@@ -8,6 +8,7 @@ import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
 import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin';
 import { buildInitialConfig } from './helpers';
 import { isValidLinkUrl } from './sanitizeUrl';
+import ActionPanel from '../ActionPanel';
 import LinkAction from './LinkAction';
 
 beforeAll(() => {
@@ -162,6 +163,30 @@ it('closes the popover on Escape', async () => {
   await user.click(screen.getByTestId('link').closest('button'));
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(screen.queryByTestId('link-popover')).not.toBeInTheDocument();
+});
+
+it('closes only the popover on Escape inside a modal ActionPanel', async () => {
+  const onClose = jest.fn();
+  render(
+    <ActionPanel title="Panel" isModal onClose={onClose}>
+      <LexicalComposer initialConfig={buildInitialConfig({ initialValue: '<p>hello world</p>', disabled: false })}>
+        <RichTextPlugin contentEditable={<ContentEditable />} ErrorBoundary={LexicalErrorBoundary} />
+        <LinkPlugin validateUrl={isValidLinkUrl} />
+        <LinkAction disabled={false} isLink={false} linkUrl="" />
+      </LexicalComposer>
+    </ActionPanel>
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  await user.click(screen.getByTestId('link').closest('button'));
+  await user.keyboard('[Escape]');
+  expect(screen.queryByTestId('link-popover')).not.toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+
+  await user.keyboard('[Escape]');
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 it('closes the popover on outside mousedown', async () => {

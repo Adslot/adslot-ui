@@ -2,8 +2,11 @@ import _ from 'lodash';
 import React from 'react';
 import PropTypes from 'prop-types';
 import Button from '../Button';
+import DropdownMenu from '../DropdownMenu';
 import { expandDts } from '../../utils';
 import './styles.css';
+
+const buttonTypes = [Button, DropdownMenu.Trigger];
 
 class ButtonGroup extends React.PureComponent {
   injectProps(children) {
@@ -20,14 +23,14 @@ class ButtonGroup extends React.PureComponent {
           React.isValidElement(childNode)
             ? React.cloneElement(childNode, {
                 ...childNode.props,
-                ...(childNode.type === Button ? buttonProps : {}),
+                ...(_.includes(buttonTypes, childNode.type) ? buttonProps : {}),
               })
             : childNode
         );
 
         return React.cloneElement(child, {
           ...child.props,
-          ...(child.type === Button ? buttonProps : {}),
+          ...(_.includes(buttonTypes, child.type) ? buttonProps : {}),
           ...(!_.isEmpty(childNodes) ? { children: childNodes.length === 1 ? childNodes[0] : childNodes } : {}),
         });
       }

@@ -21,22 +21,26 @@ export const buttonSharedClasses = ({ size, inverse, variant, fullWidth, round, 
 /**
  * Use buttons to trigger actions, drive direction, accomplish tasks or to link. Buttons assist the user to complete tasks confidently and to feel secure about the next action they are taking.
  */
-const Button = ({
-  color = 'default',
-  size,
-  variant,
-  round,
-  fullWidth,
-  icon,
-  children,
-  className,
-  disabled,
-  dts,
-  isLoading,
-  inverse, // deprecated
-  theme, // deprecated
-  ...rest
-}) => {
+const Button = React.forwardRef(function Button(
+  {
+    color = 'default',
+    size,
+    variant,
+    round,
+    fullWidth,
+    icon,
+    children,
+    className,
+    disabled,
+    dts,
+    isLoading,
+    iconPosition = 'left',
+    inverse, // deprecated
+    theme, // deprecated
+    ...rest
+  },
+  ref
+) {
   const isLink = variant === 'link' || className?.match(/\b(aui-link)\b/)?.[0];
 
   invariant(!rest.href, 'Button: should not be used for href links. Use an <Anchor/> instead.');
@@ -62,8 +66,13 @@ const Button = ({
       </div>
     ) : null;
 
+  const renderIcon = () => (
+    <span className={classNames('aui-icon-container', { 'is-loading': isLoading && !round })}>{icon}</span>
+  );
+
   return (
     <button
+      ref={ref}
       data-testid="button-wrapper"
       type="button"
       {...expandDts(dts)}
@@ -76,17 +85,19 @@ const Button = ({
       )}
     >
       {renderSpinner()}
-      {icon && <span className={classNames('aui-icon-container', { 'is-loading': isLoading && !round })}>{icon}</span>}
+      {icon && iconPosition === 'left' && renderIcon()}
       {children && (
         <span className={classNames('aui-children-container', { 'is-loading': isLoading })}>{children}</span>
       )}
+      {icon && iconPosition === 'right' && renderIcon()}
     </button>
   );
-};
+});
 
 export const colors = ['default', 'primary', 'secondary', 'success', 'danger', 'warning', 'info'];
 export const variants = ['solid', 'borderless', 'inverse', 'link'];
 export const sizes = ['medium', 'large'];
+export const positions = ['left', 'right'];
 
 Button.propTypes = {
   /**
@@ -124,8 +135,12 @@ Button.propTypes = {
    */
   icon: PropTypes.node,
   /**
+   * Shows the icon before or after the children.
+   */
+  iconPosition: PropTypes.oneOf(positions),
+  /**
    * Controls the main content to be displayed within the button.
-   * When both children and icon are given, icon will be on the left.
+   * When both children and icon are given, icon is placed by `iconPosition`.
    */
   children: PropTypes.node,
   /**
@@ -147,5 +162,7 @@ Button.propTypes = {
    */
   inverse: PropTypes.bool,
 };
+
+Button.displayName = 'Button';
 
 export default Button;

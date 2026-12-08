@@ -56,6 +56,9 @@ const Popper = ({
   refElement,
   modifiers = [],
   popperRef,
+  hasHoverRegion,
+  onMouseOver,
+  onMouseOut,
 }) => {
   const [popperElement, setPopperElement] = React.useState(null);
   const [arrowElement, setArrowElement] = React.useState(null);
@@ -98,6 +101,8 @@ const Popper = ({
       style={{ ...styles.popper, ...wrapperStyles }}
       {...attributes.popper}
       data-test-selector={dts}
+      onMouseOver={onMouseOver}
+      onMouseOut={onMouseOut}
     >
       <div data-testid="popover-container" className="aui--popover-container">
         {title ? (
@@ -109,6 +114,12 @@ const Popper = ({
           {_.isFunction(popoverContent) ? popoverContent({ update }) : popoverContent}
         </div>
       </div>
+      {hasHoverRegion && (
+        <div
+          className="aui--popover-hover-region"
+          data-placement={_.get(attributes, 'popper.data-popper-placement', popperPlacement)}
+        />
+      )}
       <div
         data-testid="popover-arrow"
         className="aui--popover-arrow"
@@ -133,6 +144,9 @@ Popper.propTypes = {
   title: PropTypes.node,
   wrapperStyles: PropTypes.object,
   popperRef: PropTypes.func,
+  hasHoverRegion: PropTypes.bool,
+  onMouseOver: PropTypes.func,
+  onMouseOut: PropTypes.func,
 };
 
 export default Popper;

@@ -21,7 +21,9 @@ const usePopoverDismiss = ({ active, containerRef, anchorEl, onClose }) => {
       onClose();
     };
     const onKeyDown = (event) => {
-      if (_.isEqual(event.key, 'Escape')) onClose();
+      if (!_.isEqual(event.key, 'Escape')) return;
+      event.preventDefault();
+      onClose();
     };
     document.addEventListener('mousedown', onDocMouseDown);
     document.addEventListener('keydown', onKeyDown);
