@@ -22,10 +22,15 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
 
   return (
     <div data-testid="panel-wrapper" className={classesCombined} data-test-selector={dts}>
-      <div data-testid="panel-header" className="panel-component-header clearfix" onClick={onHeaderClick}>
+      <button
+        type="button"
+        data-testid="panel-header"
+        className="panel-component-header clearfix"
+        onClick={onHeaderClick}
+      >
         {icon}
         {title}
-      </div>
+      </button>
       <div
         style={{ height }}
         className={classnames('panel-component-content-wrapper', {

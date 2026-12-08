@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
+import { isElementVisible } from '../focus';
 import invariant from '../invariant';
 
 const VALID_KEYS = {
@@ -14,6 +15,7 @@ const VALID_KEYS = {
  * Child elements matching `selector` will be .
  *
  * To disable (i.e skip) an item, use the `disabled` attribute (for elements that accept it), or the `aria-disabled` attribute.
+ * Hidden items are skipped too.
  *
  * @example
  * ```jsx
@@ -49,16 +51,16 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
 
   const getDOMList = React.useCallback(() => _.toArray(ref.current?.querySelectorAll(selector)), [ref, selector]);
 
-  const getIsDisabled = ({ disabled, ariaDisabled } = {}) => {
-    if (disabled || ariaDisabled === 'true') return true;
-    return false;
+  const getIsDisabledOrHidden = (el = {}) => {
+    const { disabled, ariaDisabled } = el;
+    return disabled || ariaDisabled === 'true' || !isElementVisible(el);
   };
 
   const focusEl = (n = 0) => {
     const DOMList = getDOMList();
     if (DOMList.length === 0 || !DOMList[n]) return;
     const nextEl = DOMList[n];
-    if (!nextEl || getIsDisabled(nextEl)) return;
+    if (!nextEl || getIsDisabledOrHidden(nextEl)) return;
 
     nextEl.focus();
     onFocusRef.current?.(nextEl);
@@ -71,7 +73,7 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
       const index = DOMList.findIndex((el) => el === document.activeElement);
       let i = index;
 
-      while (i >= 0) {
+      while (i >= 0 && i < DOMList.length) {
         isForward ? i++ : i--;
         if (loop) {
           if (isForward && i === DOMList.length) {
@@ -82,7 +84,7 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
           }
         }
 
-        if (!getIsDisabled(DOMList[i])) {
+        if (!getIsDisabledOrHidden(DOMList[i])) {
           break;
         }
 
@@ -92,7 +94,7 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
       }
       const nextEl = DOMList[i];
 
-      if (nextEl && !getIsDisabled(nextEl)) {
+      if (nextEl && !getIsDisabledOrHidden(nextEl)) {
         nextEl.focus();
         onFocusRef.current?.(nextEl);
       }
@@ -102,6 +104,7 @@ const useArrowFocus = ({ ref, selector, onFocus, loop = true, orientation = 'ver
       if (!ref.current) return;
       if (!ref.current.contains(document.activeElement)) return;
       if (!VALID_KEYS[orientation].includes(event.key)) return;
+      if (event.defaultPrevented) return;
       event.preventDefault();
       const isForward = ['ArrowDown', 'ArrowRight'].includes(event.key);
       focusNext(isForward);

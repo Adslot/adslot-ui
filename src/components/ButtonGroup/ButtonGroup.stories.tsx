@@ -1,9 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import noop from 'lodash/noop';
 
 import ButtonGroup from './index';
 import Button from '../Button';
-import Popover from '../Popover';
+import DropdownMenu from '../DropdownMenu';
 import SvgSymbol from '../SvgSymbol';
 
 const meta = {
@@ -22,13 +23,13 @@ export const Default: Story = {
       <React.Fragment>
         <ButtonGroup color={color} variant={variant} size={size}>
           <Button>Approve</Button>
-          <Popover triggers="click" placement="bottom" popoverContent="I am a popover on click!">
-            <Button
-              className="svg-icon"
-              aria-label="Toggle menu"
-              icon={<SvgSymbol href="svg-symbols.svg#caret-down" />}
-            />
-          </Popover>
+          <DropdownMenu>
+            <DropdownMenu.Trigger aria-label="Toggle menu" icon={<SvgSymbol href="svg-symbols.svg#caret-down" />} />
+            <DropdownMenu.Content placement="bottom">
+              <DropdownMenu.Item onClick={noop}>Option One</DropdownMenu.Item>
+              <DropdownMenu.Item>Option Two</DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu>
         </ButtonGroup>
       </React.Fragment>
     );

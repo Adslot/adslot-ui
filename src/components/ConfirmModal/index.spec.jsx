@@ -70,6 +70,15 @@ it('should call `modalClose` when we click Cancel', async () => {
   expect(closeMock).toHaveBeenCalledTimes(1);
 });
 
+it('should focus Cancel on open and call `modalClose` on Escape', async () => {
+  const closeMock = jest.fn();
+  render(<ConfirmModal show modalClose={closeMock} modalApply={jest.fn()} />);
+
+  expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+  await user.keyboard('[Escape]');
+  expect(closeMock).toHaveBeenCalledTimes(1);
+});
+
 it('should not throw when we click Cancel without `modalClose`', async () => {
   render(<ConfirmModal show modalApply={jest.fn()} />);
 

@@ -10,7 +10,7 @@ const itemClass = 'aui--radio';
 
 const RadioGroupContext = React.createContext({});
 
-const RadioGroupProvider = ({ children, value, onChange, variant, name }) => {
+export const RadioGroupProvider = ({ children, value, onChange, variant, name }) => {
   const context = React.useMemo(
     () => ({
       value,

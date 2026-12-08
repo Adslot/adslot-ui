@@ -54,6 +54,18 @@ it('should trigger onClick when clicking header', async () => {
   expect(callback).toHaveBeenCalledWith('3');
 });
 
+it('should render the header as a button that the keyboard can activate', async () => {
+  const callback = jest.fn();
+  render(<Panel {...panel3} onClick={callback} />);
+
+  expect(screen.getByRole('button', { name: panel3.title })).toHaveAttribute('type', 'button');
+
+  await user.tab();
+  expect(screen.getByTestId('panel-header')).toHaveFocus();
+  await user.keyboard('[Enter]');
+  expect(callback).toHaveBeenCalledWith('3');
+});
+
 it('should not throw when clicking header without onClick', async () => {
   render(<Panel id="1" title="Panel 1" />);
   await user.click(screen.getByTestId('panel-header'));
