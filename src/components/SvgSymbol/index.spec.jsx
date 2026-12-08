@@ -35,6 +35,7 @@ it('should render with base64 encoded data', () => {
   render(<SvgSymbol href={encodedData} isCircle={false} />);
   expect(screen.getByTestId('svg-symbol-img')).toBeInTheDocument();
   expect(screen.getByTestId('svg-symbol-img')).toHaveAttribute('src', encodedData);
+  expect(screen.getByTestId('svg-symbol-img')).toHaveAttribute('alt', '');
 });
 
 it('should render as a keyboard-operable button when onClick is passed', async () => {

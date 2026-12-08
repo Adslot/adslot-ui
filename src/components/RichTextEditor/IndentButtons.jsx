@@ -10,13 +10,13 @@ const IndentButtons = ({ disabled }) => {
   return (
     <>
       <ToolbarButton
-        label={<div className="outdent-icon" data-testid="outdent" alt="icon" />}
+        label={<div className="outdent-icon" data-testid="outdent" />}
         onToggle={() => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined)}
         aria-label="Decrease indent"
         disabled={disabled}
       />
       <ToolbarButton
-        label={<div className="indent-icon" data-testid="indent" alt="icon" />}
+        label={<div className="indent-icon" data-testid="indent" />}
         onToggle={() => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined)}
         aria-label="Increase indent"
         disabled={disabled}

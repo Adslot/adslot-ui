@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderToString } from 'react-dom/server.node';
 import { render, screen, user } from 'testing';
 import AlertInput from '.';
 
@@ -170,5 +171,84 @@ describe('render()', () => {
     render(<AlertInput {...props} />);
     await user.hover(screen.getByTestId('alert-input-wrapper'));
     expect(screen.getByTestId('popover-wrapper')).toHaveAttribute('placement', 'left');
+  });
+});
+
+describe('accessibility', () => {
+  it('should set aria-invalid and describe the input with the alert message when alertStatus is error', () => {
+    render(<AlertInput alertStatus="error" alertMessage="something is wrong" />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('something is wrong');
+  });
+
+  it('should describe the input without marking it invalid when alertStatus is warning', () => {
+    render(<AlertInput alertStatus="warning" alertMessage="check this" />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).toHaveAccessibleDescription('check this');
+  });
+
+  it('should merge a consumer aria-describedby with the alert message id', () => {
+    render(
+      <>
+        <span id="consumer-id">Hint</span>
+        <AlertInput alertStatus="error" alertMessage="something is wrong" aria-describedby="consumer-id" />
+      </>
+    );
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAccessibleDescription('Hint something is wrong');
+  });
+
+  it('should keep a consumer aria-invalid when alertStatus is not error', () => {
+    render(<AlertInput alertStatus="warning" aria-invalid="true" />);
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('should not set aria-invalid or aria-describedby without an error status or alert message', () => {
+    render(<AlertInput />);
+
+    const input = screen.getByClass('aui--alert-input__input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('should hydrate server markup without an id mismatch', () => {
+    const element = <AlertInput alertStatus="error" alertMessage="Required" />;
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(element);
+    document.body.appendChild(container);
+
+    render(element, { container, hydrate: true });
+
+    expect(screen.getByClass('aui--alert-input__input')).toHaveAccessibleDescription('Required');
+  });
+
+  it('should give each instance its own alert message id', () => {
+    render(
+      <>
+        <AlertInput alertMessage="First" placeholder="first" />
+        <AlertInput alertMessage="Second" placeholder="second" />
+      </>
+    );
+
+    const first = screen.getByPlaceholderText('first');
+    const second = screen.getByPlaceholderText('second');
+    expect(first).toHaveAccessibleDescription('First');
+    expect(second).toHaveAccessibleDescription('Second');
+    expect(first.getAttribute('aria-describedby')).not.toBe(second.getAttribute('aria-describedby'));
+  });
+});
+
+describe('ref', () => {
+  it('should resolve to the AlertInput instance', () => {
+    const ref = React.createRef();
+    render(<AlertInput ref={ref} alertMessage="Hello" />);
+
+    expect(ref.current).toBeInstanceOf(AlertInput);
+    expect(ref.current.componentRef.current).toBe(screen.getByTestId('alert-input-wrapper'));
   });
 });

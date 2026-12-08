@@ -108,6 +108,13 @@ it('should add image for background if imgLink is provided', () => {
     .forEach((item) => expect(item).toHaveClass('tile-grid-component-item-img-wrapper'));
 });
 
+it('should render item images as decorative', () => {
+  const itemsWithLink = [{ id: '0', classSuffix: 'alpha', title: 'Alpha', imgLink: '/linkAlpha.jpg' }];
+  render(<TileGrid {...props} items={itemsWithLink} />);
+
+  expect(screen.getByTestId('tile-grid-list-item-img-wrapper').querySelector('img')).toHaveAttribute('alt', '');
+});
+
 it('should handle image position', () => {
   const itemsWithLinkAndPosition = [
     { id: '0', classSuffix: 'one', title: 'One', imgLink: '/linkOne.jpg', imgAlign: 'left' },

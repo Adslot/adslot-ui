@@ -41,7 +41,7 @@ const TileGrid = ({ title, items, onItemClick, distributed = false }) => {
       <li data-testid="tile-grid-list-item" key={item.id} className={itemClassNames} style={itemStyle}>
         {item.imgLink ? (
           <div data-testid="tile-grid-list-item-img-wrapper" className={imgWrapperClassNames.join(' ')}>
-            <img src={item.imgLink} alt="item-link" />
+            <img src={item.imgLink} alt="" />
           </div>
         ) : null}
         <a

@@ -31,7 +31,7 @@ const AlignAction = ({ alignment, disabled }) => {
     <>
       <span ref={buttonRef} className="aui--toolbar-button-anchor">
         <ToolbarButton
-          label={<div className={iconClass} data-testid="align" alt="icon" />}
+          label={<div className={iconClass} data-testid="align" />}
           onToggle={toggle}
           aria-label="Alignment"
           active={Boolean(alignment) || isOpen}
