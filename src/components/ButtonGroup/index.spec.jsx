@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, within } from 'testing';
 import ButtonGroup from './';
 import Button from '../Button';
 
@@ -67,4 +67,16 @@ it('should not crash when child is null', () => {
     </ButtonGroup>
   );
   expect(screen.getByTestId('button-group-wrapper')).toBeInTheDocument();
+});
+
+it('should apply dts to the button group without overriding the buttons dts', () => {
+  render(
+    <ButtonGroup dts="button-group">
+      <Button dts="button-test-1">Test1</Button>
+      <Button dts="button-test-2">Test2</Button>
+    </ButtonGroup>
+  );
+  const group = screen.getByDts('button-group');
+  expect(within(group).getByDts('button-test-1')).toHaveTextContent('Test1');
+  expect(within(group).getByDts('button-test-2')).toHaveTextContent('Test2');
 });
