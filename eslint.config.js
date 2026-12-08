@@ -25,7 +25,7 @@ export default defineConfig([
         },
       ],
       // lexical subpaths are only resolvable via package.json "exports", which the node resolver doesn't support
-      'import/no-unresolved': ['error', { commonjs: true, ignore: ['^@lexical/react/'] }],
+      'import/no-unresolved': ['error', { commonjs: true, ignore: ['^@lexical/react/', '^svgo$'] }],
     },
   },
   {

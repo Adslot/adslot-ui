@@ -1,0 +1,27 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import classnames from 'classnames';
+const SvgSortNone = React.forwardRef(({ className, size = 16, ...props }, ref) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16"
+    ref={ref}
+    className={classnames('svg-icon', className)}
+    width={size}
+    height={size}
+    {...props}
+  >
+    <path
+      fill="#ababab"
+      d="m15 6.87-2.8-2.8a.53.53 0 0 0-.75 0l-2.8 2.8a.53.53 0 0 0 0 .74.55.55 0 0 0 .35.15.55.55 0 0 0 .37-.15l1.9-1.91v5.86a.53.53 0 0 0 .53.53.52.52 0 0 0 .52-.53V5.7l1.9 1.91a.54.54 0 0 0 .75 0 .53.53 0 0 0 .03-.74M7.36 8.39a.54.54 0 0 0-.75 0l-1.9 1.91V4.44a.53.53 0 1 0-1 0v5.86L1.76 8.39a.54.54 0 0 0-.75 0 .53.53 0 0 0 0 .74l2.8 2.8a.52.52 0 0 0 .75 0l2.8-2.8a.53.53 0 0 0 0-.74"
+    />
+    <path fill="none" d="M0 0h16v16H0z" />
+  </svg>
+));
+SvgSortNone.displayName = 'SortNone';
+SvgSortNone.propTypes = {
+  className: PropTypes.string,
+  color: PropTypes.string,
+  size: PropTypes.number,
+};
+export default SvgSortNone;
