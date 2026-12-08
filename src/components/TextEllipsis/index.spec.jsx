@@ -36,6 +36,18 @@ it('should render with popover when text length is more than max length', async 
   expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
 });
 
+it('should dismiss the hovered popover with Escape', async () => {
+  Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 100 });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 50 });
+
+  render(<TextEllipsis>this is a test</TextEllipsis>);
+  await user.hover(screen.getByTestId('text-ellipsis'));
+  expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+  await user.keyboard('[Escape]');
+  expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+});
+
 it('should open the popover on click when popoverProps sets triggers to click', async () => {
   Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 100 });
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 50 });

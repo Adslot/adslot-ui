@@ -69,6 +69,28 @@ it('should expand or collapse any panels', async () => {
   expect(screen.queryAllByTestId('panel-wrapper')[0]).toHaveClass('collapsed');
 });
 
+it('should expand or collapse a panel from the keyboard', async () => {
+  render(
+    <Accordion {...makeProps()}>
+      <Accordion.Panel {...panel1}>{panel1.content}</Accordion.Panel>
+      <Accordion.Panel {...panel2}>{panel2.content}</Accordion.Panel>
+    </Accordion>
+  );
+
+  const header = screen.queryAllByTestId('panel-header')[0];
+  await user.tab();
+  expect(header).toHaveFocus();
+  expect(header).toHaveAttribute('aria-expanded', 'false');
+
+  await user.keyboard('[Enter]');
+  expect(header).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.queryAllByTestId('panel-wrapper')[0]).not.toHaveClass('collapsed');
+
+  await user.keyboard('[Space]');
+  expect(header).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryAllByTestId('panel-wrapper')[0]).toHaveClass('collapsed');
+});
+
 it('should expand or collapse any panels with a restriction of `maxExpand`', async () => {
   const panel = (id) => ({
     id,

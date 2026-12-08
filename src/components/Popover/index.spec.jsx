@@ -1,6 +1,8 @@
 import React from 'react';
+import _ from 'lodash';
 import ReactDOM from 'react-dom';
 import { render, screen, waitFor, user, fireEvent, act } from 'testing';
+import Select from '../Select';
 import Popover from '.';
 import { renderArrowStyles } from './Popper';
 
@@ -139,6 +141,394 @@ describe('<Popover />', () => {
         expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
       });
       expect(screen.getByTestId('popover-element')).not.toHaveFocus();
+    });
+
+    it('should close on Escape while focus stays on the trigger', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers={['focus']}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.tab();
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+    });
+
+    it('should stay open on keys other than Escape', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers={['focus']}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.tab();
+      await user.keyboard('[ArrowDown]a');
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+  });
+
+  describe('Escape', () => {
+    it('should close a hover popover on Escape', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers="hover">
+          Test message
+        </Popover>
+      );
+
+      await user.hover(screen.getByTestId('popover-element'));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+    });
+
+    it('should mark the Escape it handles so outer layers ignore it', async () => {
+      const seen = [];
+      const onWindowKeyDown = (event) => seen.push(event.defaultPrevented);
+      window.addEventListener('keydown', onWindowKeyDown);
+      render(
+        <Popover popoverContent={<div />} triggers="hover">
+          Test message
+        </Popover>
+      );
+
+      await user.keyboard('[Escape]');
+      await user.hover(screen.getByTestId('popover-element'));
+      await user.keyboard('[Escape]');
+      window.removeEventListener('keydown', onWindowKeyDown);
+
+      expect(seen).toEqual([false, true]);
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+    });
+
+    it('should close a click popover on Escape and open it again on the next click', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers="click">
+          Test message
+        </Popover>
+      );
+
+      await user.click(screen.getByTestId('popover-element'));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+
+      await user.click(screen.getByTestId('popover-element'));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+
+    it('should keep a hover popover open on keys other than Escape', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers="hover">
+          Test message
+        </Popover>
+      );
+
+      await user.hover(screen.getByTestId('popover-element'));
+      await user.keyboard('[ArrowDown]a');
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+
+    it('should listen for keydown on the document only while open', async () => {
+      const addEventListener = jest.spyOn(document, 'addEventListener');
+      const removeEventListener = jest.spyOn(document, 'removeEventListener');
+      const keydownCalls = (spy) => _.filter(spy.mock.calls, ([type]) => type === 'keydown');
+
+      const view = render(<Popover popoverContent={<div />}>Test message</Popover>);
+      expect(keydownCalls(addEventListener)).toHaveLength(0);
+
+      await user.hover(screen.getByTestId('popover-element'));
+      expect(keydownCalls(addEventListener)).toHaveLength(1);
+      expect(keydownCalls(removeEventListener)).toHaveLength(0);
+
+      await user.unhover(screen.getByTestId('popover-element'));
+      expect(keydownCalls(removeEventListener)).toEqual(keydownCalls(addEventListener));
+
+      await user.hover(screen.getByTestId('popover-element'));
+      view.unmount();
+      expect(keydownCalls(addEventListener)).toHaveLength(2);
+      expect(keydownCalls(removeEventListener)).toEqual(keydownCalls(addEventListener));
+    });
+
+    it('should ignore Escape when triggers are disabled', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers="disabled" isOpen>
+          Test message
+        </Popover>
+      );
+
+      await user.keyboard('[Escape]');
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+
+    it('should close only the most recently opened popover on Escape', async () => {
+      render(
+        <Popover
+          dts="outer-popover"
+          triggers="click"
+          popoverContent={
+            <Popover dts="inner-popover" popoverContent={<div />}>
+              Inner trigger
+            </Popover>
+          }
+        >
+          Outer trigger
+        </Popover>
+      );
+
+      await user.click(screen.getByText('Outer trigger'));
+      await user.hover(screen.getByText('Inner trigger'));
+      expect(screen.getByDts('inner-popover')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByDts('inner-popover')).not.toBeInTheDocument();
+      expect(screen.getByDts('outer-popover')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByDts('outer-popover')).not.toBeInTheDocument();
+    });
+
+    it('should leave Escape to a menu opened inside it', async () => {
+      render(
+        <Popover
+          dts="outer-popover"
+          triggers="click"
+          popoverContent={
+            <Popover dts="inner-menu" triggers="click" isMenu popoverContent={<button type="button">Item</button>}>
+              <button type="button">Menu</button>
+            </Popover>
+          }
+        >
+          Outer trigger
+        </Popover>
+      );
+
+      await user.click(screen.getByText('Outer trigger'));
+      await user.click(screen.getByRole('button', { name: 'Menu' }));
+      expect(screen.getByDts('inner-menu')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByDts('inner-menu')).not.toBeInTheDocument();
+      expect(screen.getByDts('outer-popover')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByDts('outer-popover')).not.toBeInTheDocument();
+    });
+
+    it('should stay open when a widget inside it handles Escape', async () => {
+      render(
+        <Popover
+          triggers="click"
+          popoverContent={<Select aria-label="Country" options={[{ value: 'au', label: 'Australia' }]} />}
+        >
+          Test message
+        </Popover>
+      );
+
+      await user.click(screen.getByTestId('popover-element'));
+      await user.click(screen.getByRole('combobox', { name: 'Country' }));
+      expect(screen.getByRole('option', { name: 'Australia' })).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByRole('option', { name: 'Australia' })).not.toBeInTheDocument();
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+
+    it('should return focus to the trigger when Escape closes a popover with focus inside it', async () => {
+      render(
+        <Popover triggers="click" popoverContent={<input aria-label="Name" />}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Trigger' }));
+      await user.click(screen.getByRole('textbox', { name: 'Name' }));
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+    });
+
+    it('should return focus to the first enabled control in the trigger, skipping disabled and hidden ones', async () => {
+      render(
+        <Popover triggers="click" popoverContent={<input aria-label="Name" />}>
+          <span>
+            <input type="hidden" name="token" />
+            <button type="button" disabled>
+              Disabled
+            </button>
+            <button type="button">Trigger</button>
+          </span>
+        </Popover>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Trigger' }));
+      await user.click(screen.getByRole('textbox', { name: 'Name' }));
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+    });
+
+    it('should return focus to a focusable trigger wrapper when it has no focusable children', async () => {
+      render(
+        <Popover triggers="focus" popoverContent={<input aria-label="Name" />} isOpen>
+          Trigger
+        </Popover>
+      );
+
+      await user.click(screen.getByRole('textbox', { name: 'Name' }));
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByTestId('popover-element')).toHaveFocus();
+    });
+
+    it('should keep focus on the trigger when Escape closes a click popover', async () => {
+      render(
+        <Popover triggers="click" popoverContent={<input aria-label="Name" />}>
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Trigger' }));
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Trigger' })).toHaveFocus();
+    });
+
+    it('should not move focus from elsewhere on the page when Escape closes a popover', async () => {
+      render(
+        <>
+          <Popover triggers="click" popoverContent={<input aria-label="Name" />}>
+            <button type="button">Trigger</button>
+          </Popover>
+          <button type="button">Elsewhere</button>
+        </>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Trigger' }));
+      await user.click(screen.getByRole('button', { name: 'Elsewhere' }));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus();
+    });
+
+    it('should not focus the trigger when Escape closes a hover popover', async () => {
+      render(
+        <Popover popoverContent={<div />} triggers="hover">
+          <button type="button">Trigger</button>
+        </Popover>
+      );
+
+      await user.hover(screen.getByRole('button', { name: 'Trigger' }));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+      expect(document.body).toHaveFocus();
+    });
+  });
+
+  describe('isOpen', () => {
+    it('should render the isOpen value in the same commit that changes it', () => {
+      const committed = [];
+      const Probe = ({ isOpen }) => {
+        React.useLayoutEffect(() => {
+          committed.push(!_.isNull(screen.queryByTestId('popover-wrapper')));
+        });
+
+        return (
+          <Popover popoverContent={<div />} isOpen={isOpen}>
+            Test message
+          </Popover>
+        );
+      };
+
+      const view = render(<Probe isOpen={false} />);
+      view.rerender(<Probe isOpen />);
+      view.rerender(<Probe isOpen={false} />);
+      expect(committed).toEqual([false, true, false]);
+    });
+
+    it('should keep a trigger change until isOpen changes again', async () => {
+      const view = render(
+        <Popover popoverContent={<div />} isOpen>
+          Test message
+        </Popover>
+      );
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.hover(screen.getByTestId('popover-element'));
+      await user.unhover(screen.getByTestId('popover-element'));
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+
+      view.rerender(
+        <Popover popoverContent={<div />} theme="dark" isOpen>
+          Test message
+        </Popover>
+      );
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+
+      view.rerender(
+        <Popover popoverContent={<div />} isOpen={false}>
+          Test message
+        </Popover>
+      );
+      view.rerender(
+        <Popover popoverContent={<div />} isOpen>
+          Test message
+        </Popover>
+      );
+      expect(await screen.findByTestId('popover-wrapper')).toBeInTheDocument();
+    });
+
+    it('should close a popover opened through isOpen on Escape when triggers are active', async () => {
+      render(
+        <Popover popoverContent={<div />} isOpen>
+          Test message
+        </Popover>
+      );
+
+      await user.keyboard('[Escape]');
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+    });
+
+    it('should follow isOpen alone when triggers are disabled', async () => {
+      const view = render(
+        <Popover popoverContent={<div />} triggers="disabled" isOpen={false}>
+          Test message
+        </Popover>
+      );
+
+      await user.hover(screen.getByTestId('popover-element'));
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
+
+      view.rerender(
+        <Popover popoverContent={<div />} triggers="disabled" isOpen>
+          Test message
+        </Popover>
+      );
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      await user.unhover(screen.getByTestId('popover-element'));
+      expect(screen.getByTestId('popover-wrapper')).toBeInTheDocument();
+
+      view.rerender(
+        <Popover popoverContent={<div />} triggers="disabled" isOpen={false}>
+          Test message
+        </Popover>
+      );
+      expect(screen.queryByTestId('popover-wrapper')).not.toBeInTheDocument();
     });
   });
 

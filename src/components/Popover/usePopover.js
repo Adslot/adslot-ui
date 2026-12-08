@@ -31,6 +31,7 @@ const usePopover = ({
   delayShow,
 }) => {
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(isOpen);
+  const [prevIsOpen, setPrevIsOpen] = React.useState(isOpen);
   const [openedOnHover, setOpenedOnHover] = React.useState(false);
   const isOpenRef = React.useRef(isOpen);
   const delayRef = React.useRef();
@@ -103,12 +104,18 @@ const usePopover = ({
 
   React.useEffect(() => () => clearTimeout(delayRef.current), [triggerListeners]);
 
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen !== isPopoverOpen) {
+      setIsPopoverOpen(isOpen);
+      setOpenedOnHover(false);
+    }
+  }
+
   React.useEffect(() => {
     if (isOpenRef.current === isOpen) return;
     clearTimeout(delayRef.current);
     isOpenRef.current = isOpen;
-    setIsPopoverOpen(isOpen);
-    setOpenedOnHover(false);
   }, [isOpen]);
 
   React.useEffect(() => {

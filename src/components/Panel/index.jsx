@@ -1,4 +1,5 @@
 import classnames from 'classnames';
+import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { useCollapse } from '../../hooks/useCollapse';
@@ -8,6 +9,8 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
   const onHeaderClick = () => {
     onClick?.(id);
   };
+
+  const isClickable = _.isFunction(onClick);
 
   const { height, containerRef, transitionState } = useCollapse({
     collapsed: isCollapsed,
@@ -27,6 +30,7 @@ const Panel = ({ onClick, className, children, dts, icon, id, isCollapsed, title
         data-testid="panel-header"
         className="panel-component-header clearfix"
         onClick={onHeaderClick}
+        aria-expanded={isClickable ? !isCollapsed : undefined}
       >
         {icon}
         {title}

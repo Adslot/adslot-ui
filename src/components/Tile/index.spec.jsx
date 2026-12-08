@@ -48,6 +48,32 @@ it('should allow onClick prop', async () => {
   expect(onClickMock).toHaveBeenCalledTimes(1);
 });
 
+it('should render as a button and trigger onClick with Enter or Space when onClick is passed', async () => {
+  const onClickMock = jest.fn();
+  render(<Tile {...makeProps({ onClick: onClickMock })} />);
+
+  const tile = screen.getByClass('aui--tile');
+  expect(tile).toHaveAttribute('role', 'button');
+  expect(tile).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(tile).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onClickMock).toHaveBeenCalledTimes(1);
+
+  await user.keyboard('[Space]');
+  expect(onClickMock).toHaveBeenCalledTimes(2);
+});
+
+it('should not render as a button when onClick is not passed', () => {
+  render(<Tile {...makeProps()} />);
+
+  const tile = screen.getByClass('aui--tile');
+  expect(tile).not.toHaveAttribute('role');
+  expect(tile).not.toHaveAttribute('tabindex');
+});
+
 it('should support custom dts', () => {
   render(<Tile {...makeProps({ dts: 'test-dts' })} />);
   expect(screen.getByClass('aui--tile')).toHaveAttribute('data-test-selector', 'test-dts');

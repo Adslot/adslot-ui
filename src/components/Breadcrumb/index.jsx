@@ -23,13 +23,13 @@ const Breadcrumb = ({
 
   return (
     <div data-testid="breadcrumb-wrapper" className={classNames}>
-      <BreadcrumbNode isLast={false} node={rootNode} onClick={onClickFunc} />
+      <BreadcrumbNode isLast={false} node={rootNode} onClick={onClickFunc} disabled={disabled} />
       {_.map(nodes, (node, index) => (
         <React.Fragment key={node.id}>
           <div data-testid="breadcrumb-node-divider" className={`${baseClass}-node-divider`}>
             {divider}
           </div>
-          <BreadcrumbNode isLast={index === nodes.length - 1} node={node} onClick={onClickFunc} />
+          <BreadcrumbNode isLast={index === nodes.length - 1} node={node} onClick={onClickFunc} disabled={disabled} />
         </React.Fragment>
       ))}
     </div>

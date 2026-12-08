@@ -66,6 +66,7 @@ const DefaultComponent = (args) => {
     <VerticalNav {...args}>
       <VerticalNav.MenuItem
         onClick={handleMenuClick('Tab 1')}
+        aria-label="Product Details 1"
         isActive={activeTab === 'Tab 1'}
         content={({ isCollapsed }) => (
           <MenuContent
@@ -103,6 +104,7 @@ const DefaultComponent = (args) => {
       </VerticalNav.MenuItem>
       <VerticalNav.MenuItem
         onClick={handleMenuClick('Tab 2')}
+        aria-label="Product Details 2"
         isActive={activeTab === 'Tab 2'}
         content={({ isCollapsed }) => (
           <MenuContent

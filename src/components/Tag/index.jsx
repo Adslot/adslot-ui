@@ -1,27 +1,47 @@
 import classnames from 'classnames';
 import React from 'react';
 import PropTypes from 'prop-types';
+import { getButtonProps } from '../../utils';
 import './styles.css';
 
 const defaultComponentClass = 'tag-component';
 
-export const ActionButton = ({ onAction, id, actionIcon }) => (
-  <span data-testid="tag-action-button" className="action-button" onClick={() => onAction(id)}>
-    {actionIcon || (
-      <span data-testid="tag-action-icon" className="action-icon">
-        &#x2715;
-      </span>
-    )}
-  </span>
-);
+export const ActionButton = ({ onAction, id, actionIcon, actionLabel = 'Remove' }) => {
+  const onClick = () => onAction(id);
+  return (
+    <span
+      data-testid="tag-action-button"
+      className="action-button"
+      onClick={onClick}
+      {...getButtonProps(onClick, actionLabel)}
+    >
+      {actionIcon || (
+        <span data-testid="tag-action-icon" className="action-icon">
+          &#x2715;
+        </span>
+      )}
+    </span>
+  );
+};
 
 ActionButton.propTypes = {
   id: PropTypes.string.isRequired,
   onAction: PropTypes.func.isRequired,
   actionIcon: PropTypes.node,
+  actionLabel: PropTypes.string,
 };
 
-const Tag = ({ children, inverse, id = 'default', onAction, accent, className, actionIcon, dts: customDts }) => {
+const Tag = ({
+  children,
+  inverse,
+  id = 'default',
+  onAction,
+  accent,
+  className,
+  actionIcon,
+  actionLabel,
+  dts: customDts,
+}) => {
   const classes = classnames([
     defaultComponentClass,
     {
@@ -36,7 +56,7 @@ const Tag = ({ children, inverse, id = 'default', onAction, accent, className, a
   return (
     <span data-testid="tag-wrapper" className={classes} data-test-selector={dts}>
       {children}
-      {onAction ? <ActionButton {...{ onAction, id, actionIcon }} /> : null}
+      {onAction ? <ActionButton {...{ onAction, id, actionIcon, actionLabel }} /> : null}
     </span>
   );
 };
@@ -72,6 +92,10 @@ Tag.propTypes = {
    * Replaces the default ✕ icon of the action button.
    */
   actionIcon: PropTypes.node,
+  /**
+   * The accessible name of the action button. Defaults to `Remove`.
+   */
+  actionLabel: PropTypes.string,
   /**
    * Adds `data-test-selector` to the tag. Defaults to `tag-<id>`.
    */

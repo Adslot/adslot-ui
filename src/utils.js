@@ -23,3 +23,18 @@ export const classSuffixHelper = ({ classSuffixes, suffixOptions, componentClass
 // A DTS is an attribute which attaches a selector to a component so E2Es can locate and navigate through the DOM.
 // expandDts converts a string to an object for ES6 expansion as <img {...expandDts(dtsString)} />
 export const expandDts = (dtsString) => (dtsString ? { 'data-test-selector': dtsString } : {});
+
+export const getButtonProps = (onClick, ariaLabel, disabled) => {
+  if (!_.isFunction(onClick)) return {};
+  if (disabled) return _.omitBy({ role: 'button', 'aria-disabled': true, 'aria-label': ariaLabel }, _.isUndefined);
+
+  const onKeyDown = (event) => {
+    // ignore key events from child elements so nested controls don't re-trigger the parent
+    if (event.target !== event.currentTarget) return;
+    if (!_.includes(['Enter', ' '], event.key)) return;
+    event.preventDefault();
+    onClick(event);
+  };
+
+  return _.omitBy({ role: 'button', tabIndex: 0, onKeyDown, 'aria-label': ariaLabel }, _.isUndefined);
+};

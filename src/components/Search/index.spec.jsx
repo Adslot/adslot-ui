@@ -134,6 +134,115 @@ describe('Clear Button', () => {
     expect(callbacks.onClear).toHaveBeenCalledWith('');
   });
 
+  it('should render the clear icon as a button and clear with Enter or Space', async () => {
+    const callbacks = {
+      onChange: jest.fn(),
+      onClear: jest.fn(),
+    };
+    render(<Search {...props} {...callbacks} />);
+
+    const clearIconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(clearIconWrapper).toHaveAttribute('role', 'button');
+    expect(clearIconWrapper).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+    await user.tab();
+    expect(clearIconWrapper).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(callbacks.onChange).toHaveBeenCalledTimes(1);
+    expect(callbacks.onChange).toHaveBeenCalledWith('');
+    expect(callbacks.onClear).toHaveBeenCalledTimes(1);
+    expect(callbacks.onClear).toHaveBeenCalledWith('');
+
+    await user.tab();
+    expect(clearIconWrapper).toHaveFocus();
+    await user.keyboard('[Space]');
+    expect(callbacks.onClear).toHaveBeenCalledTimes(2);
+  });
+
+  it('should name the clear icon and keep focus on the input after clearing from the keyboard', async () => {
+    render(<Search onSearch={props.onSearch} searchOnEnter showSearchButton />);
+
+    await user.type(screen.getByTestId('search-input'), 'abc');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear search' })).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(screen.getByTestId('search-input')).toHaveValue('');
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+  });
+
+  it('should keep focus on the input after clearing with the mouse', async () => {
+    render(<Search onSearch={props.onSearch} />);
+
+    await user.type(screen.getByTestId('search-input'), 'abc');
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByTestId('search-input')).toHaveValue('');
+    expect(screen.getByTestId('search-input')).toHaveFocus();
+  });
+
+  it('should forward the ref as the input element', () => {
+    const ref = React.createRef();
+    render(<Search onSearch={props.onSearch} ref={ref} />);
+    expect(ref.current).toBe(screen.getByTestId('search-input'));
+  });
+
+  it('should not make the icon focusable when the value is empty', () => {
+    render(<Search onSearch={props.onSearch} />);
+
+    const iconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(iconWrapper).not.toHaveAttribute('role');
+    expect(iconWrapper).not.toHaveAttribute('tabindex');
+  });
+
+  it('should not make the clear icon operable when disabled', async () => {
+    const onClear = jest.fn();
+    const onChange = jest.fn();
+    render(<Search {...props} onChange={onChange} onClear={onClear} disabled />);
+
+    const iconWrapper = screen.getByTestId('search-icon-wrapper');
+    expect(iconWrapper).not.toHaveAttribute('role');
+    expect(iconWrapper).not.toHaveAttribute('tabindex');
+
+    await user.tab();
+    await user.keyboard('[Enter]');
+    await user.click(iconWrapper);
+    expect(onClear).toHaveBeenCalledTimes(0);
+    expect(onChange).toHaveBeenCalledTimes(0);
+  });
+
+  it('should not make the clear icon operable when disabled and searchOnEnter is true', () => {
+    render(<Search {...props} searchOnEnter disabled />);
+
+    const clearIcon = screen.getByClass('aui--search-component-icon with-button');
+    expect(clearIcon).not.toHaveAttribute('role');
+    expect(clearIcon).not.toHaveAttribute('tabindex');
+  });
+
+  it('should make the clear icon keyboard-operable when searchOnEnter is true', async () => {
+    const onClear = jest.fn();
+    render(<Search {...props} searchOnEnter onClear={onClear} />);
+
+    const clearIcon = screen.getByClass('aui--search-component-icon with-button');
+    expect(clearIcon).toHaveAttribute('role', 'button');
+    expect(clearIcon).toHaveAttribute('tabindex', '0');
+
+    await user.tab();
+    await user.tab();
+    expect(clearIcon).toHaveFocus();
+
+    await user.keyboard('[Enter]');
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onClear).toHaveBeenCalledWith('');
+
+    await user.tab();
+    expect(clearIcon).toHaveFocus();
+    await user.keyboard('[Space]');
+    expect(onClear).toHaveBeenCalledTimes(2);
+  });
+
   it('should not fire onSearch if searchOnEnter is true', async () => {
     const callbacks = {
       onSearch: jest.fn(),
@@ -437,4 +546,13 @@ describe('Debounce', () => {
     expect(onSearch).toHaveBeenCalledTimes(2);
     expect(onSearch).toHaveBeenLastCalledWith('b');
   });
+});
+
+it('should attach a forwarded callback ref once across re-renders', () => {
+  const ref = jest.fn();
+  const { rerender } = render(<Search ref={ref} onSearch={jest.fn()} />);
+  rerender(<Search ref={ref} onSearch={jest.fn()} placeholder="Search again" />);
+
+  expect(ref).toHaveBeenCalledTimes(1);
+  expect(ref).toHaveBeenCalledWith(screen.getByTestId('search-input'));
 });

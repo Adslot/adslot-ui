@@ -91,6 +91,7 @@ const TreePickerSimplePure = ({
         <TreePickerGrid
           {...{
             disabled: disabled || disableInclude,
+            disableExpand: disabled,
             emptySvgSymbol: emptySymbol,
             emptyText: searchTextNode,
             expandNode,
@@ -113,6 +114,7 @@ const TreePickerSimplePure = ({
         <TreePickerGrid
           {...{
             disabled,
+            disableExpand: disabled,
             emptySvgSymbol: emptySelectedListSvgSymbol || emptySvgSymbol,
             emptyText: emptySelectedListText || 'Nothing selected.',
             hideIcon,
