@@ -30,6 +30,7 @@ jobs:
       - run: npm ci --update-notifier=false
       - run: npm run dist
       - run: npm run test:dist
+      - run: npm run test:dist:jest
       - run: npm run build
       - name: Deploy docs to Netlify
         env:

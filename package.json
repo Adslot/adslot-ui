@@ -22,9 +22,10 @@
   "scripts": {
     "deps": "ADBLOCK=true DISABLE_OPENCOLLECTIVE=true npm ci --update-notifier=false",
     "dist:system": "cd ./system && npm run system:dist",
-    "dist:lib": "vite build",
+    "dist:lib": "vite build && vite build --mode cjs",
     "dist": "npm run dist:lib && npm run dist:system",
     "test:dist": "node --test config/dist-smoke.mjs",
+    "test:dist:jest": "jest --config '{}' --rootDir config --testEnvironment jsdom --testMatch '**/dist-jest-smoke.cjs'",
     "build": "storybook build -o docs",
     "lint:eslint": "eslint 'src/**/*.{cjs,mjs,js,jsx,ts,tsx}' && eslint 'www/**/*.{cjs,mjs,js,jsx}' && eslint 'config/**/*.{cjs,mjs,js}' && eslint 'icons/**/*.{cjs,mjs,js,jsx,ts,tsx}'",
     "lint:stylelint": "stylelint '{src,www}/**/*.css'",
