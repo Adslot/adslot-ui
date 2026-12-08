@@ -41,7 +41,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['config/testSetup.js', 'config/testing.js'],
+    files: ['config/testSetup.js', 'config/testing.js', 'config/dist-jest-smoke.cjs'],
     languageOptions: eslintPluginJest.configs['flat/recommended'].languageOptions,
   },
   {
