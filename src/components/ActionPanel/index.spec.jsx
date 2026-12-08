@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import Button from '../Button';
 import ActionPanel from '.';
 
@@ -88,4 +88,41 @@ it('should render a user specified text on the cancel button', () => {
     />
   );
   expect(screen.getAllByTestId('button-wrapper')[0]).toHaveTextContent('This is a cancel text');
+});
+
+it('should render a close icon button that calls onClose when there is no action button', async () => {
+  const onClose = jest.fn();
+  render(<ActionPanel {...makeProps({ onClose })} />);
+
+  const closeButton = screen.getByDts('header-close-button');
+  expect(closeButton).toHaveAccessibleName('Close');
+  expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+
+  await user.click(closeButton);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it('should render a Cancel button that calls onClose when there is an action button', async () => {
+  const onClose = jest.fn();
+  render(<ActionPanel {...makeProps({ onClose, actionButton: <Button>Action</Button> })} />);
+
+  expect(screen.getByRole('button', { name: 'Action' })).toBeInTheDocument();
+  const cancelButton = screen.getByDts('header-close-button');
+  expect(cancelButton).toHaveAccessibleName('Cancel');
+  expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+
+  await user.click(cancelButton);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it('should replace the built-in close button with a custom cancelButton that handles its own click', async () => {
+  const onClose = jest.fn();
+  const onCancel = jest.fn();
+  render(<ActionPanel {...makeProps({ onClose, cancelButton: <Button onClick={onCancel}>Discard</Button> })} />);
+
+  expect(screen.queryByDts('header-close-button')).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Discard' }));
+  expect(onCancel).toHaveBeenCalledTimes(1);
+  expect(onClose).not.toHaveBeenCalled();
 });
