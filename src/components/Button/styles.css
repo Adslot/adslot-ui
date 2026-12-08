@@ -376,7 +376,8 @@ $color-secondary-active: $color-teal-700;
 
   /* Disabled */
   &[class*='aui-'].disabled,
-  &[class*='aui-'][disabled] {
+  &[class*='aui-'][disabled],
+  &[class*='aui-'][aria-disabled='true'] {
     background-color: $color-grey-300;
     border-color: $color-grey-300;
     color: $color-grey-600;
@@ -407,13 +408,17 @@ $color-secondary-active: $color-teal-700;
     }
   }
 
+  &[class*='aui-'][aria-disabled='true']:focus-visible {
+    box-shadow: 0 0 0 2px $focus-ring-color;
+  }
+
   /* Loading */
   &:not(.aui-round) {
     & .aui-children-container,
     & .aui-icon-container {
       /* preserves width and height of button */
       &.is-loading {
-        visibility: hidden;
+        opacity: 0;
       }
 
       & > .aui--svg-symbol-component {
