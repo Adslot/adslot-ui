@@ -28,8 +28,9 @@ class Textarea extends React.PureComponent {
   }
 
   render() {
-    const { maxLength, statusClass } = this.props;
+    const { maxLength, statusClass, value } = this.props;
     const restProps = _.omit(this.props, ['statusClass']);
+    const charCountRemaining = _.isNil(value) ? this.state.charCountRemaining : maxLength - _.toString(value).length;
     const classNames = classnames('form-control', restProps.className);
 
     return _.isNil(maxLength) ? (
@@ -38,7 +39,7 @@ class Textarea extends React.PureComponent {
       <div>
         <textarea {...restProps} data-testid="textarea-area" className={classNames} onChange={this.handleChange} />
         <span data-testid="textarea-span" className={statusClass}>
-          {this.state.charCountRemaining} characters remaining
+          {charCountRemaining} characters remaining
         </span>
       </div>
     );

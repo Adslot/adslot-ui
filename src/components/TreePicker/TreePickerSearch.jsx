@@ -14,20 +14,22 @@ import './TreePickerSearch.css';
 
 const getIsInternalDisabled = (state) => state.isResolvingRoot || !!state.expandingNodeId;
 
-const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
+const TreePickerSearch = ({ resolveNodes, className, disabled, onChange, ...rest }) => {
   const [isLoading, setIsLoading] = React.useState();
 
-  const inputRef = React.useRef();
   const textRef = React.useRef('');
   const isUnmounted = useIsUnmounted();
   const search = useTreePickerSearch();
+  const [text, setText] = React.useState(search);
   const { searchTo } = useInternalActions();
   const internalDisable = useTreePickerSlice(getIsInternalDisabled);
   const getTreeState = useTreePickerGetState();
 
-  // TODO fix Search
   React.useLayoutEffect(() => {
-    inputRef.current.value = search;
+    if (search === textRef.current) return;
+    textRef.current = search;
+    setText(search);
+    setIsLoading(false);
   }, [search]);
 
   const isDisabled = disabled ?? internalDisable;
@@ -35,7 +37,15 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
   return (
     <Search
       {...rest}
-      ref={inputRef}
+      value={text}
+      onChange={(newText) => {
+        setText(newText);
+        if (!newText) {
+          textRef.current = '';
+          setIsLoading(false);
+        }
+        onChange?.(newText);
+      }}
       disabled={isDisabled}
       className={cx('aui--tree-picker-search', 'aui--tree-picker-section', className)}
       isLoading={isLoading}
@@ -60,7 +70,7 @@ const TreePickerSearch = ({ resolveNodes, className, disabled, ...rest }) => {
         } catch (error) {
           console.error('[TreePickerSearch]', error);
         } finally {
-          setIsLoading(false);
+          if (textRef.current === searchText) setIsLoading(false);
         }
       }}
       onClear={() => searchTo()}
@@ -72,6 +82,7 @@ TreePickerSearch.propTypes = {
   resolveNodes: PropTypes.func.isRequired,
   className: PropTypes.string,
   disabled: PropTypes.bool,
+  onChange: PropTypes.func,
 };
 
 export default TreePickerSearch;

@@ -99,6 +99,97 @@ it('should trigger `props.onChange` when the radio button is focussed and arrow 
   expect(props.onChange).toHaveBeenCalledTimes(1);
 });
 
+it('should pass the string radio value to `props.onChange` when arrow keys are pressed', async () => {
+  render(
+    <RadioGroup orientation="horizontal" {...props} value="swimming">
+      <Radio label="Swimming" value="swimming" dts="test-1" />
+      <Radio label="Soccer" value="soccer" dts="test-2" />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  await user.keyboard('[ArrowRight]');
+  expect(props.onChange).toHaveBeenCalledWith('soccer');
+});
+
+it('should pass the numeric radio value to `props.onChange` when arrow keys are pressed', async () => {
+  render(
+    <RadioGroup orientation="horizontal" {...props} value={1}>
+      <Radio label="One" value={1} dts="test-1" />
+      <Radio label="Two" value={2} dts="test-2" />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  expect(screen.getByDts('test-1')).toHaveFocus();
+  await user.keyboard('[ArrowRight]');
+  expect(props.onChange).toHaveBeenCalledWith(2);
+  expect(screen.getByDts('test-2')).toHaveFocus();
+});
+
+it("should pass the focused Radio's own value when two values share a string form", async () => {
+  const view = render(
+    <RadioGroup orientation="horizontal" {...props} value={2}>
+      <Radio key="number-one" label="Number one" value={1} dts="test-1" />
+      <Radio key="text-one" label="Text one" value="1" dts="test-2" />
+      <Radio key="two" label="Two" value={2} dts="test-3" />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  expect(screen.getByDts('test-3')).toHaveFocus();
+  await user.keyboard('[ArrowRight]');
+  expect(screen.getByDts('test-1')).toHaveFocus();
+  expect(props.onChange).toHaveBeenLastCalledWith(1);
+  await user.keyboard('[ArrowRight]');
+  expect(props.onChange).toHaveBeenLastCalledWith('1');
+
+  view.rerender(
+    <RadioGroup orientation="horizontal" {...props} value={2}>
+      <Radio key="number-one" label="Number one" value={1} dts="test-1" />
+      <Radio key="two" label="Two" value={2} dts="test-3" />
+    </RadioGroup>
+  );
+  await user.tab();
+  expect(screen.getByDts('test-3')).toHaveFocus();
+  await user.keyboard('[ArrowRight]');
+  expect(screen.getByDts('test-1')).toHaveFocus();
+  expect(props.onChange).toHaveBeenLastCalledWith(1);
+});
+
+it('should fall back to the dataset value when arrow keys focus a child that is not a Radio', async () => {
+  render(
+    <RadioGroup orientation="horizontal" {...props} value="swimming">
+      <Radio label="Swimming" value="swimming" dts="test-1" />
+      <div className="aui--radio" role="radio" aria-checked="false" data-aui-value="custom" tabIndex={-1} />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  await user.keyboard('[ArrowRight]');
+  expect(props.onChange).toHaveBeenCalledWith('custom');
+});
+
+it('should fall back to the dataset value when the Radio for it has unmounted', async () => {
+  const view = render(
+    <RadioGroup orientation="horizontal" {...props} value={1}>
+      <Radio label="One" value={1} dts="test-1" />
+      <Radio label="Two" value={2} dts="test-2" />
+    </RadioGroup>
+  );
+
+  view.rerender(
+    <RadioGroup orientation="horizontal" {...props} value={1}>
+      <Radio label="One" value={1} dts="test-1" />
+      <div className="aui--radio" role="radio" aria-checked="false" data-aui-value="2" tabIndex={-1} />
+    </RadioGroup>
+  );
+
+  await user.tab();
+  await user.keyboard('[ArrowRight]');
+  expect(props.onChange).toHaveBeenCalledWith('2');
+});
+
 it('should loop through radio items when focussed', async () => {
   render(
     <RadioGroup orientation="horizontal" {...props} value="swimming">

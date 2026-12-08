@@ -14,7 +14,7 @@ class PagedGrid extends React.PureComponent {
   static getDerivedStateFromProps(props, state) {
     const totalPages = Math.ceil(props.items.length / props.perPage);
 
-    return state.activePage > totalPages ? { activePage: totalPages } : null;
+    return state.activePage > totalPages ? { activePage: Math.max(1, totalPages) } : null;
   }
 
   render() {
