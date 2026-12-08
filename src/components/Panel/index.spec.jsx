@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { render, screen, user } from 'testing';
 import Panel from '.';
@@ -106,4 +107,133 @@ it('should flip aria-expanded with isCollapsed when onClick is passed', () => {
 
   rerender(<Panel id="4" title="Panel 4" onClick={jest.fn()} isCollapsed={false} />);
   expect(screen.getByTestId('panel-header')).toHaveAttribute('aria-expanded', 'true');
+});
+
+describe('headerActions', () => {
+  it('should render the actions in the header, outside the button that toggles the panel', async () => {
+    const onClick = jest.fn();
+    const onClear = jest.fn();
+    render(
+      <Panel {...panel3} onClick={onClick} headerActions={<button onClick={onClear}>Clear</button>}>
+        {panel3.content}
+      </Panel>
+    );
+
+    const toggle = screen.getByRole('button', { name: panel3.title });
+    const clear = screen.getByRole('button', { name: 'Clear' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toContainElement(clear);
+    expect(screen.getByTestId('panel-header')).toBe(toggle);
+
+    await user.click(clear);
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(toggle);
+    expect(onClick).toHaveBeenCalledWith('3');
+  });
+
+  it('should reach the toggle, then the actions, with the keyboard', async () => {
+    render(<Panel {...panel3} headerActions={<button>Clear</button>} />);
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: panel3.title })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveFocus();
+  });
+
+  it('should keep the header markup when the actions are null', () => {
+    const { rerender } = render(<Panel {...panel3} headerActions={<button>Clear</button>} />);
+    const toggle = screen.getByTestId('panel-header');
+
+    rerender(<Panel {...panel3} headerActions={null} />);
+    expect(screen.getByTestId('panel-header')).toBe(toggle);
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+  });
+
+  it('should keep the focused toggle when the actions change from undefined to an element', async () => {
+    const { rerender } = render(<Panel {...panel3} headerActions={undefined} />);
+    await user.tab();
+    const toggle = screen.getByRole('button', { name: panel3.title });
+    expect(toggle).toHaveFocus();
+
+    rerender(<Panel {...panel3} headerActions={<button>Clear</button>} />);
+    expect(screen.getByRole('button', { name: panel3.title })).toBe(toggle);
+    expect(toggle).toHaveFocus();
+  });
+
+  it('should mark the toggle expanded while the panel is open', () => {
+    render(<Panel {...panel3} isCollapsed={false} headerActions={null} />);
+    expect(screen.getByRole('button', { name: panel3.title })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it.each([null, false, []])('should leave the actions container empty when the actions are %p', (actions) => {
+    render(<Panel {...panel3} headerActions={actions} />);
+    expect(screen.getByTestId('panel-wrapper').querySelector('.panel-component-header-actions')).toBeEmptyDOMElement();
+  });
+
+  it('should leave aria-expanded off when the panel has no onClick', () => {
+    render(<Panel id="1" title="Panel 1" headerActions={null} />);
+    expect(screen.getByRole('button', { name: 'Panel 1' })).not.toHaveAttribute('aria-expanded');
+  });
+});
+
+describe('toggleOn chevron', () => {
+  const title = (
+    <label>
+      <input type="radio" name="product" />
+      Product A
+    </label>
+  );
+
+  it('should toggle only from the chevron button, which is named by the title', async () => {
+    const onClick = jest.fn();
+    render(<Panel id="product-a" title={title} toggleOn="chevron" isCollapsed onClick={onClick} />);
+
+    const radio = screen.getByRole('radio', { name: 'Product A' });
+    const toggle = screen.getByRole('button', { name: 'Product A' });
+    expect(toggle).not.toContainElement(radio);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByTestId('panel-header')).toBe(toggle);
+
+    await user.click(radio);
+    expect(radio).toBeChecked();
+    expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(toggle);
+    expect(onClick).toHaveBeenCalledWith('product-a');
+  });
+
+  it('should leave aria-expanded off the chevron when the panel has no onClick', () => {
+    render(<Panel id="product-a" title={title} toggleOn="chevron" toggleLabel="Product A details" />);
+    expect(screen.getByRole('button', { name: 'Product A details' })).not.toHaveAttribute('aria-expanded');
+  });
+
+  it('should name the chevron button with toggleLabel', () => {
+    render(<Panel id="product-a" title={title} toggleOn="chevron" toggleLabel="Product A details" onClick={_.noop} />);
+
+    expect(screen.getByRole('button', { name: 'Product A details' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('should reach the title, the actions, then the chevron, with the keyboard', async () => {
+    const onClick = jest.fn();
+    render(
+      <Panel
+        id="product-a"
+        title={title}
+        toggleOn="chevron"
+        headerActions={<button>Remove</button>}
+        onClick={onClick}
+      />
+    );
+
+    await user.tab();
+    expect(screen.getByRole('radio', { name: 'Product A' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Product A' })).toHaveFocus();
+    await user.keyboard('[Enter]');
+    expect(onClick).toHaveBeenCalledWith('product-a');
+  });
 });

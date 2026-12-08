@@ -2,6 +2,8 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import Panel from './index';
+import Button from '../Button';
+import Radio from '../Radio';
 
 const meta = {
   title: 'Pending Review/Panel',
@@ -26,5 +28,55 @@ export const Default: Story = {
         <p>Consequat commodo consequat eiusmod sit mollit elit ex nostrud consectetur.</p>
       </>
     ),
+  },
+};
+
+export const WithHeaderActions: Story = {
+  args: {
+    title: 'By category',
+    id: 'by-category',
+    children: <p>Consequat commodo consequat eiusmod sit mollit elit ex nostrud consectetur.</p>,
+  },
+  render: function Render(args) {
+    const [isCollapsed, setIsCollapsed] = React.useState(false);
+    const [cleared, setCleared] = React.useState(false);
+    return (
+      <Panel
+        {...args}
+        isCollapsed={isCollapsed}
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        headerActions={
+          cleared ? null : (
+            <Button variant="link" onClick={() => setCleared(true)}>
+              Clear
+            </Button>
+          )
+        }
+      />
+    );
+  },
+};
+
+export const ToggleOnChevron: Story = {
+  args: {
+    title: 'Product A',
+    id: 'product-a',
+    children: <p>Consequat commodo consequat eiusmod sit mollit elit ex nostrud consectetur.</p>,
+  },
+  render: function Render(args) {
+    const [isCollapsed, setIsCollapsed] = React.useState(true);
+    const [checked, setChecked] = React.useState(false);
+    return (
+      <Panel
+        {...args}
+        title={
+          <Radio name="product" label={args.title} value="a" checked={checked} onChange={() => setChecked(true)} />
+        }
+        toggleOn="chevron"
+        toggleLabel={`${args.title} details`}
+        isCollapsed={isCollapsed}
+        onClick={() => setIsCollapsed(!isCollapsed)}
+      />
+    );
   },
 };
