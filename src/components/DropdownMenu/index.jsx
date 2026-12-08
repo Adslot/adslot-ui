@@ -325,8 +325,13 @@ const DropdownMenuCheckbox = ({ className, onChange, ...rest }) => {
   );
 };
 
-const DropdownMenuCheckboxAll = ({ className, ...rest }) => (
-  <CheckboxGroup.All role="menuitemcheckbox" {...rest} className={classNames('aui--dropdown-item', className)} />
+const DropdownMenuCheckboxAll = ({ className, values, ...rest }) => (
+  <CheckboxGroup.All
+    role="menuitemcheckbox"
+    {...rest}
+    values={values}
+    className={classNames('aui--dropdown-item', className)}
+  />
 );
 
 const DropdownMenuRadioGroup = ({ name, value, onChange, className, dts, children, ...rest }) => {

@@ -1,8 +1,11 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import ConfirmModal from './index';
+import UntypedConfirmModal from './index';
 import Button from '../Button';
+
+const ConfirmModal: PropTypesComponent<typeof UntypedConfirmModal> = UntypedConfirmModal;
 
 const meta = {
   title: 'Pending Review/ConfirmModal',
@@ -24,19 +27,12 @@ export const Default: Story = {
   render: ({ ...args }, ctx) => {
     return (
       <>
-        <ConfirmModal
-          modalApply={() => ctx.setShow(false)}
-          modalClose={() => ctx.setShow(false)}
-          show={ctx.show}
-          {...args}
-        />
+        <ConfirmModal modalClose={() => ctx.setShow(false)} show={ctx.show} {...args} />
         <Button color="primary" onClick={() => ctx.setShow(true)}>
           Sign Off
         </Button>
       </>
     );
   },
-  args: {
-    children: 'Default',
-  },
+  args: { modalApply: () => {} },
 };

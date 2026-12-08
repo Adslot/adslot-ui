@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Avatar from './index';
+import UntypedAvatar from './index';
+
+const Avatar: PropTypesComponent<typeof UntypedAvatar> = UntypedAvatar;
 
 const meta = {
   title: 'Pending Review/Avatar',

@@ -3,11 +3,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import noop from 'lodash/noop';
 import times from 'lodash/times';
 
-import DropdownMenu from './index';
-import Avatar from '../Avatar';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
+
+import UntypedDropdownMenu from './index';
+import UntypedAvatar from '../Avatar';
 import Button from '../Button';
-import Popover from '../Popover';
-import Checkbox from '../Checkbox';
+import UntypedPopover from '../Popover';
+import UntypedCheckbox from '../Checkbox';
+
+const DropdownMenu: PropTypesComponent<typeof UntypedDropdownMenu> & {
+  Label: PropTypesComponent<typeof UntypedDropdownMenu.Label, React.ComponentPropsWithoutRef<'div'>>;
+  ItemContainer: PropTypesComponent<typeof UntypedDropdownMenu.ItemContainer, React.ComponentPropsWithoutRef<'div'>>;
+} = UntypedDropdownMenu;
+const Avatar: PropTypesComponent<typeof UntypedAvatar> = UntypedAvatar;
+const Popover: PropTypesComponent<typeof UntypedPopover> = UntypedPopover;
+const Checkbox: PropTypesComponent<typeof UntypedCheckbox> = UntypedCheckbox;
 
 const meta = {
   title: 'Pending Review/DropdownMenu',

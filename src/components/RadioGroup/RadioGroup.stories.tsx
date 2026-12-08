@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import RadioGroup from './index';
-import Radio from '../Radio';
-import SvgSymbol from '../SvgSymbol';
+import UntypedRadioGroup from './index';
+import UntypedRadio from '../Radio';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const RadioGroup: PropTypesComponent<typeof UntypedRadioGroup> = UntypedRadioGroup;
+const Radio: PropTypesComponent<typeof UntypedRadio> = UntypedRadio;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Components/RadioGroup',
@@ -16,15 +21,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-  args: { name: 'hobbies', value: 'badminton' },
-  render: (args) => {
-    return (
-      <RadioGroup {...args}>
+  args: {
+    name: 'hobbies',
+    value: 'badminton',
+    onChange: () => {},
+    children: (
+      <>
         <Radio value="swimming" label="Swimming" />
         <Radio value="soccer" label="Soccer" />
         <Radio value="badminton" label="Badminton" />
-      </RadioGroup>
-    );
+      </>
+    ),
   },
 };
 

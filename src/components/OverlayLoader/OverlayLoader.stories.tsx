@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import OverlayLoader from './index';
+import UntypedOverlayLoader from './index';
+
+const OverlayLoader: PropTypesComponent<typeof UntypedOverlayLoader> = UntypedOverlayLoader;
 
 const meta = {
   title: 'Pending Review/OverlayLoader',

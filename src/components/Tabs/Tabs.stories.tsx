@@ -1,10 +1,15 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Tabs from './index';
+import UntypedTabs from './index';
 import Tab from '../Tab';
-import SvgSymbol from '../SvgSymbol';
-import Empty from '../Empty';
+import UntypedSvgSymbol from '../SvgSymbol';
+import UntypedEmpty from '../Empty';
+
+const Tabs: PropTypesComponent<typeof UntypedTabs> = UntypedTabs;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
+const Empty: PropTypesComponent<typeof UntypedEmpty> = UntypedEmpty;
 
 const meta = {
   title: 'Pending Review/Tabs',
@@ -16,13 +21,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const Render = () => {
+const Render = (args) => {
   const [activeTab, setActiveTab] = React.useState('Audience');
   const switchTab = (tabKey) => setActiveTab(tabKey);
 
-  return (
-    <Tabs activeKey={activeTab} onSelect={switchTab} id="audience-tab">
+  return <Tabs {...args} activeKey={activeTab} onSelect={switchTab} />;
+};
+export const Default: Story = {
+  render: Render,
+  args: {
+    id: 'audience-tab',
+    children: [
       <Tab
+        key="Audience"
         eventKey="Audience"
         title={
           <span className="flexible-wrapper-inline">
@@ -32,8 +43,9 @@ const Render = () => {
         }
       >
         <Empty collection={[]} text="No audience details." />
-      </Tab>
+      </Tab>,
       <Tab
+        key="Billing"
         eventKey="Billing"
         title={
           <span className="flexible-wrapper-inline">
@@ -43,11 +55,7 @@ const Render = () => {
         }
       >
         <Empty collection={[]} text="No billing information." />
-      </Tab>
-    </Tabs>
-  );
-};
-export const Default: Story = {
-  render: Render,
-  args: {},
+      </Tab>,
+    ],
+  },
 };

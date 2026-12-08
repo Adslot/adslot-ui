@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Totals from './index';
+import UntypedTotals from './index';
+
+const Totals: PropTypesComponent<typeof UntypedTotals> = UntypedTotals;
 
 const meta = {
   title: 'Pending Review/Totals',
@@ -14,7 +17,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: 'Default',
     toSum: [
       { value: 10, isHidden: true },
       { label: 'Movies Category - Medium Rectangle', value: 1000 },

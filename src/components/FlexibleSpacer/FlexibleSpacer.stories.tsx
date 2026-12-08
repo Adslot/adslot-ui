@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import FlexibleSpacer from './index';
+import UntypedFlexibleSpacer from './index';
+
+const FlexibleSpacer: PropTypesComponent<typeof UntypedFlexibleSpacer> = UntypedFlexibleSpacer;
 
 const meta = {
   title: 'Pending Review/FlexibleSpacer',

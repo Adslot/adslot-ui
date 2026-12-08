@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import CountBadge from './index';
+import UntypedCountBadge from './index';
+
+const CountBadge: PropTypesComponent<typeof UntypedCountBadge> = UntypedCountBadge;
 
 const meta = {
   title: 'Pending Review/CountBadge',

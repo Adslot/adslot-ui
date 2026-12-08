@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Tag from './index';
+import UntypedTag from './index';
+
+const Tag: PropTypesComponent<typeof UntypedTag> = UntypedTag;
 
 const meta = {
   title: 'Pending Review/Tag',

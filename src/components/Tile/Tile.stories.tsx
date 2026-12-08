@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Tile from './index';
+import UntypedTile from './index';
+
+const Tile: PropTypesComponent<typeof UntypedTile> = UntypedTile;
 
 const meta = {
   title: 'Pending Review/Tile',

@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Card from './index';
+import UntypedCard from './index';
+
+const Card: PropTypesComponent<typeof UntypedCard> = UntypedCard;
 
 const meta = {
   title: 'Pending Review/Card/Card.Content',

@@ -1,13 +1,19 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Popover from './index';
+import UntypedPopover from './index';
 import Button from '../Button';
+
+const Popover: PropTypesComponent<typeof UntypedPopover> = UntypedPopover;
 
 const meta = {
   title: 'Pending Review/Popover',
   component: Popover,
   tags: ['autodocs'],
+  args: {
+    popoverContent: 'Popover content',
+  },
 } satisfies Meta<typeof Popover>;
 
 export default meta;
@@ -26,7 +32,6 @@ export const Default: Story = {
 export const HoverableMenu: Story = {
   args: {
     placement: 'bottom-start',
-    popoverContent: null,
   },
   render: function Render(args) {
     const [isOpen, setIsOpen] = React.useState(false);
