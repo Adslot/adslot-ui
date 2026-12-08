@@ -10,8 +10,11 @@
       "import": "./dist/adslot-ui.js",
       "require": "./dist/adslot-ui.cjs"
     },
+    "./package.json": "./package.json",
+    "./system": "./system/tokens/styles/tokens.css",
     "./system/*": "./system/*",
-    "./dist/*": "./dist/*"
+    "./dist/*": "./dist/*",
+    "./src/styles/*": "./src/styles/*"
   },
   "files": [
     "dist",

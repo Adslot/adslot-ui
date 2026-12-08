@@ -4,7 +4,7 @@ Built with [Style Dictionary](https://amzn.github.io/style-dictionary)
 
 To add or update tokens, modify the `system/src/**.json` files only.
 
-To build the changes, you can run this script from the aslot-ui root directory:
+To build the changes, you can run this script from the adslot-ui root directory:
 
 ```bash
 npm run dist:system
@@ -20,11 +20,12 @@ Given the below input:
 
 ```json
 {
-  "color": {               // cateogry
+  "color": {               // category
     "blue": {              // type
       "base": {            // item
         "value": "#006dcc" // value
       }
+    }
   }
 }
 ```
@@ -52,34 +53,33 @@ console.log(color.blue.base);
 ### Token definition file
 
 The token definition file at `adslot-ui/system/internal/index.js` is a complete definition file with metadata which can be used to construct documentation.
-**This file should only be used for internal documetation or analysis purposes.**
+**This file should only be used for internal documentation or analysis purposes.**
 
 #### Directory structure overview:
 
 ```
 ├── README.md
 ├── package.json
-├── register.js
-├── config.js
+├── scripts/
+│   ├── register.cjs
+├── config.cjs
 ├── src/
-│   ├── border/
-│       ├── [...].json
 │   ├── borderRadius
 │       ├── [...].json
 │   ├── color
 │       ├── [...].json
 │   ├── font
 │       ├── [...].json
+│   ├── index.cjs
 ├── tokens/
 │   ├── styles/
 │      ├── tokens.css
 │      ├── vars.css
-│   ├── border.json
 │   ├── borderRadius.json
 │   ├── color.json
 │   ├── font.json
-|   |––internal/
-|       |–– index.js
+├── internal/
+│   ├── index.js
 ```
 
 #### More info

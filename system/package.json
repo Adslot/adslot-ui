@@ -2,6 +2,7 @@
   "name": "adslot-system",
   "version": "0.0.1",
   "description": "Adslot design tokens",
+  "type": "module",
   "files": [
     "tokens",
     "internal"
@@ -9,9 +10,11 @@
   "style": "./tokens/styles/tokens.css",
   "license": "MIT",
   "scripts": {
-    "system:dist": "rimraf tokens/* internal/* && style-dictionary build && npm run system:format",
+    "system:dist": "rimraf tokens/* internal/* && style-dictionary build --config ./config.cjs && npm run system:format",
     "system:format": "prettier \"internal/**.{js,json}\" \"tokens/**.json\" --write",
     "convert": "node ./scripts/convertXdCssVars.mjs"
   },
-  "sideEffects": false
+  "sideEffects": [
+    "*.css"
+  ]
 }
