@@ -1,9 +1,13 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
 import Button from '../Button';
-import Checkbox from '../Checkbox';
-import ListPicker from './index';
+import UntypedCheckbox from '../Checkbox';
+import UntypedListPicker from './index';
+
+const Checkbox: PropTypesComponent<typeof UntypedCheckbox> = UntypedCheckbox;
+const ListPicker: PropTypesComponent<typeof UntypedListPicker> = UntypedListPicker;
 
 const meta = {
   title: 'Pending Review/ListPicker',
@@ -61,10 +65,10 @@ const Render = (args) => {
     <div>
       <ListPicker
         {...(showInfoPane ? { itemInfo } : {})}
+        {...args}
         modalClose={toggleListPickerModal}
         modalApply={toggleListPickerModal}
         show={showModal}
-        {...args}
       />
       <div style={{ display: 'flex', width: '320px', alignItems: 'center', justifyContent: 'space-between' }}>
         <Button color="primary" variant="inverse" onClick={toggleListPickerModal}>
@@ -89,5 +93,7 @@ export const Default: Story = {
     modalFootnote: 'You can select one user.',
     modalTitle: 'Select User',
     itemType: 'user',
+    modalApply: () => {},
+    modalClose: () => {},
   },
 };

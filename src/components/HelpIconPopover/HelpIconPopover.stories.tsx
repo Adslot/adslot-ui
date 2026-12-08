@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import HelpIconPopover from './index';
+import UntypedHelpIconPopover from './index';
+
+const HelpIconPopover: PropTypesComponent<typeof UntypedHelpIconPopover> = UntypedHelpIconPopover;
 
 const meta = {
   title: 'Pending Review/HelpIconPopover',

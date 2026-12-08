@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import FilePicker from './index';
+import UntypedFilePicker from './index';
+
+const FilePicker: PropTypesComponent<typeof UntypedFilePicker> = UntypedFilePicker;
 
 const meta = {
   title: 'Pending Review/FilePicker',

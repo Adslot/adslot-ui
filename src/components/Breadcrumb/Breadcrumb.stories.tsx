@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Breadcrumb from './index';
+import UntypedBreadcrumb from './index';
+
+const Breadcrumb: PropTypesComponent<typeof UntypedBreadcrumb> = UntypedBreadcrumb;
 
 const meta = {
   title: 'Pending Review/Breadcrumb',
   component: Breadcrumb,
   tags: ['autodocs'],
   argTypes: {
-    children: { control: false },
     nodes: { control: false },
     onClick: { control: false },
   },
@@ -18,7 +20,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: 'content',
     divider: '/',
     onClick: () => {},
     nodes: [

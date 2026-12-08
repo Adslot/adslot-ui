@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import FormGroup from './index';
+import UntypedFormGroup from './index';
+
+const FormGroup: PropTypesComponent<typeof UntypedFormGroup> = UntypedFormGroup;
 
 const meta = {
   title: 'Pending Review/FormGroup',

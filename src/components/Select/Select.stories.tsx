@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentPropsWithoutRef } from 'react';
+import type ReactSelect from 'react-select';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Select from './index';
+import UntypedSelect from './index';
+
+const Select: PropTypesComponent<typeof UntypedSelect, ComponentPropsWithoutRef<typeof ReactSelect>> = UntypedSelect;
 
 const meta = {
   title: 'Pending Review/Select',

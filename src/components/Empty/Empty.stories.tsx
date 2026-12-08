@@ -1,8 +1,12 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Empty from './index';
-import SvgSymbol from '../SvgSymbol';
+import UntypedEmpty from './index';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const Empty: PropTypesComponent<typeof UntypedEmpty> = UntypedEmpty;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Pending Review/Empty',

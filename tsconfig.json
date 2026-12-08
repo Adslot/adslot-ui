@@ -13,11 +13,12 @@
     "moduleDetection": "force",
     "jsx": "react-jsx",
     "allowJs": true,
+    "strictNullChecks": true,
 
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "types": ["@testing-library/jest-dom"]
   },
   "include": ["src/**/*", "config/**/*"],
-  "exclude": ["node_modules", "**/*.stories.tsx"]
+  "exclude": ["node_modules"]
 }

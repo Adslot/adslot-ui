@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import TextEllipsis from './index';
+import UntypedTextEllipsis from './index';
+
+const TextEllipsis: PropTypesComponent<typeof UntypedTextEllipsis> = UntypedTextEllipsis;
 
 const meta = {
   title: 'Pending Review/TextEllipsis',

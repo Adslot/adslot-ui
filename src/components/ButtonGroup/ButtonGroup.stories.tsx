@@ -1,11 +1,16 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import noop from 'lodash/noop';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import ButtonGroup from './index';
+import UntypedButtonGroup from './index';
 import Button from '../Button';
-import DropdownMenu from '../DropdownMenu';
-import SvgSymbol from '../SvgSymbol';
+import UntypedDropdownMenu from '../DropdownMenu';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const ButtonGroup: PropTypesComponent<typeof UntypedButtonGroup> = UntypedButtonGroup;
+const DropdownMenu: PropTypesComponent<typeof UntypedDropdownMenu> = UntypedDropdownMenu;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Pending Review/ButtonGroup',

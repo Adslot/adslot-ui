@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import BorderedWell from './index';
+import UntypedBorderedWell from './index';
+
+const BorderedWell: PropTypesComponent<typeof UntypedBorderedWell> = UntypedBorderedWell;
 
 const meta = {
   title: 'Pending Review/BorderedWell',

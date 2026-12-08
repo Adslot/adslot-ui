@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import InformationBox from './index';
+import UntypedInformationBox from './index';
+
+const InformationBox: PropTypesComponent<typeof UntypedInformationBox> = UntypedInformationBox;
 
 const meta = {
   title: 'Pending Review/InformationBox',

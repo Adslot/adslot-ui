@@ -6,7 +6,7 @@ import { getButtonProps } from '../../utils';
 import getValidChildren from '../../getValidChildren';
 import './styles.css';
 
-const MenuItem = ({ children }) => children;
+const MenuItem = (props) => props.children;
 
 class VerticalNav extends React.Component {
   getActiveTabIndex = (items) => {

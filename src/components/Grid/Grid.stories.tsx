@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Grid from './index';
-import GridRow from './Row';
-import GridCell from './Cell';
+import UntypedGrid from './index';
+import UntypedGridRow from './Row';
+import UntypedGridCell from './Cell';
+
+const Grid: PropTypesComponent<typeof UntypedGrid> = UntypedGrid;
+const GridRow: PropTypesComponent<typeof UntypedGridRow> = UntypedGridRow;
+const GridCell: PropTypesComponent<typeof UntypedGridCell> = UntypedGridCell;
 
 const meta = {
   title: 'Pending Review/Grid',

@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Pill from './index';
+import UntypedPill from './index';
+
+const Pill: PropTypesComponent<typeof UntypedPill> = UntypedPill;
 
 const meta = {
   title: 'Components/Pill',

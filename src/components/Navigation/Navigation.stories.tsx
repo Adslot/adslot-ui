@@ -1,7 +1,11 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Nav, { NavItem } from './index';
+import UntypedNav, { NavItem as UntypedNavItem } from './index';
+
+const Nav: PropTypesComponent<typeof UntypedNav> = UntypedNav;
+const NavItem: PropTypesComponent<typeof UntypedNavItem> = UntypedNavItem;
 
 const meta = {
   title: 'Pending Review/Nav',

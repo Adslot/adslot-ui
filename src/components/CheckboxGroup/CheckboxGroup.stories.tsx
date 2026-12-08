@@ -1,9 +1,13 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import _ from 'lodash';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import CheckboxGroup from './index';
-import SvgSymbol from '../SvgSymbol';
+import UntypedCheckboxGroup from './index';
+import UntypedSvgSymbol from '../SvgSymbol';
+
+const CheckboxGroup: PropTypesComponent<typeof UntypedCheckboxGroup> = UntypedCheckboxGroup;
+const SvgSymbol: PropTypesComponent<typeof UntypedSvgSymbol> = UntypedSvgSymbol;
 
 const meta = {
   title: 'Components/CheckboxGroup',

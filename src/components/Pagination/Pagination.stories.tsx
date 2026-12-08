@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
-import Pagination from './index';
+import UntypedPagination from './index';
+
+const Pagination: PropTypesComponent<typeof UntypedPagination> = UntypedPagination;
 
 const meta = {
   title: 'Pending Review/Pagination',

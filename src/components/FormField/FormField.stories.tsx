@@ -1,19 +1,33 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type ReactSelect from 'react-select';
+import type { PropTypesComponent } from '../../prop-types/PropTypesComponent';
 
 import TextInput from '../TextInput';
-import FormField from './index';
-import Select from '../Select';
-import DatePicker from '../DatePicker';
-import FilePicker from '../FilePicker';
-import CheckboxGroup from '../CheckboxGroup';
-import RadioGroup from '../RadioGroup';
-import Radio from '../Radio';
+import UntypedFormField from './index';
+import UntypedSelect from '../Select';
+import UntypedDatePicker from '../DatePicker';
+import UntypedFilePicker from '../FilePicker';
+import UntypedCheckboxGroup from '../CheckboxGroup';
+import UntypedRadioGroup from '../RadioGroup';
+import UntypedRadio from '../Radio';
+
+const FormField: PropTypesComponent<typeof UntypedFormField> = UntypedFormField;
+const Select: PropTypesComponent<
+  typeof UntypedSelect,
+  React.ComponentPropsWithoutRef<typeof ReactSelect>
+> = UntypedSelect;
+const DatePicker: PropTypesComponent<typeof UntypedDatePicker> = UntypedDatePicker;
+const FilePicker: PropTypesComponent<typeof UntypedFilePicker> = UntypedFilePicker;
+const CheckboxGroup: PropTypesComponent<typeof UntypedCheckboxGroup> = UntypedCheckboxGroup;
+const RadioGroup: PropTypesComponent<typeof UntypedRadioGroup> = UntypedRadioGroup;
+const Radio: PropTypesComponent<typeof UntypedRadio> = UntypedRadio;
 
 const meta = {
   title: 'Components/FormField',
   component: FormField,
   tags: ['autodocs'],
+  args: { children: <TextInput /> },
   argTypes: {
     children: {
       control: false,
@@ -43,7 +57,8 @@ const FormFieldDemo = (props) => {
   const [firstName, setFirstName] = React.useState('');
   const [lastName, setLastName] = React.useState('');
   const [nickname, setNickname] = React.useState('');
-  const [gender, setGender] = React.useState();
+  const [genderOption, setGenderOption] = React.useState(null);
+  const [gender, setGender] = React.useState('');
   const [dob, setDob] = React.useState(() => new Date());
   const [hobbies, setHobbies] = React.useState([]);
   const [homepage, setHomepage] = React.useState('');
@@ -69,24 +84,24 @@ const FormFieldDemo = (props) => {
 
       <FormField label="Gender" {...props}>
         <Select
-          value={gender}
+          value={genderOption}
           options={[
             { value: 'male', label: 'Male' },
             { value: 'female', label: 'Female' },
           ]}
-          onChange={(option) => setGender(option)}
+          onChange={setGenderOption}
         />
       </FormField>
 
       <FormField label="Gender" {...props}>
-        <RadioGroup value={gender} onChange={setGender}>
+        <RadioGroup name="gender" value={gender} onChange={setGender}>
           <Radio value="male" label="Male" />
           <Radio value="female" label="Female" />
         </RadioGroup>
       </FormField>
 
       <FormField label="Date of birth" {...props}>
-        <DatePicker key={dob} selected={dob} onChange={setDob} />
+        <DatePicker key={dob?.getTime()} selected={dob} onChange={setDob} />
       </FormField>
 
       <FormField label="Hobbies" {...props}>
@@ -99,7 +114,7 @@ const FormFieldDemo = (props) => {
             { value: 'game', label: 'Game' },
             { value: 'food', label: 'Food' },
           ]}
-          onChange={(option) => setHobbies(option)}
+          onChange={setHobbies}
         />
       </FormField>
 
