@@ -10,8 +10,6 @@ export default {
           },
 
           removeDoctype: false,
-
-          removeViewBox: false,
         },
       },
     },

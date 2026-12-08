@@ -16,8 +16,8 @@ A library of core components used to develop our Adslot and Symphony products.
 Technology:
 
 - [React](http://facebook.github.io/react/)
-- ES201x (using [Babel](http://babeljs.io)\)
-- [Webpack](https://github.com/webpack/webpack)
+- ES201x (using [SWC](https://swc.rs)\)
+- [Vite](https://vite.dev)
 - [ESLint](http://eslint.org)
 - [Autoprefixer](https://github.com/postcss/autoprefixer)
 
@@ -56,51 +56,25 @@ Notes:
 
 npm start
 
-# Start the dev-server without automatic refresh
-
-npm run start:cold
-
 # Just build the dist version and copy static files
 
 npm run dist
 
-# Lint all files in src (also automatically run after tests)
+# Lint all files in src, www and config
 
 npm run lint
 
-# Run tests and posttest linting
+# Run tests in watch mode
 
-npm run test [-- --no-coverage]
+npm run test [-- <path>]
 
-# Run tests and rebuild on file changes.
+# Run tests once with coverage
 
-npm run test:watch [-- <path>] [--coverage]
+npm run coverage
 
 # Optimize SVG before you commit
 npm run svgo
 ```
-
-## Build Profiling
-
-To generate a profile: `npm run profile`
-
-Upload the new `stats.json` file to [Webpack Analyse Tool](http://webpack.github.io/analyse).
-
-## Optimizing Performance of Stateless Components
-
-Add the following to /docs/Layout/index.jsx:
-
-```js
-import Perf from 'react-addons-perf';
-
-window.Perf = Perf;
-```
-
-- In the browser, run `Perf.start()` to start recording.
-- Interact the component in the way that feels slow.
-- Run `Perf.stop()` to stop recording.
-- Run `Perf.printWasted()` to see the nodes that are re–rendering but do not change the DOM.
-- Re-test to make sure you're improving performance.
 
 ## Design tokens
 

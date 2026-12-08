@@ -20,23 +20,20 @@ Else, if docs or build we don't need to do a release.
 
 ### Run
 
-`RELEASE=true npm run release:<major|minor|patch>`
+`npm run release:<major|minor|patch>`
 
-**Note**: `RELEASE=true` informs the git pre-commit hook not to run
+Run it on an up-to-date `master` with a clean working tree. The scripts do not switch branches or pull, and `postversion` pushes the current branch.
 
 **Issues**:
-1. Does not work in Fish
-2. Does not work in Windows
+1. Does not work in Windows
 
 #### What's happening?
 1. npm run preversion
-   1. git checkout master
-   1. git pull
-   1. npm install
+   1. npm ci
 1. npm run version
-   1. webpack --env=dist (generate distribution js)
-   1. git add dist/* (add webpack generated distribution)
-1. git commit -m 'Release: <major|minor|patch> version <x.x.x>.' (pre-commit hooks will not run for a release)
+   1. npm run dist (generate distribution js, css and design tokens)
+   1. npm run build (build the docs site)
+1. git commit -m 'build: release <major|minor|patch> version <x.x.x>' and git tag v<x.x.x>
 1. npm run postversion
+   1. git push -u origin <current branch> --follow-tags (git version tag inline with npm version)
    1. npm publish (publish to global npm repo)
-   1. git push (git version tag inline with npm version)
