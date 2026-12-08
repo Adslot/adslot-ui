@@ -37,7 +37,7 @@ const RadioGroup = ({
   inline,
   ...rest
 }) => {
-  invariant(!inline, 'RadioGroup: the inline prop has been replaced by orientation="vertical"');
+  invariant(!inline, 'RadioGroup: the inline prop has been replaced by orientation="horizontal"');
 
   const ref = React.useRef();
 
