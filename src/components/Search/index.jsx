@@ -30,6 +30,26 @@ const Search = React.forwardRef(
   ) => {
     const [inputValue, setInputValue] = React.useState('');
 
+    const onSearchRef = useCallbackRef(onSearch);
+    const isUnmounted = useIsUnmounted();
+
+    const onInputSearch = React.useMemo(
+      () =>
+        _.debounce((searchValue) => {
+          if (!isUnmounted()) onSearchRef.current(searchValue);
+        }, debounceInterval),
+      [debounceInterval, onSearchRef, isUnmounted]
+    );
+
+    React.useEffect(() => {
+      return () => onInputSearch.flush();
+    }, [onInputSearch]);
+
+    const searchImmediately = (searchValue) => {
+      onInputSearch.cancel();
+      onSearch(searchValue);
+    };
+
     const onInputChange = (event) => {
       const eventValue = _.get(event, 'target.value');
       if (onChange) {
@@ -50,36 +70,21 @@ const Search = React.forwardRef(
       } else {
         setInputValue('');
       }
-      if (!searchOnEnter) onInputSearch(emptyValue);
+      if (!searchOnEnter) searchImmediately(emptyValue);
       if (onClear) onClear(emptyValue);
     };
 
     const onKeyPress = (event) => {
       if (searchOnEnter && event.key === 'Enter') {
         event.preventDefault();
-        onInputSearch(_.get(event, 'target.value'));
+        searchImmediately(_.get(event, 'target.value'));
       }
     };
-
-    const onSearchRef = useCallbackRef(onSearch);
-    const isUnmounted = useIsUnmounted();
-
-    const onInputSearch = React.useMemo(
-      () =>
-        _.debounce((searchValue) => {
-          if (!isUnmounted()) onSearchRef.current(searchValue);
-        }, debounceInterval),
-      [debounceInterval, onSearchRef, isUnmounted]
-    );
-
-    React.useEffect(() => {
-      return () => onInputSearch.flush();
-    }, [onInputSearch]);
 
     const onSearchButtonClick = (event) => {
       event.preventDefault();
       const searchValue = value || inputValue;
-      onInputSearch(searchValue);
+      searchImmediately(searchValue);
     };
 
     const currentInputValue = value || inputValue;
@@ -145,7 +150,7 @@ const Search = React.forwardRef(
 Search.propTypes = {
   className: PropTypes.string,
   /**
-   * 	Milliseconds
+   * 	Milliseconds to debounce `onSearch` while typing. ENTER, the search button and the clear icon call `onSearch` immediately
    */
   debounceInterval: PropTypes.number,
   /**
