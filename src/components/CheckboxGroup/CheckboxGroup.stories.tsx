@@ -115,3 +115,23 @@ export const NestedCheckboxes: Story = {
     </CheckboxGroup>
   ),
 };
+
+export const DisabledItems: Story = {
+  args: { ...Default.args },
+  render: (args, { setValue, value }) => (
+    <CheckboxGroup {...args} onChange={setValue} value={value}>
+      <CheckboxGroup indent>
+        <CheckboxGroup.All label="Sports" values={allHobbies.sports} />
+        {allHobbies.sports.map((item) => (
+          <CheckboxGroup.Item key={item} value={item} label={_.capitalize(item)} disabled={item === 'swimming'} />
+        ))}
+      </CheckboxGroup>
+      <CheckboxGroup indent>
+        <CheckboxGroup.All label="Other" values={allHobbies.other} />
+        {allHobbies.other.map((item) => (
+          <CheckboxGroup.Item key={item} value={item} label={_.capitalize(item)} disabled />
+        ))}
+      </CheckboxGroup>
+    </CheckboxGroup>
+  ),
+};
