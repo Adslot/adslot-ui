@@ -15,9 +15,26 @@ const config = {
 
   staticDirs: ['../www/assets'],
 
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
+  features: {
+    docgenServer: false,
   },
+
+  typescript: {
+    reactDocgen: 'react-docgen',
+  },
+
+  storySorts: [
+    {
+      order: [
+        'Getting Started',
+        ['Introduction', 'Installation', 'Contributing'],
+        'Design System',
+        ['Design Guide', 'Usage', 'Colors', 'Typography', 'Border'],
+        'Components',
+        'Pending Review',
+      ],
+    },
+  ],
 };
 
 export default config;

@@ -13,7 +13,6 @@ const meta = {
     children: {
       options: ['Text', 'null'],
       control: { type: 'select' },
-      defaultValue: ' null',
       mapping: {
         null: null,
         Text: 'Button',

@@ -15,18 +15,6 @@ const preview: Preview = {
       },
       expanded: true,
     },
-    options: {
-      storySort: {
-        order: [
-          'Getting Started',
-          ['Introduction', 'Installation', 'Contributing'],
-          'Design System',
-          ['Design Guide', 'Usage', 'Colors', 'Typography', 'Border'],
-          'Components',
-          'Pending Review',
-        ],
-      },
-    },
     layout: 'centered',
     docs: {
       theme: theme,
