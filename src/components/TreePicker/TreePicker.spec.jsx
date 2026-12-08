@@ -1,8 +1,8 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, user, within, waitFor } from 'testing';
+import { render, screen, user, within, waitFor, act } from 'testing';
 
-import TreePicker from '.';
+import TreePicker, { useTreePickerActions } from '.';
 
 const rootNodes = [
   { id: 'audience', label: 'Audience', type: 'root', header: 'Segment' },
@@ -368,6 +368,301 @@ it('should trigger resolveNodes when searching and be able to clear search nodes
   expect(nodes).toHaveLength(3);
 });
 
+it('should ignore search results that resolve after the search text is cleared', async () => {
+  let resolveSearch;
+  const searchPromise = new Promise((resolve) => {
+    resolveSearch = resolve;
+  });
+  const resolveSearchNodes = jest.fn().mockReturnValue(searchPromise);
+
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveSearchNodes} />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f');
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+  expect(resolveSearchNodes).toHaveBeenCalledWith('f', null);
+
+  await user.clear(searchInput); // clear while the search is still resolving
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1); // no resolveNodes call for empty search text
+
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0)); // flush the debounced empty search
+    resolveSearch([{ id: 1, label: 'search node' }]);
+  });
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3); // still root nodes
+});
+
+const renderClearableSearch = (searchProps, children) => {
+  let resolveSearch;
+  const resolveSearchNodes = jest.fn().mockReturnValue(
+    new Promise((resolve) => {
+      resolveSearch = resolve;
+    })
+  );
+
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveSearchNodes} {...searchProps} />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+      {children}
+    </TreePicker>
+  );
+
+  return { resolveSearchNodes, resolveSearch: (nodes) => act(async () => resolveSearch(nodes)) };
+};
+
+it('should ignore search results that resolve after the search text is deleted with searchOnEnter', async () => {
+  const { resolveSearchNodes, resolveSearch } = renderClearableSearch({ searchOnEnter: true });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f{Enter}');
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+
+  await user.type(searchInput, '{Backspace}');
+  await resolveSearch([{ id: 1, label: 'search node' }]);
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3);
+});
+
+it('should keep the typed search text when an earlier search resolves', async () => {
+  const { resolveSearchNodes, resolveSearch } = renderClearableSearch({ searchOnEnter: true });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f{Enter}');
+  expect(resolveSearchNodes).toHaveBeenCalledWith('f', null);
+
+  await user.type(searchInput, 'o');
+  await resolveSearch([{ id: 1, label: 'search node' }]);
+
+  expect(screen.getByText('search node')).toBeInTheDocument();
+  expect(searchInput).toHaveValue('fo');
+});
+
+it('should show the search text set through searchTo and ignore the earlier search results', async () => {
+  const ExternalSearch = () => {
+    const { searchTo } = useTreePickerActions();
+    return (
+      <button type="button" onClick={() => searchTo([{ id: 2, label: 'external node' }], 'external')}>
+        External
+      </button>
+    );
+  };
+  const { resolveSearch } = renderClearableSearch({ searchOnEnter: true }, <ExternalSearch />);
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f{Enter}');
+  await user.click(screen.getByText('External'));
+  expect(searchInput).toHaveValue('external');
+  expect(screen.getByText('external node')).toBeInTheDocument();
+
+  await resolveSearch([{ id: 1, label: 'search node' }]);
+  expect(searchInput).toHaveValue('external');
+  expect(screen.getByText('external node')).toBeInTheDocument();
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+});
+
+it('should call the onChange prop with the search text', async () => {
+  const onChange = jest.fn();
+  renderClearableSearch({ searchOnEnter: true, onChange });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'ab');
+  expect(searchInput).toHaveValue('ab');
+  expect(onChange).toHaveBeenLastCalledWith('ab');
+
+  await user.click(screen.getByTestId('close-icon'));
+  expect(searchInput).toHaveValue('');
+  expect(onChange).toHaveBeenLastCalledWith('');
+});
+
+it('should ignore search results that resolve after the clear icon is clicked with searchOnEnter', async () => {
+  const { resolveSearchNodes, resolveSearch } = renderClearableSearch({ searchOnEnter: true });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f');
+  await user.keyboard('{Enter}');
+  expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+
+  await user.click(screen.getByTestId('close-icon'));
+  await resolveSearch([{ id: 1, label: 'search node' }]);
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3);
+});
+
+it('should ignore search results that resolve after the clear icon is clicked and before the debounce fires', async () => {
+  const { resolveSearchNodes, resolveSearch } = renderClearableSearch({ debounceInterval: 300 });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f');
+  await waitFor(() => {
+    expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+  });
+
+  await user.click(screen.getByTestId('close-icon'));
+  await resolveSearch([{ id: 1, label: 'search node' }]);
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3);
+});
+
+it('should stop the spinner when the search text is cleared before the search settles', async () => {
+  const { resolveSearchNodes } = renderClearableSearch({ debounceInterval: 300 });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  await user.type(screen.getByPlaceholderText('Search'), 'f');
+  await waitFor(() => {
+    expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+  });
+  expect(screen.getByClass('aui--search-component-spinner')).toBeInTheDocument();
+
+  await user.click(screen.getByTestId('close-icon'));
+  expect(screen.queryByClass('aui--search-component-spinner')).not.toBeInTheDocument();
+});
+
+it('should keep the spinner until the latest search settles', async () => {
+  const settleSearch = [];
+  const resolveNodes = jest.fn(
+    () =>
+      new Promise((resolve) => {
+        settleSearch.push(resolve);
+      })
+  );
+  renderClearableSearch({ debounceInterval: 300, resolveNodes });
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f');
+  await waitFor(() => {
+    expect(resolveNodes).toHaveBeenCalledTimes(1);
+  });
+  await user.type(searchInput, 'o');
+  await waitFor(() => {
+    expect(resolveNodes).toHaveBeenCalledTimes(2);
+  });
+
+  await act(async () => settleSearch[0]([{ id: 1, label: 'f node' }]));
+  expect(screen.getByClass('aui--search-component-spinner')).toBeInTheDocument();
+
+  await act(async () => settleSearch[1]([{ id: 2, label: 'fo node' }]));
+  expect(screen.queryByClass('aui--search-component-spinner')).not.toBeInTheDocument();
+  expect(screen.getByText('fo node')).toBeInTheDocument();
+});
+
+it('should stop the spinner when searchTo replaces a pending search', async () => {
+  const ExternalSearch = () => {
+    const { searchTo } = useTreePickerActions();
+    return (
+      <button type="button" onClick={() => searchTo([{ id: 2, label: 'external node' }], 'external')}>
+        External
+      </button>
+    );
+  };
+  const { resolveSearchNodes } = renderClearableSearch({ debounceInterval: 300 }, <ExternalSearch />);
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  await user.type(screen.getByPlaceholderText('Search'), 'f');
+  await waitFor(() => {
+    expect(resolveSearchNodes).toHaveBeenCalledTimes(1);
+  });
+  expect(screen.getByClass('aui--search-component-spinner')).toBeInTheDocument();
+
+  await user.click(screen.getByText('External'));
+  expect(screen.queryByClass('aui--search-component-spinner')).not.toBeInTheDocument();
+});
+
+it('should ignore search results that resolve after Reset Search is clicked', async () => {
+  let resolveSearch;
+  const resolveNodes = jest
+    .fn()
+    .mockResolvedValueOnce([])
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSearch = resolve;
+      })
+    );
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveNodes} searchOnEnter />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'f{Enter}');
+  expect(await screen.findByText('Reset Search')).toBeInTheDocument();
+
+  await user.type(searchInput, 'o{Enter}');
+  expect(resolveNodes).toHaveBeenCalledTimes(2);
+
+  await user.click(screen.getByText('Reset Search'));
+  await act(async () => resolveSearch([{ id: 1, label: 'search node' }]));
+
+  expect(screen.queryByText('search node')).not.toBeInTheDocument();
+  expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3);
+});
+
 it('should be able to reset to root nodes when no search results', async () => {
   const resolveNodes = jest.fn().mockReturnValue([]);
   render(
@@ -400,6 +695,41 @@ it('should be able to reset to root nodes when no search results', async () => {
   await user.click(screen.getByText('Reset Search'));
 
   expect(screen.getAllByClass('aui--tree-picker-row-content')).toHaveLength(3); // reset to root nodes
+});
+
+it('should blank the search input and clear icon when Reset Search is clicked', async () => {
+  const resolveNodes = jest.fn().mockReturnValue([]);
+  render(
+    <TreePicker
+      renderNode={(node) => (
+        <TreePicker.Node node={node}>
+          <TreePicker.Node.Content>{node.label}</TreePicker.Node.Content>
+        </TreePicker.Node>
+      )}
+    >
+      <TreePicker.Search placeholder="Search" resolveNodes={resolveNodes} />
+      <TreePicker.Tree resolveRootNodes={() => rootNodes} />
+    </TreePicker>
+  );
+  await waitFor(() => {
+    expect(screen.getByText('Audience')).toBeInTheDocument();
+  });
+
+  const searchInput = screen.getByPlaceholderText('Search');
+  await user.type(searchInput, 'test');
+  expect(searchInput).toHaveValue('test');
+  expect(screen.getByTestId('close-icon')).toBeInTheDocument();
+
+  await user.click(await screen.findByText('Reset Search'));
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByTestId('close-icon')).not.toBeInTheDocument();
+  expect(screen.getByTestId('search-icon')).toBeInTheDocument();
+
+  await user.type(searchInput, 'a');
+  expect(searchInput).toHaveValue('a');
+  await user.clear(searchInput);
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByTestId('close-icon')).not.toBeInTheDocument();
 });
 
 it('should log error and display an empty state when failing to resolve root nodes', async () => {

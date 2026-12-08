@@ -35,32 +35,22 @@ const ListPicker = ({
   modalApply,
   modalClose,
 }) => {
-  const getApplyButtonState = (selectedItems) => {
-    if (allowEmptySelection) return false;
-
-    return _.isEmpty(selectedItems);
-  };
-
   const [selectedItems, setSelectedItems] = React.useState(initialSelection);
-  const [disableApplyButton, setDisableApplyButton] = React.useState(getApplyButtonState(initialSelection));
+  const disableApplyButton = !allowEmptySelection && _.isEmpty(selectedItems);
 
   const selectItem = (item) => {
     const newSelectedItems = allowMultiSelection ? [...selectedItems, item] : [item];
     setSelectedItems(newSelectedItems);
-    setDisableApplyButton(getApplyButtonState(newSelectedItems));
   };
 
   const deselectItem = (item) => {
     const updatedItems = _.reject(selectedItems, { id: item.id });
     setSelectedItems(updatedItems);
-
-    setDisableApplyButton(getApplyButtonState(selectedItems));
   };
 
   const cancelAction = () => {
     modalClose();
     setSelectedItems(_.clone(initialSelection));
-    setDisableApplyButton(getApplyButtonState(initialSelection));
   };
 
   const applyAction = () => {
