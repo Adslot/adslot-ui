@@ -3,11 +3,11 @@ import PropTypes from 'prop-types';
 import { expandDts } from '../../utils';
 import './styles.css';
 
-const Grid = ({ children, dts }) => (
-  <div data-testid="grid-wrapper" className="grid-component" {...expandDts(dts)}>
+const Grid = React.forwardRef(({ children, dts, tabIndex }, ref) => (
+  <div ref={ref} data-testid="grid-wrapper" className="grid-component" tabIndex={tabIndex} {...expandDts(dts)}>
     {children}
   </div>
-);
+));
 
 Grid.propTypes = {
   /**
@@ -18,6 +18,10 @@ Grid.propTypes = {
    * data-test-selector of the grid
    */
   dts: PropTypes.string,
+  /**
+   * tabIndex of the grid; -1 lets it take focus programmatically without becoming a tab stop
+   */
+  tabIndex: PropTypes.number,
 };
 
 export default Grid;

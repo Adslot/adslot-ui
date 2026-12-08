@@ -185,7 +185,7 @@ const TreePickerNodeExpand = ({
   return (
     <Button
       variant="borderless"
-      aria-label="Expand"
+      aria-label={`Expand ${node.label}`}
       icon={<ExpandIcon className="aui--tree-picker-node-svg" />}
       {...rest}
       disabled={disabled}
@@ -243,7 +243,7 @@ const TreePickerNodeAdd = ({ className, onAdd, onClick, disabled = false, ...res
 
   return (
     <Button
-      aria-label="Add"
+      aria-label={`Add ${node.label}`}
       icon={<PlusIcon className="aui--tree-picker-node-svg" />}
       color="primary"
       variant="inverse"

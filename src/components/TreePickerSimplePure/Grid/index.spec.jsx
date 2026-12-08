@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen } from 'testing';
+import { render, screen, user } from 'testing';
 import TreePickerGrid from '.';
 import TreePickerMocks from '../mocks';
 
@@ -173,4 +173,50 @@ it('should hide the emptySvgSymbol of the tree picker grid as expected', () => {
   view.rerender(<TreePickerGrid {...props} hideIcon />);
 
   expect(screen.queryByTestId('testing-svg-symbol')).not.toBeInTheDocument();
+});
+
+it('should only make nodes expandable when expandNode is given', async () => {
+  const expandNode = jest.fn();
+  const expandableNode = _.assign({}, qldNode, { isExpandable: true });
+  const props = { emptyText: 'Empty!', includeNode: jest.fn(), itemType, nodes: [expandableNode], selected: false };
+
+  const view = render(<TreePickerGrid {...props} />);
+  expect(screen.queryByDts('expander')).not.toBeInTheDocument();
+  expect(screen.getByDts('label')).not.toHaveAttribute('role');
+
+  view.rerender(<TreePickerGrid {...props} expandNode={expandNode} />);
+  await user.click(screen.getByDts('label'));
+  expect(expandNode).toHaveBeenCalledWith(expandableNode);
+});
+
+it('should not re-render nodes when re-rendered with the same handlers', () => {
+  const props = {
+    emptyText: 'Empty!',
+    expandNode: jest.fn(),
+    includeNode: jest.fn(),
+    itemType,
+    nodes: [qldNode, saNode],
+    nodeRenderer: jest.fn(_.property('label')),
+    removeNode: jest.fn(),
+    selected: false,
+  };
+
+  const view = render(<TreePickerGrid {...props} />);
+  expect(props.nodeRenderer).toHaveBeenCalledTimes(2);
+
+  view.rerender(<TreePickerGrid {...props} />);
+  expect(props.nodeRenderer).toHaveBeenCalledTimes(2);
+});
+
+it('should keep the default include and remove handlers when none are given', async () => {
+  jest.spyOn(console, 'error').mockReturnValue();
+  const props = { emptyText: 'Empty!', itemType, nodes: [qldNode] };
+
+  const view = render(<TreePickerGrid {...props} selected={false} />);
+  await user.click(screen.getByRole('button', { name: 'Include Queensland' }));
+  expect(console.error).toHaveBeenCalledWith('AdslotUi TreePickerNode needs an includeNode handler for au-qld');
+
+  view.rerender(<TreePickerGrid {...props} selected />);
+  await user.click(screen.getByRole('button', { name: 'Remove Queensland' }));
+  expect(console.error).toHaveBeenCalledWith('AdslotUi TreePickerNode needs a removeNode handler for au-qld');
 });

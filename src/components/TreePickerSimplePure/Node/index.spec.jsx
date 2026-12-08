@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { render, screen, user } from 'testing';
+import { render, screen, user, within } from 'testing';
 import TreePickerNode from '.';
 import invariant from '../../../invariant';
 import TreePickerMocks from '../mocks';
@@ -144,6 +144,36 @@ it('should render the button first when selected is true', () => {
   expect(screen.getByText('−')).toBeInTheDocument();
 });
 
+it('should name the include and remove buttons after the node label', () => {
+  const view = render(
+    <TreePickerNode itemType={itemType} node={cbrNode} includeNode={jest.fn()} removeNode={jest.fn()} />
+  );
+
+  const includeButton = within(screen.getByDts('button-add')).getByRole('button', { name: 'Include Canberra' });
+  expect(includeButton).toHaveTextContent('+');
+
+  view.rerender(
+    <TreePickerNode itemType={itemType} node={cbrNode} selected includeNode={jest.fn()} removeNode={jest.fn()} />
+  );
+
+  const removeButton = within(screen.getByDts('button-remove')).getByRole('button', { name: 'Remove Canberra' });
+  expect(removeButton).toHaveTextContent('−');
+});
+
+it('should name the buttons from the node label when a nodeRenderer is given', () => {
+  render(
+    <TreePickerNode
+      itemType={itemType}
+      node={actNode}
+      nodeRenderer={nodeRenderer}
+      includeNode={jest.fn()}
+      removeNode={jest.fn()}
+    />
+  );
+
+  expect(screen.getByRole('button', { name: 'Include Australian Capital Territory' })).toBeInTheDocument();
+});
+
 it('should render button as disabled when disabled is true', async () => {
   const testFunction = jest.fn();
   render(
@@ -211,6 +241,131 @@ it('should fire expandNode when clicking on the label cell', async () => {
   );
 
   expect(screen.getAllByTestId('grid-cell-wrapper')[0]).toHaveAttribute('data-test-selector', 'label');
+
+  await user.click(screen.getAllByTestId('grid-cell-wrapper')[0]);
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+});
+
+it.each(['[Enter]', '[Space]'])('should expand from the keyboard with %s on the label cell', async (key) => {
+  const mockExpand = jest.fn();
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
+
+  screen.getByDts('label').focus();
+  await user.keyboard(key);
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+  expect(mockExpand).toHaveBeenCalledWith(cbrNode);
+});
+
+it('should give an expandable node a single tab stop for expanding', async () => {
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />);
+
+  const expanderCell = screen.getByDts('expander');
+  expect(expanderCell).toHaveAttribute('aria-hidden', 'true');
+  expect(expanderCell).not.toHaveAttribute('role');
+  expect(expanderCell).not.toHaveAttribute('tabindex');
+  expect(screen.queryByRole('button', { name: 'Expand' })).not.toBeInTheDocument();
+
+  await user.tab();
+  expect(screen.getByDts('label')).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole('button', { name: 'Include Canberra' })).toHaveFocus();
+  await user.tab();
+  expect(document.body).toHaveFocus();
+});
+
+it('should name the expand control after the node it shows', () => {
+  const view = render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />
+  );
+
+  expect(screen.getByRole('button', { name: /^Canberra.*ACT, AU/ })).toBe(screen.getByDts('label'));
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+
+  view.rerender(
+    <TreePickerNode
+      itemType={itemType}
+      node={{ ...maleNode, isExpandable: true }}
+      expandNode={jest.fn()}
+      includeNode={jest.fn()}
+    />
+  );
+  expect(screen.getByRole('button', { name: 'Males' })).toBe(screen.getByDts('label'));
+});
+
+it('should still expand when the expander is clicked', async () => {
+  const mockExpand = jest.fn();
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
+
+  await user.click(screen.getByDts('expander'));
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+  expect(mockExpand).toHaveBeenCalledWith(cbrNode);
+});
+
+it('should not expand from the label cell or the expander when disableExpand is true', async () => {
+  const mockExpand = jest.fn();
+  render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} disableExpand />
+  );
+
+  const [labelCell, expanderCell] = screen.getAllByTestId('grid-cell-wrapper');
+  expect(expanderCell).toHaveAttribute('data-test-selector', 'expander');
+  _.forEach([labelCell, expanderCell], (cell) => {
+    expect(cell).not.toHaveAttribute('role');
+    expect(cell).not.toHaveAttribute('tabindex');
+  });
+
+  await user.tab();
+  await user.keyboard('[Enter]');
+  await user.click(labelCell);
+  await user.click(expanderCell);
+  expect(mockExpand).toHaveBeenCalledTimes(0);
+});
+
+it('should keep the label cell a focused button while the node is loading', async () => {
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />);
+
+  const labelCell = screen.getByDts('label');
+  labelCell.focus();
+  await user.keyboard('[Enter]');
+
+  expect(within(screen.getByDts('expander')).getByTestId('spinner-wrapper')).toBeInTheDocument();
+  expect(labelCell).toHaveAttribute('role', 'button');
+  expect(labelCell).toHaveAttribute('tabindex', '0');
+  expect(labelCell).toHaveFocus();
+});
+
+it('should mark the label cell busy and disabled while the node is loading', async () => {
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={jest.fn()} includeNode={jest.fn()} />);
+
+  const labelCell = screen.getByDts('label');
+  expect(labelCell).not.toHaveAttribute('aria-busy');
+  expect(labelCell).not.toHaveAttribute('aria-disabled');
+
+  await user.click(labelCell);
+
+  expect(screen.getByRole('button', { name: /^Canberra/ })).toBe(labelCell);
+  expect(labelCell).toHaveAttribute('aria-busy', 'true');
+  expect(labelCell).toHaveAttribute('aria-disabled', 'true');
+  expect(labelCell).not.toHaveClass('grid-component-cell-clickable');
+});
+
+it('should not expand again while the node is loading', async () => {
+  const mockExpand = jest.fn();
+  render(<TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} />);
+
+  screen.getByDts('label').focus();
+  await user.keyboard('[Enter]');
+  await user.keyboard('[Space]');
+  await user.click(screen.getByDts('label'));
+  await user.click(screen.getByDts('expander'));
+  expect(mockExpand).toHaveBeenCalledTimes(1);
+});
+
+it('should still expand when only disabled is true', async () => {
+  const mockExpand = jest.fn();
+  render(
+    <TreePickerNode itemType={itemType} node={cbrNode} expandNode={mockExpand} includeNode={jest.fn()} disabled />
+  );
 
   await user.click(screen.getAllByTestId('grid-cell-wrapper')[0]);
   expect(mockExpand).toHaveBeenCalledTimes(1);

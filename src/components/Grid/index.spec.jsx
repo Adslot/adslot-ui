@@ -19,3 +19,17 @@ it('should pass through children', () => {
   expect(screen.getByTestId('grid-children')).toHaveClass('test-class');
   expect(screen.getByTestId('grid-children')).toHaveTextContent('Party town');
 });
+
+it('should only set a tabIndex when one is given', () => {
+  const view = render(<Grid />);
+  expect(screen.getByTestId('grid-wrapper')).not.toHaveAttribute('tabindex');
+
+  view.rerender(<Grid tabIndex={-1} />);
+  expect(screen.getByTestId('grid-wrapper')).toHaveAttribute('tabindex', '-1');
+});
+
+it('should forward its ref to the grid element', () => {
+  const ref = React.createRef();
+  render(<Grid ref={ref} />);
+  expect(ref.current).toBe(screen.getByTestId('grid-wrapper'));
+});

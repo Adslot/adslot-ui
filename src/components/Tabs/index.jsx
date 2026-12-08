@@ -4,9 +4,14 @@ import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import Tab from '../Tab';
+import useArrowFocus from '../../hooks/useArrowFocus';
+import { getButtonProps } from '../../utils';
 
 const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
   const [currentActiveKey, setCurrentActiveKey] = React.useState(defaultActiveKey);
+  const tabListRef = React.useRef();
+
+  useArrowFocus({ ref: tabListRef, selector: '[role=tab]', orientation: 'horizontal' });
 
   const isControlled = !_.isNil(activeKey) && _.isFunction(onSelect);
   const actualActiveKey = isControlled ? activeKey : currentActiveKey;
@@ -23,6 +28,12 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     };
   };
 
+  const getTabKeyDown = (key, disabled) => getButtonProps(disabled ? undefined : switchTab(key)).onKeyDown;
+
+  // aria-controls and aria-labelledby split on whitespace, so keys are encoded into the ids
+  const getTabId = (key) => `${id}-tab-${encodeURIComponent(key)}`;
+  const getPanelId = (key) => `${id}-panel-${encodeURIComponent(key)}`;
+
   const tabs = React.Children.map(children, (child) => {
     if (!child) return;
     if (child.type !== Tab) {
@@ -33,12 +44,17 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
     // child must be a Tab instance at this point
     return React.cloneElement(child, {
       show: actualActiveKey === child.props.eventKey,
+      id: getPanelId(child.props.eventKey),
+      'aria-labelledby': getTabId(child.props.eventKey),
     });
   });
 
+  const firstEnabledTab = _.find(tabs, (tab) => !tab.props.disabled);
+  const fallbackFocusKey = _.some(tabs, 'props.show') ? undefined : _.get(firstEnabledTab, 'props.eventKey');
+
   return (
     <div data-testid="tablist-wrapper" id={id}>
-      <ul role="tablist" className="nav nav-tabs">
+      <ul role="tablist" className="nav nav-tabs" ref={tabListRef}>
         {React.Children.map(tabs, (tab) => (
           <li
             data-testid="tablist-item"
@@ -48,11 +64,14 @@ const Tabs = ({ id, children, defaultActiveKey, activeKey, onSelect }) => {
           >
             <a
               data-testid="tablist-a-tag"
-              id={`${id}-tab-${tab.props.eventKey}`}
+              id={getTabId(tab.props.eventKey)}
               role="tab"
-              tabIndex={-1}
+              tabIndex={tab.props.show || tab.props.eventKey === fallbackFocusKey ? 0 : -1}
               aria-selected={tab.props.show}
+              aria-controls={getPanelId(tab.props.eventKey)}
+              aria-disabled={tab.props.disabled || undefined}
               onClick={switchTab(tab.props.eventKey)}
+              onKeyDown={getTabKeyDown(tab.props.eventKey, tab.props.disabled)}
               style={tab.props.disabled ? { pointerEvents: 'none' } : {}}
             >
               {tab.props.title}

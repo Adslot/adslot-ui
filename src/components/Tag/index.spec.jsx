@@ -59,6 +59,25 @@ it('should render action buttons', async () => {
   expect(screen.getByTestId('svg-symbol-use')).toHaveAttribute('href', 'foo');
 });
 
+it('should render the action button as a keyboard-operable button', async () => {
+  const onAction = jest.fn();
+  render(<Tag onAction={onAction}>You are it!</Tag>);
+
+  const actionButton = screen.getByTestId('tag-action-button');
+  expect(actionButton).toHaveAttribute('role', 'button');
+  expect(actionButton).toHaveAttribute('tabindex', '0');
+
+  await user.tab();
+  expect(actionButton).toHaveFocus();
+
+  await user.keyboard('[Enter]');
+  expect(onAction).toHaveBeenCalledTimes(1);
+  expect(onAction).toHaveBeenCalledWith('default');
+
+  await user.keyboard('[Space]');
+  expect(onAction).toHaveBeenCalledTimes(2);
+});
+
 it('should render children nodes', () => {
   const onTagAction = jest.fn();
   render(
@@ -79,4 +98,27 @@ it('should render a actionable tag without svg', () => {
   render(<Tag onAction={jest.fn()}>You are it!</Tag>);
   expect(screen.getByTestId('tag-action-button')).toBeInTheDocument();
   expect(screen.getByTestId('tag-action-icon')).toHaveClass('action-icon');
+});
+
+it('should name the default action button Remove', () => {
+  render(<Tag onAction={jest.fn()}>You are it!</Tag>);
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+});
+
+it('should name a custom action icon button with actionLabel', () => {
+  render(
+    <Tag onAction={jest.fn()} actionIcon={<SvgSymbol href="foo" />} actionLabel="Delete tag">
+      You are it!
+    </Tag>
+  );
+  expect(screen.getByRole('button', { name: 'Delete tag' })).toBeInTheDocument();
+});
+
+it('should name a custom action icon button Remove by default', () => {
+  render(
+    <Tag onAction={jest.fn()} actionIcon={<SvgSymbol href="foo" />}>
+      You are it!
+    </Tag>
+  );
+  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
 });

@@ -6,10 +6,13 @@ import { themes, popoverPlacements, popoverStrategies } from './constants';
 import WithRef from './WithRef';
 import usePopover from './usePopover';
 import DismissibleFocusTrap from '../DismissibleFocusTrap';
+import { getFocusableNodes } from '../../focus';
 import { elementPropType } from '../../prop-types/elementPropType';
 import './styles.css';
 
 const triggerPropTypes = PropTypes.oneOf(['click', 'hover', 'focus', 'disabled']);
+
+const openPopovers = [];
 
 const Popover = ({
   theme = 'light',
@@ -62,6 +65,38 @@ const Popover = ({
   });
 
   const elementClass = classnames('aui--popover-element', className);
+  const triggersDisabled = _.includes(_.castArray(triggersProp), 'disabled');
+  const popperElementRef = React.useRef(null);
+
+  const onPopperRef = React.useCallback(
+    (element) => {
+      popperElementRef.current = element;
+      popperRef?.(element);
+    },
+    [popperRef]
+  );
+
+  React.useEffect(() => {
+    if (!isPopoverOpen || triggersDisabled) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || _.last(openPopovers) !== onKeyDown) return;
+      const triggerElement = triggerRef.current;
+      if (triggerElement && popperElementRef.current?.contains(document.activeElement)) {
+        (_.head(getFocusableNodes(triggerElement)) || triggerElement).focus();
+      }
+      closePopover(event);
+      event.preventDefault();
+    };
+
+    openPopovers.push(onKeyDown);
+    // a menu closes on Escape through its DismissibleFocusTrap, so it only takes its place in the stack
+    if (!isMenu) document.addEventListener('keydown', onKeyDown);
+    return () => {
+      _.pull(openPopovers, onKeyDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isPopoverOpen, triggersDisabled, isMenu, closePopover, triggerRef]);
 
   const renderMenuContent = (args) => (
     <DismissibleFocusTrap focusOnMount={!openedOnHover} onClickOutside={onMenuClickOutside} onEscape={closePopover}>
@@ -98,7 +133,7 @@ const Popover = ({
         strategy={strategy}
         modifiers={modifiers}
         isOpen={isPopoverOpen}
-        popperRef={popperRef}
+        popperRef={onPopperRef}
         hasHoverRegion={hasHoverRegion}
         {...contentProps}
       />
