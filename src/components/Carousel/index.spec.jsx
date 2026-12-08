@@ -21,6 +21,16 @@ it('should render with defaults', () => {
   expect(screen.getByClass('aui--carousel-component')).toBeInTheDocument();
 });
 
+it('should render react-slick when its default import is the CommonJS exports object', () => {
+  jest.isolateModules(() => {
+    jest.doMock('react', () => React);
+    jest.doMock('react-slick', () => ({ __esModule: true, default: jest.requireActual('react-slick') }));
+    const { default: IsolatedCarousel } = require('.');
+    render(<IsolatedCarousel />);
+  });
+  expect(screen.getByClass('slick-slider aui--carousel-component')).toBeInTheDocument();
+});
+
 it('should render with slides', () => {
   render(
     <Carousel>
