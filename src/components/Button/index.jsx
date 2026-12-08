@@ -18,6 +18,11 @@ export const buttonSharedClasses = ({ size, inverse, variant, fullWidth, round, 
   disabled: disabled,
 });
 
+const blockClick = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
 /**
  * Use buttons to trigger actions, drive direction, accomplish tasks or to link. Buttons assist the user to complete tasks confidently and to feel secure about the next action they are taking.
  */
@@ -77,7 +82,10 @@ const Button = React.forwardRef(function Button(
       type="button"
       {...expandDts(dts)}
       {...rest}
-      disabled={isLoading || disabled}
+      aria-disabled={isLoading ? 'true' : rest['aria-disabled']}
+      aria-busy={isLoading ? 'true' : rest['aria-busy']}
+      disabled={disabled}
+      onClick={isLoading ? blockClick : rest.onClick}
       className={classNames(
         'aui--button',
         className,
@@ -114,7 +122,7 @@ Button.propTypes = {
   size: PropTypes.oneOf(sizes),
   /**
    * Controls if the button should render a spinner.
-   * When set to true, the button will be disabled as well.
+   * When set to true, the button stays focusable but ignores clicks, and is marked `aria-disabled` and `aria-busy`.
    */
   isLoading: PropTypes.bool,
   /**
