@@ -6,20 +6,20 @@ import ToolbarButton from './ToolbarButton';
 import './styles.css';
 
 const INLINE_STYLES = [
-  { format: 'bold', label: <div className="bold-icon" data-testid="bold" alt="icon" />, ariaLabel: 'Bold' },
+  { format: 'bold', label: <div className="bold-icon" data-testid="bold" />, ariaLabel: 'Bold' },
   {
     format: 'italic',
-    label: <div className="italic-icon" data-testid="italics" aria-label="italic" alt="icon" />,
+    label: <div className="italic-icon" data-testid="italics" />,
     ariaLabel: 'Italic',
   },
   {
     format: 'underline',
-    label: <div className="underline-icon" data-testid="underline" aria-label="Underline" alt="icon" />,
+    label: <div className="underline-icon" data-testid="underline" />,
     ariaLabel: 'Underline',
   },
   {
     format: 'strikethrough',
-    label: <div className="strikethrough-icon" data-testid="strikethrough" aria-label="Strikethrough" alt="icon" />,
+    label: <div className="strikethrough-icon" data-testid="strikethrough" />,
     ariaLabel: 'Strikethrough',
   },
 ];

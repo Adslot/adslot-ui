@@ -66,3 +66,26 @@ it('should not throw on click or Space when onChange is not provided', async () 
   await user.keyboard('[Space]');
   expect(screen.getByTestId('checkbox')).toBeChecked();
 });
+
+it('should toggle via keyboard when enabled', async () => {
+  const handleChange = jest.fn();
+  render(<Checkbox name="name" value="value" onChange={handleChange} />);
+
+  screen.getByTestId('checkbox').focus();
+  await user.keyboard('[Space]');
+  expect(handleChange).toHaveBeenCalledWith(true, 'name', 'value');
+
+  await user.keyboard('[Enter]');
+  expect(handleChange).toHaveBeenCalledTimes(2);
+});
+
+it('should not toggle via keyboard when disabled but still call onKeyDown', async () => {
+  const handleChange = jest.fn();
+  const handleKeyDown = jest.fn();
+  render(<Checkbox name="name" value="value" disabled onChange={handleChange} onKeyDown={handleKeyDown} />);
+
+  screen.getByTestId('checkbox').focus();
+  await user.keyboard('[Space]');
+  expect(handleChange).not.toHaveBeenCalled();
+  expect(handleKeyDown).toHaveBeenCalledTimes(1);
+});

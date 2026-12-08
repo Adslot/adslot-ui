@@ -8,6 +8,30 @@ import './styles.css';
 
 export const baseClass = 'aui--alert-input';
 
+const AlertInputControl = ({ alertMessage, 'aria-describedby': ariaDescribedBy, ...rest }) => {
+  const alertMessageId = React.useId();
+
+  return (
+    <>
+      <input
+        {...rest}
+        aria-describedby={alertMessage ? _.join(_.compact([ariaDescribedBy, alertMessageId]), ' ') : ariaDescribedBy}
+      />
+
+      {alertMessage ? (
+        <span id={alertMessageId} className="sr-only">
+          {alertMessage}
+        </span>
+      ) : null}
+    </>
+  );
+};
+
+AlertInputControl.propTypes = {
+  alertMessage: PropTypes.string,
+  'aria-describedby': PropTypes.string,
+};
+
 class AlertInput extends React.PureComponent {
   state = {
     isFocused: false,
@@ -87,13 +111,15 @@ class AlertInput extends React.PureComponent {
         >
           {prefixAddon ? <span className={`${baseClass}__addon`}>{prefixAddon}</span> : null}
 
-          <input
+          <AlertInputControl
             {...{
               ...inputProps,
               className: `${baseClass}__input`,
               onChange: onValueChange,
               onFocus: this.handleInputFocus,
               onBlur: this.handleInputBlur,
+              'aria-invalid': alertStatus === 'error' ? 'true' : this.props['aria-invalid'],
+              alertMessage,
             }}
           />
 
@@ -117,6 +143,15 @@ class AlertInput extends React.PureComponent {
 
 AlertInput.propTypes = {
   className: PropTypes.string,
+  /**
+   * Ids of elements that describe the input. The id of the hidden <code>alertMessage</code> text is added when a
+   * message is set.
+   */
+  'aria-describedby': PropTypes.string,
+  /**
+   * Marks the input as invalid. It is always <code>true</code> when <code>alertStatus</code> is <code>error</code>.
+   */
+  'aria-invalid': PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
   dts: PropTypes.string,
   disabled: PropTypes.bool,
   prefixAddon: PropTypes.node,
