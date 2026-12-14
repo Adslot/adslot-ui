@@ -1,0 +1,34 @@
+name: Publish to npm
+
+# Triggered by the GitHub release created by the Jenkins release job.
+# Authenticates to npm via trusted publishing (OIDC): no npm token is stored anywhere.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-publish
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.15.0
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.21.3 --ignore-scripts --update-notifier=false
+      - run: npm ci --ignore-scripts --update-notifier=false
+        env:
+          ADBLOCK: true
+          DISABLE_OPENCOLLECTIVE: true
+      # dist/ and system/ outputs are gitignored and were built during `npm version` on Jenkins,
+      # so rebuild them here from the release tag before publishing.
+      - run: npm run dist
+      - run: npm publish --update-notifier=false

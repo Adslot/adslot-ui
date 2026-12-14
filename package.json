@@ -39,7 +39,7 @@
     "prettier": "prettier \"{src,www,config,icons}/**/*.{cjs,mjs,js,json,jsx,ts,tsx,md,mdx,css}\" --write",
     "svgo": "svgo --recursive --multipass --folder=src --config=svgo-config.js",
     "convert-icons": "node icons/generate.js",
-    "postversion": "git push -u origin $(git rev-parse --abbrev-ref HEAD) --follow-tags && npm publish && echo '…released.'",
+    "postversion": "git push -u origin $(git rev-parse --abbrev-ref HEAD) --follow-tags && echo '…tagged, npm publish runs in GitHub Actions.'",
     "preversion": "echo 'Releasing…' && ADBLOCK=true DISABLE_OPENCOLLECTIVE=true npm ci --update-notifier=false",
     "release:major": "npm version major -m 'build: release major version %s'",
     "release:minor": "npm version minor -m 'build: release minor version %s'",
@@ -53,7 +53,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git://github.com/Adslot/adslot-ui.git"
+    "url": "git+https://github.com/Adslot/adslot-ui.git"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
